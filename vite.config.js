@@ -8,30 +8,45 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon-round.png', 'logo.svg', 'favicon-new.png', 'icons.svg'],
+      includeAssets: [
+        'favicon-32x32.png',
+        'apple-touch-icon.png',
+        'icon-192x192.png',
+        'icon-512x512.png',
+        'icon-512x512-maskable.png',
+      ],
       manifest: {
-        name: 'S&S Kids Furniture',
-        short_name: 'S&S Kids',
-        description: 'Premium Kids Furniture Store',
+        id: '/happybunk-v2',
+        name: 'HappyBunk Kids Furniture',
+        short_name: 'HappyBunk',
+        description: 'Custom-made kids beds, wardrobes, study tables, and babycots.',
         theme_color: '#1e293b',
         background_color: '#1e293b',
         display: 'standalone',
         icons: [
           {
-            src: 'favicon-round.png',
+            src: 'icon-192x192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any'
+          },
+          {
+            src: 'icon-512x512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any'
           },
           {
-            src: 'favicon-round.png',
-            sizes: '192x192',
+            src: 'icon-512x512-maskable.png',
+            sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable'
           }
         ]
       },
       workbox: {
+        cacheId: 'happybunk-v2',
+        cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,jpg,jpeg}'],

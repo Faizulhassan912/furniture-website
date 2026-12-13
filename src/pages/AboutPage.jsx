@@ -32,7 +32,7 @@ function AboutPage() {
 
   return (
     <PageTransition>
-      <SEO title="About Us" description="Learn about S&S Kids Furniture and our mission to create magical, safe spaces." />
+      <SEO title="About Us" description="Learn about HappyBunk Kids Furniture and our mission to create magical, safe spaces." />
       
       {/* Innovative Split Header */}
       <section className="bg-bg py-16 lg:py-24 overflow-hidden border-b border-border">
@@ -195,7 +195,7 @@ function AboutPage() {
                 {aboutData?.story || (
                   <>
                     <p>
-                      S&S Kids was born from a simple idea: children's furniture
+                      HappyBunk Kids Furniture was born from a simple idea: children's furniture
                       should be as imaginative as the kids who use it. We saw a gap
                       in the market — parents wanted unique, safe, and beautiful
                       furniture but couldn't find it off the shelf.

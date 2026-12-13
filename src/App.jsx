@@ -27,7 +27,6 @@ const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const WhatsAppButton = lazy(() => import('./components/ui/WhatsAppButton'));
 const CookieBanner = lazy(() => import('./components/ui/CookieBanner'));
 const CartSidebar = lazy(() => import('./components/cart/CartSidebar'));
-const ChatWidget = lazy(() => import('./components/ui/ChatWidget'));
 
 // Minimal loading spinner shown while a page chunk downloads
 const PageLoader = () => (
@@ -43,36 +42,35 @@ function App() {
   return (
     <SettingsProvider>
       <CartProvider>
-      <Suspense fallback={<PageLoader />}>
-      <AnimatePresence mode="wait">
-        <Routes location={location} key={location.pathname}>
-          {/* Admin Routes (No Header/Footer) */}
-          <Route path="/portal" element={<AdminLogin />} />
-          <Route path="/portal/dashboard" element={<AdminDashboard />} />
+        <Suspense fallback={<PageLoader />}>
+          <AnimatePresence mode="wait">
+            <Routes location={location} key={location.pathname}>
+              {/* Admin Routes (No Header/Footer) */}
+              <Route path="/portal" element={<AdminLogin />} />
+              <Route path="/portal/dashboard" element={<AdminDashboard />} />
 
-          {/* Public Routes with Header/Footer */}
-          <Route element={<Layout />}>
-            <Route index element={<HomePage />} />
-            <Route path="collection" element={<CollectionPage />} />
-            <Route path="collection/:slug" element={<ProductDetailPage />} />
-            <Route path="about" element={<AboutPage />} />
-            <Route path="contact" element={<ContactPage />} />
-            <Route path="faq" element={<FAQPage />} />
-            <Route path="testimonials" element={<TestimonialsPage />} />
-            <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
-            <Route path="terms" element={<TermsAndConditionsPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </AnimatePresence>
-      </Suspense>
-      {!isAdminRoute && (
-        <Suspense fallback={null}>
-          <WhatsAppButton />
-          <ChatWidget />
-          <CartSidebar />
+              {/* Public Routes with Header/Footer */}
+              <Route element={<Layout />}>
+                <Route index element={<HomePage />} />
+                <Route path="collection" element={<CollectionPage />} />
+                <Route path="collection/:slug" element={<ProductDetailPage />} />
+                <Route path="about" element={<AboutPage />} />
+                <Route path="contact" element={<ContactPage />} />
+                <Route path="faq" element={<FAQPage />} />
+                <Route path="testimonials" element={<TestimonialsPage />} />
+                <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
+                <Route path="terms" element={<TermsAndConditionsPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Route>
+            </Routes>
+          </AnimatePresence>
         </Suspense>
-      )}
+        {!isAdminRoute && (
+          <Suspense fallback={null}>
+            <WhatsAppButton />
+            <CartSidebar />
+          </Suspense>
+        )}
       </CartProvider>
     </SettingsProvider>
   );

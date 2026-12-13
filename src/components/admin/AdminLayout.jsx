@@ -1,26 +1,12 @@
 import AdminSidebar from './AdminSidebar';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect, useRef } from 'react';
-import { Moon, Sun, User, Menu, Settings, LogOut, ChevronDown } from 'lucide-react';
+import { User, Menu, Settings, LogOut, ChevronDown } from 'lucide-react';
 
 function AdminLayout({ activeTab, setActiveTab, children }) {
-  const [isDarkMode, setIsDarkMode] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    
-    if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-      setIsDarkMode(true);
-      document.documentElement.setAttribute('data-theme', 'dark');
-    } else {
-      setIsDarkMode(false);
-      document.documentElement.removeAttribute('data-theme');
-    }
-  }, []);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -33,18 +19,6 @@ function AdminLayout({ activeTab, setActiveTab, children }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const toggleTheme = () => {
-    if (isDarkMode) {
-      document.documentElement.removeAttribute('data-theme');
-      localStorage.setItem('theme', 'light');
-      setIsDarkMode(false);
-    } else {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      localStorage.setItem('theme', 'dark');
-      setIsDarkMode(true);
-    }
-  };
-
   const handleLogout = () => {
     localStorage.removeItem('adminToken');
     window.location.href = '/';
@@ -54,7 +28,7 @@ function AdminLayout({ activeTab, setActiveTab, children }) {
     <div className="min-h-screen bg-bg-main flex">
       {/* Sidebar - Fixed width */}
       <AdminSidebar activeTab={activeTab} setActiveTab={setActiveTab} isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
-      
+
       {/* Main Content Area - Scrollable */}
       <div className="flex-1 md:ml-64 min-h-screen overflow-x-hidden w-full">
         {/* Top Header */}
@@ -72,19 +46,11 @@ function AdminLayout({ activeTab, setActiveTab, children }) {
             </h1>
           </div>
           <div className="flex items-center gap-3">
-            <button 
-              onClick={toggleTheme}
-              className="p-2 text-text-light hover:text-primary transition-colors cursor-pointer rounded-full hover:bg-bg-alt"
-              aria-label="Toggle Theme"
-            >
-              {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
-            </button>
-
             {/* User Dropdown */}
             <div className="relative" ref={dropdownRef}>
-              <button 
+              <button
                 onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
-                className="flex items-center gap-2 pl-3 md:pl-4 border-l border-border cursor-pointer hover:opacity-80 transition-opacity"
+                className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
               >
                 <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
                   <User size={18} />

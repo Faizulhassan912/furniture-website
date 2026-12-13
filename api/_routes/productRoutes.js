@@ -3,10 +3,62 @@ import Product from '../_models/Product.js';
 import Category from '../_models/Category.js';
 import { protect } from '../_middleware/auth.js';
 import { upload } from '../_config/cloudinary.js';
+import {
+  PRODUCT_BADGE_VALUES,
+  MAX_PRODUCT_BADGES,
+  normalizeBadgeList,
+} from '../_constants/productBadges.js';
 import fs from 'fs';
 import path from 'path';
 
 const router = express.Router();
+
+const ALLOWED_SORTS = {
+  newest: { createdAt: -1, _id: -1 },
+  'price-asc': { price: 1, _id: 1 },
+  'price-desc': { price: -1, _id: -1 },
+  'name-asc': { name: 1, _id: 1 },
+  'name-desc': { name: -1, _id: -1 },
+};
+
+function parseAndValidateBadges(rawBadges) {
+  if (rawBadges === undefined) {
+    return { provided: false };
+  }
+
+  let parsed = rawBadges;
+  if (typeof rawBadges === 'string') {
+    const trimmed = rawBadges.trim();
+    if (!trimmed) {
+      return { provided: true, badges: [] };
+    }
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      return { error: 'Invalid badges format. Expected a JSON array of allowed badges.' };
+    }
+  }
+
+  if (!Array.isArray(parsed)) {
+    return { error: 'Badges must be an array.' };
+  }
+  if (parsed.length > MAX_PRODUCT_BADGES) {
+    return { error: `Maximum ${MAX_PRODUCT_BADGES} badges allowed per product.` };
+  }
+
+  const seen = new Set();
+  for (const item of parsed) {
+    if (typeof item !== 'string' || !PRODUCT_BADGE_VALUES.includes(item)) {
+      return { error: `Invalid badge value: ${String(item)}` };
+    }
+    if (seen.has(item)) {
+      return { error: `Duplicate badge value: ${item}` };
+    }
+    seen.add(item);
+  }
+
+  return { provided: true, badges: normalizeBadgeList(parsed) };
+}
 
 // @desc    Shuffle all products
 // @route   GET /api/products/shuffle
@@ -161,22 +213,23 @@ router.get('/migrate-dimensions', async (req, res) => {
 // @access  Public
 router.get('/', async (req, res) => {
   try {
-    const { search, category, minPrice, maxPrice, page, limit } = req.query;
-    
-    // Build query object
-    let query = {};
+    const { search, category, minPrice, maxPrice, page, limit, badge, sort } = req.query;
+
+    const conditions = [];
 
     // 1. Search by name or description
     if (search) {
       const searchTerms = search.trim().split(/\s+/);
       const regexes = searchTerms.map(t => new RegExp(t, 'i'));
-      
-      query.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
-        { category: { $regex: search, $options: 'i' } },
-        { tags: { $in: regexes } }
-      ];
+
+      conditions.push({
+        $or: [
+          { name: { $regex: search, $options: 'i' } },
+          { description: { $regex: search, $options: 'i' } },
+          { category: { $regex: search, $options: 'i' } },
+          { tags: { $in: regexes } }
+        ]
+      });
     }
 
     // 2. Filter by category
@@ -187,19 +240,44 @@ router.get('/', async (req, res) => {
         // It's a parent category, so match either the parent name itself or any of its subcategories
         const catNames = subCategories.map(c => c.name);
         catNames.push(category);
-        query.category = { $in: catNames };
+        conditions.push({ category: { $in: catNames } });
       } else {
         // It's a sub category (or a parent with no subs)
-        query.category = category;
+        conditions.push({ category });
       }
     }
 
     // 3. Filter by price range
     if (minPrice || maxPrice) {
-      query.price = {};
-      if (minPrice) query.price.$gte = Number(minPrice);
-      if (maxPrice) query.price.$lte = Number(maxPrice);
+      const priceFilter = {};
+      if (minPrice) priceFilter.$gte = Number(minPrice);
+      if (maxPrice) priceFilter.$lte = Number(maxPrice);
+      conditions.push({ price: priceFilter });
     }
+
+    // 4. Filter by validated badge allowlist (never pass raw input into query)
+    const validBadge =
+      typeof badge === 'string' && PRODUCT_BADGE_VALUES.includes(badge)
+        ? badge
+        : '';
+    if (validBadge) {
+      if (validBadge === 'featured') {
+        conditions.push({ $or: [{ badges: 'featured' }, { featured: true }] });
+      } else {
+        conditions.push({ badges: validBadge });
+      }
+    }
+
+    const query =
+      conditions.length === 0
+        ? {}
+        : conditions.length === 1
+          ? conditions[0]
+          : { $and: conditions };
+
+    const sortOption =
+      (typeof sort === 'string' && ALLOWED_SORTS[sort]) ||
+      (validBadge ? { createdAt: -1, _id: -1 } : { randomSeed: -1 });
 
     // If page is provided, we do pagination. Otherwise, return all matching products.
     if (page) {
@@ -209,7 +287,7 @@ router.get('/', async (req, res) => {
 
       const total = await Product.countDocuments(query);
       const products = await Product.find(query)
-        .sort({ randomSeed: -1 })
+        .sort(sortOption)
         .skip(skip)
         .limit(limitNum);
 
@@ -220,7 +298,7 @@ router.get('/', async (req, res) => {
         totalPages: Math.ceil(total / limitNum)
       });
     } else {
-      const products = await Product.find(query).sort({ randomSeed: -1 });
+      const products = await Product.find(query).sort(sortOption);
       res.json(products);
     }
   } catch (error) {
@@ -251,8 +329,23 @@ router.post('/', protect, upload.array('images', 5), async (req, res) => {
   try {
     const {
       name, slug, category, description,
-      length, width, height, material, finish, ageGroup, featured, price, stock
+      length, width, height, material, finish, ageGroup, featured, badges, price, stock
     } = req.body;
+
+    const badgeCheck = parseAndValidateBadges(badges);
+    if (badgeCheck.error) {
+      return res.status(400).json({ message: badgeCheck.error });
+    }
+
+    const isFeaturedFlag = featured === 'true' || featured === true;
+    const resolvedBadges = badgeCheck.provided
+      ? badgeCheck.badges
+      : isFeaturedFlag
+        ? ['featured']
+        : [];
+    const resolvedFeatured = badgeCheck.provided
+      ? resolvedBadges.includes('featured')
+      : isFeaturedFlag;
 
     const product = new Product({
       name,
@@ -267,7 +360,8 @@ router.post('/', protect, upload.array('images', 5), async (req, res) => {
       material,
       finish,
       ageGroup,
-      featured: featured === 'true' || featured === true,
+      featured: resolvedFeatured,
+      badges: resolvedBadges,
       price: price ? Number(price) : 0,
       stock: stock ? Number(stock) : 0,
       image: req.files && req.files.length > 0 ? req.files[0].path : '/images/placeholder.jpg',
@@ -307,40 +401,53 @@ router.put('/:id', protect, upload.array('images', 5), async (req, res) => {
   try {
     const {
       name, slug, category, description,
-      length, width, height, material, finish, ageGroup, featured, price, stock
+      length, width, height, material, finish, ageGroup, featured, badges, price, stock
     } = req.body;
+
+    const badgeCheck = parseAndValidateBadges(badges);
+    if (badgeCheck.error) {
+      return res.status(400).json({ message: badgeCheck.error });
+    }
 
     const product = await Product.findById(req.params.id);
 
     if (product) {
-      product.name = name || product.name;
-      product.slug = slug || product.slug;
-      product.category = category || product.category;
-      product.description = description || product.description;
-      
-      product.dimensions = {
-        length: length ? Number(length) : product.dimensions.length,
-        width: width ? Number(width) : product.dimensions.width,
-        height: height ? Number(height) : product.dimensions.height,
-      };
-      
-      product.material = material || product.material;
-      product.finish = finish || product.finish;
-      product.ageGroup = ageGroup || product.ageGroup;
+      // Partial-update safe: only update fields that were explicitly provided
+      if (name !== undefined && name !== '') product.name = name;
+      if (slug !== undefined && slug !== '') product.slug = slug;
+      if (category !== undefined && category !== '') product.category = category;
+      if (description !== undefined) product.description = description;
+
+      if (length !== undefined || width !== undefined || height !== undefined) {
+        product.dimensions = {
+          length: length !== undefined ? (length ? Number(length) : undefined) : product.dimensions?.length,
+          width: width !== undefined ? (width ? Number(width) : undefined) : product.dimensions?.width,
+          height: height !== undefined ? (height ? Number(height) : undefined) : product.dimensions?.height,
+        };
+      }
+
+      if (material !== undefined) product.material = material;
+      if (finish !== undefined) product.finish = finish;
+      if (ageGroup !== undefined) product.ageGroup = ageGroup;
       if (price !== undefined) product.price = Number(price);
       if (stock !== undefined) product.stock = Number(stock);
-      
-      if (featured !== undefined) {
-        product.featured = featured === 'true' || featured === true;
+
+      if (badgeCheck.provided) {
+        product.badges = badgeCheck.badges;
+        product.featured = badgeCheck.badges.includes('featured');
+      } else if (featured !== undefined) {
+        const isFeat = featured === 'true' || featured === true;
+        product.featured = isFeat;
+        const current = Array.isArray(product.badges) ? [...product.badges] : [];
+        if (isFeat && !current.includes('featured') && current.length < MAX_PRODUCT_BADGES) {
+          current.push('featured');
+        }
+        product.badges = normalizeBadgeList(
+          isFeat ? current : current.filter((b) => b !== 'featured')
+        );
       }
 
       if (req.files && req.files.length > 0) {
-        // If they upload new images, we append them to the existing ones
-        // Or if we want to replace them completely:
-        // product.image = req.files[0].path;
-        // product.images = req.files.map(f => f.path);
-        
-        // Let's assume uploading new images REPLACES the old ones for simplicity in this MVP
         product.image = req.files[0].path;
         product.images = req.files.map(f => f.path);
       }

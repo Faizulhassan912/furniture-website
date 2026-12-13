@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Layers, ChevronDown, ChevronUp, Trash2, Plus, UploadCloud, CheckCircle, Image as ImageIcon, Link, FileText, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { DEFAULT_HOME_LAYOUT, mergeHomeLayout } from '../../../utils/homeLayout';
 
 function ContentEditorTab() {
   const [activePage, setActivePage] = useState('home');
@@ -46,17 +47,7 @@ function ContentEditorTab() {
   // ===================== HOME PAGE STATE =====================
   const [homeData, setHomeData] = useState({
     // Dynamic Layout Engine
-    layout: [
-      { id: 'hero', name: '1. Hero Section', visible: true },
-      { id: 'banners', name: '2. Promo Banners', visible: true },
-      { id: 'categories', name: '3. Categories Showcase', visible: true },
-      { id: 'howItWorks', name: '4. How It Works', visible: true },
-      { id: 'why', name: '5. Why Choose Us', visible: true },
-      { id: 'featured', name: '6. Featured Catalog', visible: true },
-      { id: 'testimonials', name: '7. Testimonials (Global)', visible: true },
-      { id: 'faq', name: '8. FAQ (Global)', visible: true },
-      { id: 'cta', name: '9. CTA Section', visible: true }
-    ],
+    layout: DEFAULT_HOME_LAYOUT,
     // Section Data
     heroTitle: 'Magical Furniture for Little Dreamers',
     heroSubtitle: "Custom-crafted, safe, and beautifully designed furniture for your child's perfect room.",
@@ -159,7 +150,12 @@ function ContentEditorTab() {
       if (res.ok) {
         const data = await res.json();
         if (data && Object.keys(data).length > 0) {
-          if (activePage === 'home') setHomeData(data);
+          if (activePage === 'home') {
+            setHomeData({
+              ...data,
+              layout: mergeHomeLayout(data.layout),
+            });
+          }
           else if (activePage === 'collection') setCollectionData(data);
           else if (activePage === 'about') setAboutData(data);
           else if (activePage === 'testimonials') setTestimonialsData(data);
@@ -417,6 +413,17 @@ function ContentEditorTab() {
                         <div className="bg-bg-alt/50 p-4 rounded-xl border border-border text-center">
                           <p className="text-sm text-text-light">This section automatically pulls products marked as "Featured" from the Products Database.</p>
                           <p className="text-sm text-text-light font-bold mt-2">To manage these items, please go to the "Products" tab.</p>
+                        </div>
+                      </AccordionSection>
+                    )}
+
+                    {(section.id === 'newArrivals' || section.id === 'bestSellers') && (
+                      <AccordionSection id={section.id} title={section.name}>
+                        <div className="bg-bg-alt/50 p-4 rounded-xl border border-border text-center">
+                          <p className="text-sm text-text-light">
+                            This section automatically displays up to 8 newest products tagged with &quot;{section.id === 'newArrivals' ? 'New Arrival' : 'Best Seller'}&quot;.
+                          </p>
+                          <p className="text-sm text-text-light font-bold mt-2">To assign badges to products, please go to the &quot;Products&quot; tab.</p>
                         </div>
                       </AccordionSection>
                     )}

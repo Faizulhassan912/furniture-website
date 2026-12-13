@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import { useSettings } from '../context/SettingsContext';
 
-function SEO({ title, description, name = 'S&S Kids Furniture', type = 'website', image = '/favicon-round.png' }) {
+function SEO({ title, description, name = 'HappyBunk Kids Furniture', type = 'website', image = '/icon-512x512.png' }) {
   const { settings } = useSettings();
   const currentUrl = typeof window !== 'undefined' ? window.location.href : 'https://sns-kids-furniture.vercel.app/';
 
@@ -11,8 +11,8 @@ function SEO({ title, description, name = 'S&S Kids Furniture', type = 'website'
     "name": name,
     "description": description,
     "url": "https://sns-kids-furniture.vercel.app/",
-    "logo": "https://sns-kids-furniture.vercel.app/favicon-round.png",
-    "image": "https://sns-kids-furniture.vercel.app/favicon-round.png",
+    "logo": "https://sns-kids-furniture.vercel.app/icon-512x512.png",
+    "image": "https://sns-kids-furniture.vercel.app/icon-512x512.png",
     "telephone": "+923001234567",
     "address": {
       "@type": "PostalAddress",

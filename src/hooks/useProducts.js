@@ -16,6 +16,8 @@ export function useProducts(filters = {}) {
       const params = new URLSearchParams();
       if (filters.search) params.append('search', filters.search);
       if (filters.category) params.append('category', filters.category);
+      if (filters.badge) params.append('badge', filters.badge);
+      if (filters.sort) params.append('sort', filters.sort);
       if (filters.minPrice) params.append('minPrice', filters.minPrice);
       if (filters.maxPrice) params.append('maxPrice', filters.maxPrice);
       if (filters.page) params.append('page', filters.page);

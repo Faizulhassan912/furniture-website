@@ -5,15 +5,7 @@ const keyIndexes = {};
 
 // List of potential Gemini model names in order of preference
 const FALLBACK_MODELS = [
-  'gemini-flash-latest',
-  'gemini-1.5-flash-latest',
-  'gemini-1.5-flash',
-  'gemini-2.0-flash',
-  'gemini-2.5-flash',
-  'gemini-1.5-flash-8b',
-  'gemini-1.5-pro',
-  'gemini-2.0-flash-lite',
-  'gemini-pro'
+  'gemini-flash-latest', 'gemini-1.5-flash-latest', 'gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-1.5-flash-8b', 'gemini-1.5-pro', 'gemini-2.0-flash-lite', 'gemini-pro'
 ];
 
 /**
@@ -47,7 +39,6 @@ export const generateWithKeyRotation = async (promptData, preferredModel = 'gemi
   if (keyIndexes[scope] === undefined) {
     keyIndexes[scope] = 0;
   }
-
   // Ensure index is within bounds
   keyIndexes[scope] = keyIndexes[scope] % allKeys.length;
 

@@ -52,10 +52,10 @@ function InstallPrompt() {
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
-            <img src="/favicon-round.png" alt="App Icon" className="w-full h-full object-cover" />
+            <img src="/icon-192x192.png" alt="HappyBunk App Icon" className="w-full h-full object-cover" />
           </div>
           <div>
-            <h3 className="font-bold text-text">Install S&S Kids</h3>
+            <h3 className="font-bold text-text">Install HappyBunk</h3>
             <p className="text-sm text-text/70">Add our app to your home screen for a better experience.</p>
           </div>
         </div>

@@ -1,8 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ConfirmModal from '../../ui/ConfirmModal';
 import AlertModal from '../../ui/AlertModal';
-import { Plus, Edit, Trash2, X, UploadCloud, Loader2 } from 'lucide-react';
+import { Plus, Edit, Trash2, X, UploadCloud, Loader2, Check } from 'lucide-react';
+import {
+  PRODUCT_BADGES,
+  PRODUCT_BADGE_MAP,
+  MAX_PRODUCT_BADGES,
+  resolveProductBadges,
+  sortProductBadges,
+} from '../../../constants/productBadges';
 
 function ProductsTab() {
   const [products, setProducts] = useState([]);
@@ -17,8 +24,15 @@ function ProductsTab() {
   const [colorInput, setColorInput] = useState('');
 
   const [formData, setFormData] = useState({
-    name: '', slug: '', parentCategory: 'Beds', subCategory: '', description: '', image: '', files: [], material: '', ageGroup: '', price: '', featured: false, finish: '', length: '', width: '', height: ''
+    name: '', slug: '', parentCategory: 'Beds', subCategory: '', description: '', image: '', files: [], material: '', ageGroup: '', price: '', featured: false, badges: [], finish: '', length: '', width: '', height: ''
   });
+
+  const [filterBadge, setFilterBadge] = useState('all');
+  const [quickEditId, setQuickEditId] = useState(null);
+  const [savingBadgeId, setSavingBadgeId] = useState(null);
+  const [badgeToast, setBadgeToast] = useState(null);
+  const quickPopoverRef = useRef(null);
+  const badgeToastTimerRef = useRef(null);
 
   const fetchProductsAndCategories = async () => {
     try {
@@ -41,7 +55,36 @@ function ProductsTab() {
 
   useEffect(() => {
     fetchProductsAndCategories();
+    return () => {
+      if (badgeToastTimerRef.current) clearTimeout(badgeToastTimerRef.current);
+    };
   }, []);
+
+  useEffect(() => {
+    if (!quickEditId) return;
+    const handlePointerDown = (e) => {
+      if (quickPopoverRef.current && !quickPopoverRef.current.contains(e.target)) {
+        setQuickEditId(null);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setQuickEditId(null);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [quickEditId]);
+
+  const showBadgeFeedback = (type, text) => {
+    setBadgeToast({ type, text });
+    if (badgeToastTimerRef.current) clearTimeout(badgeToastTimerRef.current);
+    badgeToastTimerRef.current = setTimeout(() => setBadgeToast(null), 2600);
+  };
 
   const [confirmModal, setConfirmModal] = useState({ isOpen: false, id: null });
   const [alertModal, setAlertModal] = useState({ isOpen: false, title: '', message: '', type: 'info' });
@@ -72,7 +115,7 @@ function ProductsTab() {
 
   const openAddModal = () => {
     setEditingProduct(null);
-    setFormData({ name: '', slug: '', parentCategory: categories.find(c => c.parent === 'None')?.name || '', subCategory: '', description: '', image: '', files: [], material: '', ageGroup: '', price: '', featured: false, finish: '', length: '', width: '', height: '' });
+    setFormData({ name: '', slug: '', parentCategory: categories.find(c => c.parent === 'None')?.name || '', subCategory: '', description: '', image: '', files: [], material: '', ageGroup: '', price: '', featured: false, badges: [], finish: '', length: '', width: '', height: '' });
     setImagePreviews([]);
     setIsModalOpen(true);
   };
@@ -83,9 +126,10 @@ function ProductsTab() {
     const catObj = categories.find(c => c.name === product.category);
     const pCat = catObj && catObj.parent !== 'None' ? catObj.parent : (catObj?.name || '');
     const sCat = catObj && catObj.parent !== 'None' ? catObj.name : '';
+    const resolvedBadges = resolveProductBadges(product);
 
-    setFormData({ 
-      ...product, 
+    setFormData({
+      ...product,
       parentCategory: pCat,
       subCategory: sCat,
       files: [],
@@ -93,10 +137,88 @@ function ProductsTab() {
       finish: product.finish || '',
       length: product.dimensions?.length || '',
       width: product.dimensions?.width || '',
-      height: product.dimensions?.height || ''
+      height: product.dimensions?.height || '',
+      badges: resolvedBadges,
+      featured: resolvedBadges.includes('featured'),
     });
     setImagePreviews(product.images && product.images.length > 0 ? product.images : (product.image ? [product.image] : []));
     setIsModalOpen(true);
+  };
+
+  const toggleFormBadge = (badgeValue) => {
+    const current = Array.isArray(formData.badges) ? formData.badges : [];
+    let next;
+    if (current.includes(badgeValue)) {
+      next = current.filter((b) => b !== badgeValue);
+    } else {
+      if (current.length >= MAX_PRODUCT_BADGES) return;
+      next = sortProductBadges([...current, badgeValue]);
+    }
+    setFormData({
+      ...formData,
+      badges: next,
+      featured: next.includes('featured'),
+    });
+  };
+
+  const handleQuickBadgeToggle = async (product, badgeValue) => {
+    if (savingBadgeId === product._id) return;
+
+    const currentBadges = resolveProductBadges(product);
+    let nextBadges;
+    if (currentBadges.includes(badgeValue)) {
+      nextBadges = currentBadges.filter((b) => b !== badgeValue);
+    } else {
+      if (currentBadges.length >= MAX_PRODUCT_BADGES) return;
+      nextBadges = sortProductBadges([...currentBadges, badgeValue]);
+    }
+
+    const previousSnapshot = {
+      badges: product.badges,
+      featured: product.featured,
+    };
+
+    // Optimistic update
+    setProducts((prev) =>
+      prev.map((p) =>
+        p._id === product._id
+          ? { ...p, badges: nextBadges, featured: nextBadges.includes('featured') }
+          : p
+      )
+    );
+    setSavingBadgeId(product._id);
+
+    try {
+      const token = localStorage.getItem('adminToken');
+      const res = await fetch(`/api/products/${product._id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ badges: nextBadges }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || 'Failed to update badges');
+      }
+
+      setProducts((prev) => prev.map((p) => (p._id === data._id ? data : p)));
+      showBadgeFeedback('success', `Updated badges for "${product.name}".`);
+    } catch (err) {
+      // Revert optimistic change on error
+      setProducts((prev) =>
+        prev.map((p) =>
+          p._id === product._id
+            ? { ...p, badges: previousSnapshot.badges, featured: previousSnapshot.featured }
+            : p
+        )
+      );
+      showBadgeFeedback('error', err.message || 'Could not save badges. Reverted.');
+    } finally {
+      setSavingBadgeId(null);
+    }
   };
 
   const handleImageChange = (e) => {
@@ -125,7 +247,9 @@ function ProductsTab() {
     submitData.append('ageGroup', formData.ageGroup || '');
     submitData.append('price', formData.price || 0);
     submitData.append('stock', 0); // User requested to replace stock with subcategory
-    submitData.append('featured', formData.featured || false);
+    const normalizedBadges = sortProductBadges(formData.badges || []);
+    submitData.append('badges', JSON.stringify(normalizedBadges));
+    submitData.append('featured', normalizedBadges.includes('featured'));
     submitData.append('finish', formData.finish || '');
     submitData.append('length', formData.length || '');
     submitData.append('width', formData.width || '');
@@ -229,6 +353,7 @@ function ProductsTab() {
   const filteredProducts = products.filter(p => {
      let matchParent = true;
      let matchSub = true;
+     let matchBadge = true;
      
      if (filterParentCategory !== 'All') {
         const catObj = categories.find(c => c.name === p.category);
@@ -239,52 +364,118 @@ function ProductsTab() {
      if (filterSubCategory !== 'All') {
         matchSub = p.category === filterSubCategory;
      }
+
+     if (filterBadge !== 'all') {
+        const pBadges = resolveProductBadges(p);
+        matchBadge =
+          filterBadge === 'none'
+            ? pBadges.length === 0
+            : pBadges.includes(filterBadge);
+     }
      
-     return matchParent && matchSub;
+     return matchParent && matchSub && matchBadge;
   });
+
+  // Counts computed across ALL loaded products in the catalog
+  const badgeSummaryCounts = products.reduce(
+    (acc, p) => {
+      const pBadges = resolveProductBadges(p);
+      for (const b of pBadges) {
+        if (acc[b] !== undefined) acc[b] += 1;
+      }
+      return acc;
+    },
+    { 'new-arrival': 0, 'best-seller': 0, featured: 0 }
+  );
+
+  const overflowBadges = [];
+  if (badgeSummaryCounts['new-arrival'] > 8) overflowBadges.push('New Arrival');
+  if (badgeSummaryCounts['best-seller'] > 8) overflowBadges.push('Best Seller');
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 bg-bg-card p-4 md:p-6 rounded-2xl md:rounded-3xl shadow-sm border border-border">
-        <div>
-          <h2 className="text-lg md:text-xl font-bold text-text">Manage Products</h2>
-          <p className="text-text-light text-xs md:text-sm mt-1">{filteredProducts.length} products</p>
-        </div>
-        <div className="flex flex-col md:flex-row w-full xl:w-auto items-stretch md:items-center gap-3">
-          <select 
-            value={filterParentCategory} 
-            onChange={(e) => {
-              setFilterParentCategory(e.target.value);
-              setFilterSubCategory('All');
-            }}
-            className="w-full md:w-auto px-3 md:px-4 py-2.5 md:py-3 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary transition-colors text-text text-sm md:text-base"
-          >
-            <option value="All">All Categories</option>
-            {categories.filter(c => c.parent === 'None' || !c.parent).map(cat => (
-              <option key={cat._id} value={cat.name}>{cat.name}</option>
-            ))}
-          </select>
-
-          {filterParentCategory !== 'All' && (
+      <div className="bg-bg-card p-4 md:p-6 rounded-2xl md:rounded-3xl shadow-sm border border-border space-y-3">
+        <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+          <div>
+            <h2 className="text-lg md:text-xl font-bold text-text">Manage Products</h2>
+            <p className="text-text-light text-xs md:text-sm mt-1">
+              {filteredProducts.length} products
+              <span className="mx-2 text-border">·</span>
+              <span>
+                New Arrivals: {badgeSummaryCounts['new-arrival']} · Best Sellers: {badgeSummaryCounts['best-seller']} · Featured: {badgeSummaryCounts.featured}
+              </span>
+            </p>
+          </div>
+          <div className="flex flex-col md:flex-row w-full xl:w-auto items-stretch md:items-center gap-3 flex-wrap">
             <select 
-              value={filterSubCategory} 
-              onChange={(e) => setFilterSubCategory(e.target.value)}
+              value={filterParentCategory} 
+              onChange={(e) => {
+                setFilterParentCategory(e.target.value);
+                setFilterSubCategory('All');
+              }}
               className="w-full md:w-auto px-3 md:px-4 py-2.5 md:py-3 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary transition-colors text-text text-sm md:text-base"
             >
-              <option value="All">All Sub Categories</option>
-              {categories.filter(c => c.parent === filterParentCategory).map(cat => (
+              <option value="All">All Categories</option>
+              {categories.filter(c => c.parent === 'None' || !c.parent).map(cat => (
                 <option key={cat._id} value={cat.name}>{cat.name}</option>
               ))}
             </select>
-          )}
 
-          <button onClick={openAddModal} className="w-full md:w-auto justify-center bg-primary text-white font-bold py-2.5 md:py-3 px-6 rounded-xl hover:bg-primary-dark transition-colors shadow-md hover:shadow-lg flex items-center gap-2 cursor-pointer mt-2 md:mt-0">
-            <Plus size={18} className="md:w-5 md:h-5" /> Add Product
-          </button>
+            {filterParentCategory !== 'All' && (
+              <select 
+                value={filterSubCategory} 
+                onChange={(e) => setFilterSubCategory(e.target.value)}
+                className="w-full md:w-auto px-3 md:px-4 py-2.5 md:py-3 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary transition-colors text-text text-sm md:text-base"
+              >
+                <option value="All">All Sub Categories</option>
+                {categories.filter(c => c.parent === filterParentCategory).map(cat => (
+                  <option key={cat._id} value={cat.name}>{cat.name}</option>
+                ))}
+              </select>
+            )}
+
+            <select
+              value={filterBadge}
+              onChange={(e) => setFilterBadge(e.target.value)}
+              aria-label="Filter by badge"
+              className="w-full md:w-auto px-3 md:px-4 py-2.5 md:py-3 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary transition-colors text-text text-sm md:text-base"
+            >
+              <option value="all">All badges</option>
+              {PRODUCT_BADGES.map((b) => (
+                <option key={b.value} value={b.value}>
+                  {b.label}
+                </option>
+              ))}
+              <option value="none">No badge</option>
+            </select>
+
+            <button onClick={openAddModal} className="w-full md:w-auto justify-center bg-primary text-white font-bold py-2.5 md:py-3 px-6 rounded-xl hover:bg-primary-dark transition-colors shadow-md hover:shadow-lg flex items-center gap-2 cursor-pointer mt-2 md:mt-0">
+              <Plus size={18} className="md:w-5 md:h-5" /> Add Product
+            </button>
+          </div>
         </div>
+
+        {overflowBadges.length > 0 && (
+          <p className="text-xs text-[#0369A1] bg-[#F0F9FF] border border-[#E0F2FE] rounded-xl px-3 py-2">
+            Only the 8 newest items are shown on the home page for {overflowBadges.join(' and ')}.
+          </p>
+        )}
+
+        {badgeToast && (
+          <div
+            role="status"
+            className={`text-xs font-semibold px-3 py-2 rounded-xl border ${
+              badgeToast.type === 'error'
+                ? 'bg-red-50 border-red-200 text-red-700'
+                : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+            }`}
+          >
+            {badgeToast.text}
+          </div>
+        )}
       </div>
 
-      <div className="bg-bg-card rounded-3xl overflow-hidden shadow-sm border border-border">
+      <div className="bg-bg-card rounded-3xl shadow-sm border border-border">
         {isLoading ? (
           <div className="flex justify-center items-center p-10 text-primary">
             <Loader2 size={32} className="animate-spin" />
@@ -294,38 +485,108 @@ function ProductsTab() {
             {/* Mobile Card View */}
             <div className="md:hidden divide-y divide-border">
               <AnimatePresence mode="popLayout">
-                {filteredProducts.map((product) => (
-                  <motion.div
-                    layout
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    key={product._id}
-                    className="flex items-center gap-3 p-3 hover:bg-bg-alt/50 transition-colors"
-                  >
-                    {product.image ? (
-                      <img src={product.image} alt={product.name} className="w-14 h-14 object-cover rounded-xl border border-border shrink-0" />
-                    ) : (
-                      <div className="w-14 h-14 bg-bg-alt rounded-xl border border-border flex items-center justify-center text-[10px] text-text-light shrink-0">No Img</div>
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <p className="font-bold text-sm text-text truncate flex items-center gap-1.5">
-                        {product.name}
-                        {product.featured && <span className="bg-primary/10 text-primary text-[8px] px-1.5 py-0.5 rounded-full border border-primary/20 uppercase shrink-0">★</span>}
-                      </p>
-                      <p className="text-[10px] text-text-light mt-0.5">{product.category}</p>
-                      <p className="text-xs font-bold text-primary mt-0.5">{product.price ? `Rs ${product.price}` : 'Rs 0'}</p>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button onClick={() => openEditModal(product)} className="text-blue-500 hover:text-blue-700 p-1.5 rounded-lg transition-colors cursor-pointer" title="Edit">
-                        <Edit size={16} />
-                      </button>
-                      <button onClick={() => handleDelete(product._id)} className="text-red-500 hover:text-red-700 p-1.5 rounded-lg transition-colors cursor-pointer" title="Delete">
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  </motion.div>
-                ))}
+                {filteredProducts.map((product) => {
+                  const pBadges = resolveProductBadges(product);
+                  const isQuickOpen = quickEditId === product._id;
+                  return (
+                    <motion.div
+                      layout
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      key={product._id}
+                      className="flex items-start gap-3 p-3 hover:bg-bg-alt/50 transition-colors"
+                    >
+                      {product.image ? (
+                        <img src={product.image} alt={product.name} className="w-14 h-14 object-cover rounded-xl border border-border shrink-0" />
+                      ) : (
+                        <div className="w-14 h-14 bg-bg-alt rounded-xl border border-border flex items-center justify-center text-[10px] text-text-light shrink-0">No Img</div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <p className="font-bold text-sm text-text truncate">
+                          {product.name}
+                        </p>
+                        <div className="relative mt-1" ref={isQuickOpen ? quickPopoverRef : null}>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setQuickEditId(isQuickOpen ? null : product._id)
+                            }
+                            aria-expanded={isQuickOpen}
+                            className="inline-flex flex-wrap items-center gap-1 text-left cursor-pointer"
+                            title="Quick edit badges"
+                          >
+                            {pBadges.length > 0 ? (
+                              pBadges.map((val) => {
+                                const b = PRODUCT_BADGE_MAP[val];
+                                return b ? (
+                                  <span
+                                    key={b.value}
+                                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide ${b.chipClass}`}
+                                  >
+                                    {b.label}
+                                  </span>
+                                ) : null;
+                              })
+                            ) : (
+                              <span className="text-[11px] text-text-light border border-dashed border-border rounded-full px-2 py-0.5">
+                                — Badges
+                              </span>
+                            )}
+                          </button>
+
+                          {isQuickOpen && (
+                            <div className="absolute left-0 top-full mt-1.5 w-56 bg-white rounded-2xl shadow-xl border border-[#E0F2FE] p-3 z-40">
+                              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+                                Show this product in
+                              </p>
+                              <div className="space-y-1.5">
+                                {PRODUCT_BADGES.map((b) => {
+                                  const checked = pBadges.includes(b.value);
+                                  const isSavingThis = savingBadgeId === product._id;
+                                  return (
+                                    <button
+                                      key={b.value}
+                                      type="button"
+                                      disabled={isSavingThis}
+                                      onClick={() => handleQuickBadgeToggle(product, b.value)}
+                                      className={`w-full px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer disabled:opacity-60 ${
+                                        checked
+                                          ? b.ringClass
+                                          : 'bg-white border-[#E0F2FE] text-[#1E293B] hover:border-[#0EA5E9]'
+                                      }`}
+                                    >
+                                      <span>{b.label}</span>
+                                      <span
+                                        className={`w-4 h-4 rounded flex items-center justify-center border ${
+                                          checked
+                                            ? 'bg-[#0EA5E9] border-[#0EA5E9] text-white'
+                                            : 'border-slate-300 bg-white'
+                                        }`}
+                                      >
+                                        {checked && <Check size={11} strokeWidth={3} />}
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                        <p className="text-[10px] text-text-light mt-1">{product.category}</p>
+                        <p className="text-xs font-bold text-primary mt-0.5">{product.price ? `Rs ${product.price}` : 'Rs 0'}</p>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button onClick={() => openEditModal(product)} className="text-blue-500 hover:text-blue-700 p-1.5 rounded-lg transition-colors cursor-pointer" title="Edit">
+                          <Edit size={16} />
+                        </button>
+                        <button onClick={() => handleDelete(product._id)} className="text-red-500 hover:text-red-700 p-1.5 rounded-lg transition-colors cursor-pointer" title="Delete">
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </motion.div>
+                  );
+                })}
               </AnimatePresence>
               {filteredProducts.length === 0 && (
                 <p className="p-8 text-center text-text-light">No products found.</p>
@@ -333,20 +594,26 @@ function ProductsTab() {
             </div>
 
             {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className={`hidden md:block ${quickEditId ? 'overflow-visible' : 'overflow-x-auto'}`}>
               <table className="w-full text-left">
                 <thead className="bg-bg-alt text-text-light text-sm">
                   <tr>
-                    <th className="p-4 font-semibold w-24">Image</th>
+                    <th className="p-4 font-semibold w-24 rounded-tl-3xl">Image</th>
                     <th className="p-4 font-semibold">Product Name</th>
                     <th className="p-4 font-semibold">Category</th>
+                    <th className="p-4 font-semibold">Badges</th>
                     <th className="p-4 font-semibold">Price / Stock</th>
-                    <th className="p-4 font-semibold text-right">Actions</th>
+                    <th className="p-4 font-semibold text-right rounded-tr-3xl">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                 <AnimatePresence mode="popLayout">
-                  {filteredProducts.map((product) => (
+                  {filteredProducts.map((product, rowIdx) => {
+                    const pBadges = resolveProductBadges(product);
+                    const isQuickOpen = quickEditId === product._id;
+                    const openUpward =
+                      filteredProducts.length > 3 && rowIdx >= filteredProducts.length - 2;
+                    return (
                     <motion.tr 
                       layout
                       initial={{ opacity: 0, y: -20 }}
@@ -364,15 +631,83 @@ function ProductsTab() {
                         )}
                       </td>
                       <td className="p-4 font-bold text-text">
-                        <div className="flex items-center gap-2">
-                          {product.name}
-                          {product.featured && <span className="bg-primary/10 text-primary text-[10px] px-2 py-0.5 rounded-full border border-primary/20 uppercase tracking-wider">Featured</span>}
-                        </div>
+                        {product.name}
                       </td>
                       <td className="p-4">
                         <span className="bg-bg-alt text-text-light text-xs px-2 py-1 rounded-full font-medium whitespace-nowrap border border-border">
                           {product.category}
                         </span>
+                      </td>
+                      <td className="p-4 relative">
+                        <div ref={isQuickOpen ? quickPopoverRef : null} className="inline-block">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setQuickEditId(isQuickOpen ? null : product._id)
+                            }
+                            aria-expanded={isQuickOpen}
+                            title="Click to edit badges"
+                            className="inline-flex flex-wrap items-center gap-1.5 rounded-xl px-2 py-1 -mx-2 -my-1 hover:bg-[#F0F9FF] transition-colors cursor-pointer text-left"
+                          >
+                            {pBadges.length > 0 ? (
+                              pBadges.map((val) => {
+                                const b = PRODUCT_BADGE_MAP[val];
+                                return b ? (
+                                  <span
+                                    key={b.value}
+                                    className={`px-2.5 py-1 rounded-full text-[10.5px] leading-none font-semibold uppercase tracking-wide ${b.chipClass}`}
+                                  >
+                                    {b.label}
+                                  </span>
+                                ) : null;
+                              })
+                            ) : (
+                              <span className="text-sm text-text-light px-1">—</span>
+                            )}
+                          </button>
+
+                          {isQuickOpen && (
+                            <div
+                              className={`absolute left-4 ${
+                                openUpward ? 'bottom-full mb-1' : 'top-full mt-1'
+                              } w-56 bg-white rounded-2xl shadow-xl border border-[#E0F2FE] p-3 z-40`}
+                            >
+                              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+                                Show this product in
+                              </p>
+                              <div className="space-y-1.5">
+                                {PRODUCT_BADGES.map((b) => {
+                                  const checked = pBadges.includes(b.value);
+                                  const isSavingThis = savingBadgeId === product._id;
+                                  return (
+                                    <button
+                                      key={b.value}
+                                      type="button"
+                                      disabled={isSavingThis}
+                                      onClick={() => handleQuickBadgeToggle(product, b.value)}
+                                      className={`w-full px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer disabled:opacity-60 ${
+                                        checked
+                                          ? b.ringClass
+                                          : 'bg-white border-[#E0F2FE] text-[#1E293B] hover:border-[#0EA5E9]'
+                                      }`}
+                                    >
+                                      <span>{b.label}</span>
+                                      <span
+                                        className={`w-4 h-4 rounded flex items-center justify-center border ${
+                                          checked
+                                            ? 'bg-[#0EA5E9] border-[#0EA5E9] text-white'
+                                            : 'border-slate-300 bg-white'
+                                        }`}
+                                      >
+                                        {checked && <Check size={11} strokeWidth={3} />}
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       </td>
                       <td className="p-4 text-sm text-text-light">
                         <span className="font-bold text-text">{product.price ? `Rs ${product.price}` : 'Rs 0'}</span><br/>
@@ -387,11 +722,12 @@ function ProductsTab() {
                         </button>
                       </td>
                     </motion.tr>
-                  ))}
+                    );
+                  })}
                 </AnimatePresence>
                   {filteredProducts.length === 0 && (
                     <tr>
-                      <td colSpan="5" className="p-8 text-center text-text-light">No products found.</td>
+                      <td colSpan="6" className="p-8 text-center text-text-light">No products found.</td>
                     </tr>
                   )}
                 </tbody>
@@ -516,17 +852,42 @@ function ProductsTab() {
                       </div>
                     </div>
                   </div>
-                  <div className="sm:col-span-12 flex items-center mt-2">
-                    <label className="flex items-center gap-3 cursor-pointer group">
-                      <div className="relative flex items-center justify-center">
-                        <input type="checkbox" checked={formData.featured || false} onChange={e => setFormData({...formData, featured: e.target.checked})} className="w-6 h-6 appearance-none border-2 border-border rounded-lg checked:bg-primary checked:border-primary transition-colors cursor-pointer" />
-                        <svg className={`absolute w-4 h-4 text-white pointer-events-none transition-opacity ${formData.featured ? 'opacity-100' : 'opacity-0'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
-                      </div>
-                      <div>
-                        <span className="text-sm font-bold text-text block">Mark as Featured Product</span>
-                        <span className="text-xs text-text-light">Featured products will be displayed on the Home Page's Featured Designs section.</span>
-                      </div>
+                  <div className="sm:col-span-12 mt-2">
+                    <label className="block text-sm font-bold text-text mb-1">
+                      Show this product in
                     </label>
+                    <p className="text-xs text-text-light mb-3">
+                      New Arrival and Best Seller appear as sections on the home page (max {MAX_PRODUCT_BADGES}).
+                    </p>
+                    <div className="flex flex-wrap gap-2.5">
+                      {PRODUCT_BADGES.map((b) => {
+                        const checked = (formData.badges || []).includes(b.value);
+                        return (
+                          <button
+                            key={b.value}
+                            type="button"
+                            aria-pressed={checked}
+                            onClick={() => toggleFormBadge(b.value)}
+                            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                              checked
+                                ? b.ringClass
+                                : 'bg-bg-alt border-border text-text hover:border-primary'
+                            }`}
+                          >
+                            <span
+                              className={`w-4 h-4 rounded flex items-center justify-center border ${
+                                checked
+                                  ? 'bg-[#0EA5E9] border-[#0EA5E9] text-white'
+                                  : 'border-slate-300 bg-white'
+                              }`}
+                            >
+                              {checked && <Check size={11} strokeWidth={3} />}
+                            </span>
+                            <span>{b.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                   <div className="sm:col-span-12">
                     <label className="block text-sm font-bold text-text mb-1">Description</label>

@@ -35,7 +35,7 @@ function AdminSidebar({ activeTab, setActiveTab, isOpen, onClose }) {
         <div className="p-6 border-b border-border flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-bold font-heading text-primary">Admin Panel</h2>
-            <p className="text-xs text-text-light mt-1">{settings?.settings?.siteName || 'S&S Kids Furniture'}</p>
+            <p className="text-xs text-text-light mt-1">{settings?.settings?.siteName || 'HappyBunk Kids Furniture'}</p>
           </div>
           <button
             onClick={onClose}

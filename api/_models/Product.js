@@ -1,4 +1,8 @@
 import mongoose from 'mongoose';
+import {
+  PRODUCT_BADGE_VALUES,
+  MAX_PRODUCT_BADGES,
+} from '../_constants/productBadges.js';
 
 const productSchema = new mongoose.Schema({
   slug: {
@@ -40,6 +44,19 @@ const productSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  badges: {
+    type: [
+      {
+        type: String,
+        enum: PRODUCT_BADGE_VALUES,
+      },
+    ],
+    default: [],
+    validate: {
+      validator: (arr) => Array.isArray(arr) && arr.length <= MAX_PRODUCT_BADGES,
+      message: `A product can have at most ${MAX_PRODUCT_BADGES} badges.`,
+    },
+  },
   image: {
     type: String,
     required: true,
@@ -52,6 +69,8 @@ const productSchema = new mongoose.Schema({
 }, {
   timestamps: true,
 });
+
+productSchema.index({ badges: 1, createdAt: -1 });
 
 const Product = mongoose.model('Product', productSchema);
 

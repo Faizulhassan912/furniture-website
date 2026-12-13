@@ -34,7 +34,7 @@ function Footer() {
           {/* Brand Column */}
           <div className="col-span-1 md:col-span-2 lg:col-span-2 text-center md:text-left pr-0 lg:pr-10 mb-4 md:mb-0">
             <Link to="/" className="inline-block hover:opacity-90 transition-opacity">
-              <Logo className="h-12 w-auto text-primary mx-auto md:mx-0" text={siteSettings.siteName || "S. Kids"} logoUrl={settings?.logo || null} />
+              <Logo className="h-14 sm:h-16 w-auto mx-auto md:mx-0" text={siteSettings.siteName || 'HappyBunk Kids Furniture'} logoUrl={settings?.logo || null} />
             </Link>
             <p className="mt-4 sm:mt-6 text-text-light text-sm leading-relaxed max-w-sm mx-auto md:mx-0">
               Premium, safe, and beautifully crafted custom furniture designed especially for kids' rooms. Every piece is built with love.
@@ -185,7 +185,7 @@ function Footer() {
       {/* Copyright Bar */}
       <div className="border-t border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-text-light">
-          <p>&copy; {currentYear} {siteSettings.siteName || 'S&S Kids Furniture'}. All rights reserved.</p>
+          <p>&copy; {currentYear} {siteSettings.siteName || 'HappyBunk Kids Furniture'}. All rights reserved.</p>
           <p className="flex items-center justify-center sm:justify-start gap-1">Crafted with <Heart className="w-4 h-4 text-red-500 fill-current mx-1" /> for little dreamers</p>
         </div>
       </div>

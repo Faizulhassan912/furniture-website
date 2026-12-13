@@ -31,3 +31,6 @@ api/.env
 *.njsproj
 *.sln
 *.sw?
+
+# Local database backups
+backups/

@@ -1,8 +1,9 @@
 @import "tailwindcss";
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @layer base {
-  html, body {
+
+  html,
+  body {
     @apply scroll-smooth;
     width: 100%;
     position: relative;
@@ -14,16 +15,19 @@
   .custom-scrollbar::-webkit-scrollbar {
     width: 6px;
   }
+
   .custom-scrollbar::-webkit-scrollbar-track {
     background: transparent;
   }
+
   .custom-scrollbar::-webkit-scrollbar-thumb {
     @apply bg-primary/30 rounded-full hover:bg-primary/60 transition-colors;
   }
-  
+
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -32,25 +36,31 @@
 
 :root {
   /* Primary Brand Colors (Light Theme) */
-  --theme-primary: #0ea5e9; /* Deep Sky Blue */
+  --theme-primary: #0ea5e9;
+  /* Deep Sky Blue */
   --theme-primary-light: #38bdf8;
   --theme-primary-dark: #0284c7;
 
   /* Accent Colors */
-  --theme-accent: #f59e0b; /* Bold Yellow / Amber */
+  --theme-accent: #f59e0b;
+  /* Bold Yellow / Amber */
   --theme-accent-light: #fbbf24;
   --theme-accent-dark: #d97706;
 
   /* Highlights / Additional Colors */
-  --theme-pink: #ff8fa3; /* Soft Coral / Peach (Replaced vibrant pink) */
+  --theme-pink: #ff8fa3;
+  /* Soft Coral / Peach (Replaced vibrant pink) */
   --theme-pink-dark: #ff4d6d;
-  
-  --theme-purple: #8b5cf6; /* Electric Purple */
+
+  --theme-purple: #8b5cf6;
+  /* Electric Purple */
   --theme-purple-dark: #6d28d9;
 
   /* Background Colors */
-  --theme-bg: #f8fafc; /* Slate 50 */
-  --theme-bg-alt: #f1f5f9; /* Slate 100 */
+  --theme-bg: #f8fafc;
+  /* Slate 50 */
+  --theme-bg-alt: #f1f5f9;
+  /* Slate 100 */
   --theme-bg-card: #ffffff;
   --theme-bg-footer: #ffffff;
 
@@ -65,36 +75,6 @@
   --theme-border-focus: #8BB6E3;
 }
 
-[data-theme='dark'] {
-  /* Midnight Gold & Emerald Theme */
-  --theme-primary: #10b981; /* Emerald Green */
-  --theme-primary-light: #34d399;
-  --theme-primary-dark: #059669;
-
-  --theme-accent: #fbbf24; /* Midnight Gold */
-  --theme-accent-light: #fcd34d;
-  --theme-accent-dark: #d97706;
-
-  --theme-pink: #f59e0b; /* Replaced pink with Gold highlight in dark mode */
-  --theme-pink-dark: #d97706;
-
-  --theme-purple: #3b82f6; /* Blue highlight */
-  --theme-purple-dark: #2563eb;
-
-  --theme-bg: #0f172a; /* Slate 900 */
-  --theme-bg-alt: #1e293b; /* Slate 800 */
-  --theme-bg-card: #1e293b;
-  --theme-bg-footer: #0f172a;
-
-  --theme-text: #f8fafc;
-  --theme-text-light: #94a3b8;
-  --theme-text-on-primary: #0f172a;
-  --theme-text-on-accent: #0f172a;
-
-  --theme-border: #334155;
-  --theme-border-focus: #10b981;
-}
-
 @theme {
   --color-primary: var(--theme-primary);
   --color-primary-light: var(--theme-primary-light);
@@ -106,7 +86,7 @@
 
   --color-pink: var(--theme-pink);
   --color-pink-dark: var(--theme-pink-dark);
-  
+
   --color-purple: var(--theme-purple);
   --color-purple-dark: var(--theme-purple-dark);
 
@@ -131,10 +111,13 @@
    Global Base Styles
    ============================================ */
 @layer base {
-  *, ::before, ::after {
+
+  *,
+  ::before,
+  ::after {
     @apply transition-colors duration-300 ease-in-out;
   }
-  
+
   html {
     scroll-behavior: smooth;
   }
@@ -144,7 +127,12 @@
     @apply antialiased bg-bg text-text;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-family-heading);
   }
 
@@ -154,23 +142,16 @@
 }
 
 /* ============================================
-   Dark Mode Shadow Fix
-   ============================================ */
-/* Remove dirty black shadows in dark mode for a cleaner look */
-[data-theme='dark'] .shadow-sm,
-[data-theme='dark'] .shadow-md,
-[data-theme='dark'] .shadow-lg,
-[data-theme='dark'] .shadow-xl,
-[data-theme='dark'] .shadow-2xl {
-  box-shadow: none !important;
-}
-
-/* ============================================
    Animations
    ============================================ */
 @keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 .animate-marquee {
@@ -186,6 +167,7 @@
     opacity: 0;
     transform: translateY(15px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -194,4 +176,61 @@
 
 .animate-fade-in {
   animation: fade-in-up 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes hero-ken-burns {
+  0% {
+    transform: scale(1);
+  }
+
+  100% {
+    transform: scale(1.02);
+  }
+}
+
+@media (min-width: 768px) {
+  .hero-ken-burns {
+    animation: hero-ken-burns 6s ease-out forwards;
+    will-change: transform;
+  }
+
+  .hero-overlay-dark {
+    background: linear-gradient(90deg,
+        rgba(15, 23, 42, 0.7) 0%,
+        rgba(15, 23, 42, 0.42) 38%,
+        transparent 60%);
+  }
+
+  .hero-overlay-light {
+    background: linear-gradient(90deg,
+        rgba(255, 255, 255, 0.85) 0%,
+        rgba(255, 255, 255, 0.55) 32%,
+        transparent 50%);
+  }
+}
+
+@keyframes hero-text-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-text-enter {
+  animation: hero-text-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .hero-ken-burns,
+  .hero-text-enter {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
 }

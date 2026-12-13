@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 function WhatsAppButton() {
   const [isVisible, setIsVisible] = useState(false);
   const whatsappNumber = '923000000000'; // Replace with actual number
-  const message = 'Hello! I am interested in custom furniture from S&S Kids.';
+  const message = 'Hello! I am interested in custom furniture from HappyBunk Kids Furniture.';
 
   useEffect(() => {
     // Show button after a short delay

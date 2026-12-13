@@ -194,7 +194,7 @@ function AdminLogin() {
                   transition={{ delay: 0.2, type: "spring" }}
                   className="bg-bg-card/60 backdrop-blur-xl p-8 rounded-3xl shadow-xl border border-border/50 mb-8"
                 >
-                  <Logo className="h-16 w-auto text-primary" text="S&S Kids" />
+                  <Logo className="h-16 w-auto" text="HappyBunk Kids Furniture" />
                 </motion.div>
                 <motion.h1 
                   initial={{ y: 20, opacity: 0 }}
@@ -210,7 +210,7 @@ function AdminLogin() {
                   transition={{ delay: 0.4 }}
                   className="text-text-light max-w-sm"
                 >
-                  Manage your inventory, process orders, and oversee your entire S&S Kids store from one secure portal.
+                  Manage your inventory, process orders, and oversee your entire HappyBunk Kids Furniture store from one secure portal.
                 </motion.p>
               </div>
             </div>
@@ -221,7 +221,7 @@ function AdminLogin() {
                 
                 {/* Mobile Logo */}
                 <div className="lg:hidden flex justify-center mb-10">
-                  <Logo className="h-12 w-auto text-primary" text="S&S Kids" />
+                  <Logo className="h-12 w-auto" text="HappyBunk Kids Furniture" />
                 </div>
 
                 <div className="mb-10 text-center lg:text-left">

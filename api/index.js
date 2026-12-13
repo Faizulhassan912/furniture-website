@@ -69,13 +69,13 @@ mongoose.connection.once('open', async () => {
     }
 
     console.log('Running Automatic Price & Dimension Fixes...');
-    
+
     // Queen Size Bunk Bed
     await Product.updateMany(
       { $or: [{ category: { $regex: /Queen Size Bunk Bed/i } }, { name: { $regex: /Queen Size Bunk Bed/i } }] },
       { $set: { price: 65000, 'dimensions.length': 90, 'dimensions.width': 78, 'dimensions.height': 66 } }
     );
-    
+
     // Pilors Bunk Bed
     await Product.updateMany(
       { $or: [{ category: { $regex: /Pilor.*Bunk Bed/i } }, { name: { $regex: /Pilor.*Bunk Bed/i } }] },
@@ -105,7 +105,7 @@ mongoose.connection.once('open', async () => {
       { category: "With Cabin" },
       { $set: { price: 35000, 'dimensions.length': 56, 'dimensions.width': 24, 'dimensions.height': 30 } }
     );
-    
+
     // Babycots without crib (In DB, category is "Without Cabin")
     await Product.updateMany(
       { category: "Without Cabin" },
@@ -141,8 +141,6 @@ import contentRoutes from './_routes/contentRoutes.js';
 import dashboardRoutes from './_routes/dashboardRoutes.js';
 import uploadRoutes from './_routes/uploadRoutes.js';
 import aiRoutes from './_routes/aiRoutes.js';
-import chatRoutes from './_routes/chatRoutes.js';
-import searchRoutes from './_routes/searchRoutes.js';
 
 // Setup routes
 app.use('/api/auth', authRoutes);
@@ -155,8 +153,6 @@ app.use('/api/content', contentRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/ai', aiRoutes);
-app.use('/api/chat', chatRoutes);
-app.use('/api/smart-search', searchRoutes);
 
 app.get('/api/test', (req, res) => {
   res.json({
