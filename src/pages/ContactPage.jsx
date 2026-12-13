@@ -13,7 +13,7 @@ function ContactPage() {
   const prefilledProduct = searchParams.get('product') || '';
   const [formData, setFormData] = useState({
     name: '', phone: '', city: '', length: '', width: '', height: '',
-    color: '', material: '', childName: '', notes: ''
+    color: '', material: '', childName: '', notes: '', contact_ref: ''
   });
   const [alertModal, setAlertModal] = useState({ isOpen: false, title: '', message: '', type: 'info' });
   const [currentStep, setCurrentStep] = useState(1);
@@ -85,16 +85,23 @@ function ContactPage() {
           name: formData.name,
           phone: formData.phone,
           subject: prefilledProduct ? `Order Inquiry: ${prefilledProduct}` : 'Custom Order Inquiry',
-          message: fullMessage
+          message: fullMessage,
+          contact_ref: formData.contact_ref,
         })
       });
 
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setIsSubmitted(true);
-        setFormData({ name: '', phone: '', city: '', length: '', width: '', height: '', color: '', material: '', childName: '', notes: '' });
+        setFormData({ name: '', phone: '', city: '', length: '', width: '', height: '', color: '', material: '', childName: '', notes: '', contact_ref: '' });
         setTimeout(() => setIsSubmitted(false), 5000);
       } else {
-        setAlertModal({ isOpen: true, title: 'Error', message: 'Failed to send message, please try again.', type: 'error' });
+        setAlertModal({
+          isOpen: true,
+          title: res.status === 429 ? 'Too Many Requests' : 'Submission Error',
+          message: data.message || 'Failed to send message, please try again.',
+          type: 'error'
+        });
       }
     } catch (error) {
       console.error(error);
@@ -182,6 +189,24 @@ function ContactPage() {
               </div>
             ) : (
               <form className="space-y-4 md:space-y-6" onSubmit={handleSubmit}>
+                {/* Off-screen honeypot field to filter automated bot submissions */}
+                <input
+                  type="text"
+                  name="contact_ref"
+                  value={formData.contact_ref}
+                  onChange={handleInputChange}
+                  autoComplete="off"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    left: '-9999px',
+                    width: '1px',
+                    height: '1px',
+                    opacity: 0,
+                    pointerEvents: 'none',
+                  }}
+                />
                 {/* Progress Bar with Glowing Edges */}
                 <div className="relative mb-16 max-w-md mx-auto px-2">
                   {/* Background Edge */}

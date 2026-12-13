@@ -1,38 +1,77 @@
 import express from 'express';
 import Message from '../_models/Message.js';
-import { protect } from '../_middleware/auth.js';
+import { protect, admin } from '../_middleware/auth.js';
+import { createPublicFormLimiter } from '../_middleware/rateLimiters.js';
+import {
+  isHoneypotTriggered,
+  hasHtmlTags,
+  isValidPhone,
+  isValidOptionalEmail,
+} from '../_utils/formValidation.js';
 
 const router = express.Router();
+const messageLimiter = createPublicFormLimiter();
 
 // @desc    Submit a new message
 // @route   POST /api/messages
-// @access  Public
-router.post('/', async (req, res) => {
+// @access  Public (rate-limited + validated + honeypot)
+router.post('/', messageLimiter, async (req, res) => {
   try {
-    const { name, phone, subject, message } = req.body;
-    
-    if (!name || !phone || !message) {
-      return res.status(400).json({ message: 'Please provide all required fields' });
+    if (isHoneypotTriggered(req.body)) {
+      return res.status(201).json({
+        message: 'Inquiry submitted successfully.',
+      });
+    }
+
+    const rawName = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    const rawPhone = typeof req.body?.phone === 'string' ? req.body.phone.trim() : '';
+    const rawEmail = req.body?.email;
+    const rawSubject =
+      typeof req.body?.subject === 'string' && req.body.subject.trim()
+        ? req.body.subject.trim()
+        : 'General Inquiry';
+    const rawMessage = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+
+    if (!rawName || !rawPhone || !rawMessage) {
+      return res.status(400).json({ message: 'Please provide your name, phone number, and message.' });
+    }
+    if (rawName.length > 100) {
+      return res.status(400).json({ message: 'Name must be 100 characters or fewer.' });
+    }
+    if (!isValidPhone(rawPhone)) {
+      return res.status(400).json({ message: 'Please enter a valid phone number (10 to 15 digits).' });
+    }
+    if (!isValidOptionalEmail(rawEmail)) {
+      return res.status(400).json({ message: 'Please enter a valid email address.' });
+    }
+    if (rawSubject.length > 200) {
+      return res.status(400).json({ message: 'Subject must be 200 characters or fewer.' });
+    }
+    if (rawMessage.length > 2000) {
+      return res.status(400).json({ message: 'Message must be 2000 characters or fewer.' });
+    }
+    if (hasHtmlTags(rawName) || hasHtmlTags(rawSubject) || hasHtmlTags(rawMessage)) {
+      return res.status(400).json({ message: 'HTML tags are not allowed in form fields.' });
     }
 
     const newMessage = new Message({
-      name,
-      phone,
-      subject: subject || 'General Inquiry',
-      message
+      name: rawName,
+      phone: rawPhone,
+      subject: rawSubject,
+      message: rawMessage,
     });
 
     const savedMessage = await newMessage.save();
-    res.status(201).json(savedMessage);
+    return res.status(201).json(savedMessage);
   } catch (error) {
-    res.status(500).json({ message: 'Server Error', error: error.message });
+    return res.status(500).json({ message: 'Server Error', error: error.message });
   }
 });
 
 // @desc    Get all messages
 // @route   GET /api/messages
 // @access  Private/Admin
-router.get('/', protect, async (req, res) => {
+router.get('/', protect, admin, async (req, res) => {
   try {
     const messages = await Message.find({}).sort({ createdAt: -1 });
     res.json(messages);
@@ -44,7 +83,7 @@ router.get('/', protect, async (req, res) => {
 // @desc    Update message status
 // @route   PUT /api/messages/:id/status
 // @access  Private/Admin
-router.put('/:id/status', protect, async (req, res) => {
+router.put('/:id/status', protect, admin, async (req, res) => {
   try {
     const message = await Message.findById(req.params.id);
     if (message) {
@@ -62,7 +101,7 @@ router.put('/:id/status', protect, async (req, res) => {
 // @desc    Delete a message
 // @route   DELETE /api/messages/:id
 // @access  Private/Admin
-router.delete('/:id', protect, async (req, res) => {
+router.delete('/:id', protect, admin, async (req, res) => {
   try {
     const message = await Message.findById(req.params.id);
     if (message) {

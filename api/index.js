@@ -19,6 +19,9 @@ dotenv.config();
 // 1. Initialize the Express application
 const app = express();
 
+// Trust Vercel's single reverse-proxy hop so req.ip & rate-limiting use the real client IP
+app.set('trust proxy', 1);
+
 // 2. Add Middleware
 app.use(cors());
 app.use(express.json());

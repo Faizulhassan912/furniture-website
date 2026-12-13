@@ -1,21 +1,31 @@
 import express from 'express';
 import Review from '../_models/Review.js';
 import { protect, admin } from '../_middleware/auth.js';
+import { createPublicFormLimiter } from '../_middleware/rateLimiters.js';
+import { isHoneypotTriggered, hasHtmlTags } from '../_utils/formValidation.js';
 
 const router = express.Router();
+const reviewLimiter = createPublicFormLimiter();
 
-// Get all reviews (Admin gets all, public gets only approved)
-router.get('/', async (req, res) => {
+// Require admin authentication when requesting unapproved/all reviews
+const requireAdminForAll = (req, res, next) => {
+  if (req.query.all === 'true') {
+    return protect(req, res, () => admin(req, res, next));
+  }
+  return next();
+};
+
+// Get all reviews (Admin gets all via ?all=true, public gets only approved)
+router.get('/', requireAdminForAll, async (req, res) => {
   try {
     const filter = req.query.all === 'true' ? {} : { status: 'Approved' };
-    
-    // Pagination logic
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+
+    const page = parseInt(req.query.page, 10) || 1;
+    const limit = Math.min(parseInt(req.query.limit, 10) || 10, 100);
     const startIndex = (page - 1) * limit;
 
     const total = await Review.countDocuments(filter);
-    
+
     const reviews = await Review.find(filter)
       .sort({ createdAt: -1 })
       .skip(startIndex)
@@ -26,27 +36,63 @@ router.get('/', async (req, res) => {
       page,
       limit,
       totalPages: Math.ceil(total / limit),
-      total
+      total,
     });
   } catch (error) {
     res.status(500).json({ message: 'Server Error' });
   }
 });
 
-// Create a review (Public)
-router.post('/', async (req, res) => {
+// Create a review (Public, rate-limited + validated + honeypot; always starts Pending)
+router.post('/', reviewLimiter, async (req, res) => {
   try {
-    const { customer, product, rating, comment } = req.body;
+    if (isHoneypotTriggered(req.body)) {
+      return res.status(201).json({
+        message: 'Review submitted for approval.',
+      });
+    }
+
+    const rawCustomer =
+      typeof req.body?.customer === 'string' ? req.body.customer.trim() : '';
+    const rawProduct =
+      typeof req.body?.product === 'string' ? req.body.product.trim() : '';
+    const rawComment =
+      typeof req.body?.comment === 'string' ? req.body.comment.trim() : '';
+    const numericRating = Number(req.body?.rating);
+
+    if (!rawCustomer || !rawProduct || !rawComment) {
+      return res.status(400).json({
+        message: 'Please provide your name, product, and review comment.',
+      });
+    }
+    if (rawCustomer.length > 100) {
+      return res.status(400).json({ message: 'Name must be 100 characters or fewer.' });
+    }
+    if (rawProduct.length > 200) {
+      return res.status(400).json({ message: 'Product name must be 200 characters or fewer.' });
+    }
+    if (!Number.isFinite(numericRating) || numericRating < 1 || numericRating > 5) {
+      return res.status(400).json({ message: 'Rating must be between 1 and 5.' });
+    }
+    if (rawComment.length > 1000) {
+      return res.status(400).json({ message: 'Review comment must be 1000 characters or fewer.' });
+    }
+    if (hasHtmlTags(rawCustomer) || hasHtmlTags(rawProduct) || hasHtmlTags(rawComment)) {
+      return res.status(400).json({ message: 'HTML tags are not allowed in reviews.' });
+    }
+
     const review = new Review({
-      customer,
-      product,
-      rating,
-      comment
+      customer: rawCustomer,
+      product: rawProduct,
+      rating: Math.round(numericRating),
+      comment: rawComment,
+      status: 'Pending',
+      showOnHome: false,
     });
     const createdReview = await review.save();
-    res.status(201).json(createdReview);
+    return res.status(201).json(createdReview);
   } catch (error) {
-    res.status(400).json({ message: 'Error creating review', error: error.message });
+    return res.status(400).json({ message: 'Error creating review', error: error.message });
   }
 });
 
@@ -57,7 +103,7 @@ router.put('/:id', protect, admin, async (req, res) => {
     if (review) {
       if (req.body.status !== undefined) review.status = req.body.status;
       if (req.body.showOnHome !== undefined) review.showOnHome = req.body.showOnHome;
-      
+
       const updatedReview = await review.save();
       res.json(updatedReview);
     } else {

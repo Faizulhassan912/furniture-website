@@ -2,8 +2,11 @@ import express from 'express';
 import jwt from 'jsonwebtoken';
 import User from '../_models/User.js';
 import { protect, admin } from '../_middleware/auth.js';
+import { createAuthLimiter } from '../_middleware/rateLimiters.js';
 
 const router = express.Router();
+const loginLimiter = createAuthLimiter();
+const gatekeeperLimiter = createAuthLimiter();
 
 // Generate JWT
 const generateToken = (id) => {
@@ -15,7 +18,7 @@ const generateToken = (id) => {
 // @desc    Auth user & get token (Admin Login)
 // @route   POST /api/auth/login
 // @access  Public
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
   const { username, password } = req.body;
 
   try {
@@ -130,7 +133,7 @@ router.put('/update-gatekeeper', protect, admin, async (req, res) => {
 // @desc    Verify gatekeeper passcode
 // @route   POST /api/auth/verify-gatekeeper
 // @access  Public
-router.post('/verify-gatekeeper', async (req, res) => {
+router.post('/verify-gatekeeper', gatekeeperLimiter, async (req, res) => {
   const { passcode } = req.body;
 
   try {

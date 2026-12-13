@@ -79,7 +79,9 @@ function ProductDetailPage() {
   // Reviews State
   const [reviews, setReviews] = useState([]);
   const [showReviewForm, setShowReviewForm] = useState(false);
-  const [newReview, setNewReview] = useState({ name: '', rating: 5, title: '', text: '' });
+  const [newReview, setNewReview] = useState({ name: '', rating: 5, title: '', text: '', contact_ref: '' });
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+  const [reviewFeedback, setReviewFeedback] = useState(null);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [zoomedImage, setZoomedImage] = useState(null);
 
@@ -102,7 +104,15 @@ function ProductDetailPage() {
 
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
-    if (!newReview.name || !newReview.text) return;
+    if (!newReview.name.trim() || !newReview.text.trim()) {
+      const msg = 'Please enter your name and review comment.';
+      setReviewFeedback({ type: 'error', text: msg });
+      setAlertModal({ isOpen: true, title: 'Missing Info', message: msg, type: 'error' });
+      return;
+    }
+
+    setIsSubmittingReview(true);
+    setReviewFeedback(null);
 
     try {
       const reviewPayload = {
@@ -110,7 +120,8 @@ function ProductDetailPage() {
         product: product.name,
         rating: newReview.rating,
         comment: newReview.text,
-        title: newReview.title || 'Review'
+        title: newReview.title || 'Review',
+        contact_ref: newReview.contact_ref,
       };
 
       const res = await fetch('/api/reviews', {
@@ -119,13 +130,30 @@ function ProductDetailPage() {
         body: JSON.stringify(reviewPayload)
       });
 
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        setAlertModal({ isOpen: true, title: 'Thank you!', message: 'Your review has been submitted for approval.', type: 'success' });
+        const successMsg = 'Your review has been submitted for approval.';
+        setReviewFeedback({ type: 'success', text: successMsg });
+        setAlertModal({ isOpen: true, title: 'Thank you!', message: successMsg, type: 'success' });
         setShowReviewForm(false);
-        setNewReview({ name: '', rating: 5, title: '', text: '' });
+        setNewReview({ name: '', rating: 5, title: '', text: '', contact_ref: '' });
+      } else {
+        const errMsg = data.message || 'Could not submit your review. Please check your details and try again.';
+        setReviewFeedback({ type: 'error', text: errMsg });
+        setAlertModal({
+          isOpen: true,
+          title: res.status === 429 ? 'Too Many Requests' : 'Review Not Submitted',
+          message: errMsg,
+          type: 'error'
+        });
       }
     } catch (error) {
       console.error('Error submitting review:', error);
+      const errMsg = 'Network error while submitting your review. Please try again.';
+      setReviewFeedback({ type: 'error', text: errMsg });
+      setAlertModal({ isOpen: true, title: 'Error', message: errMsg, type: 'error' });
+    } finally {
+      setIsSubmittingReview(false);
     }
   };
 
@@ -479,7 +507,30 @@ function ProductDetailPage() {
               >
                 <div className="bg-bg-card p-6 rounded-2xl shadow-sm border border-border">
                   <h3 className="text-xl font-bold text-text mb-4 font-heading">Write Your Review</h3>
+                  {reviewFeedback?.type === 'error' && (
+                    <div role="alert" className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium">
+                      {reviewFeedback.text}
+                    </div>
+                  )}
                   <form onSubmit={handleReviewSubmit} className="space-y-4">
+                    {/* Off-screen honeypot field to filter automated bot submissions */}
+                    <input
+                      type="text"
+                      name="contact_ref"
+                      value={newReview.contact_ref}
+                      onChange={(e) => setNewReview({ ...newReview, contact_ref: e.target.value })}
+                      autoComplete="off"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      style={{
+                        position: 'absolute',
+                        left: '-9999px',
+                        width: '1px',
+                        height: '1px',
+                        opacity: 0,
+                        pointerEvents: 'none',
+                      }}
+                    />
                     <div>
                       <label className="block text-sm font-medium text-text mb-1.5">Your Name</label>
                       <input
@@ -529,8 +580,12 @@ function ProductDetailPage() {
                       ></textarea>
                     </div>
                     <div className="pt-2">
-                      <button type="submit" className="w-full bg-primary text-white text-sm font-bold px-6 py-3 rounded-xl hover:bg-primary-light transition-colors cursor-pointer shadow-sm">
-                        Submit Review
+                      <button
+                        type="submit"
+                        disabled={isSubmittingReview}
+                        className="w-full bg-primary text-white text-sm font-bold px-6 py-3 rounded-xl hover:bg-primary-light transition-colors cursor-pointer shadow-sm disabled:opacity-60"
+                      >
+                        {isSubmittingReview ? 'Submitting...' : 'Submit Review'}
                       </button>
                       <p className="text-xs text-text-light mt-3 text-center">Your review will be submitted for approval.</p>
                     </div>
@@ -540,6 +595,11 @@ function ProductDetailPage() {
 
               {/* Reviews List Column */}
               <div className={`w-full transition-all duration-500 ${showReviewForm ? 'lg:w-2/3' : 'lg:w-full'}`}>
+                {reviewFeedback?.type === 'success' && (
+                  <div role="status" className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-semibold">
+                    {reviewFeedback.text}
+                  </div>
+                )}
                 {reviews.length === 0 ? (
                   <div className="bg-bg-alt/50 p-8 rounded-2xl border border-border text-center flex flex-col items-center justify-center">
                     <MessageSquareOff className="w-16 h-16 mb-4 text-primary opacity-50 stroke-1" />
@@ -648,6 +708,14 @@ function ProductDetailPage() {
           </div>
         </div>
       )}
+
+      <AlertModal
+        isOpen={alertModal.isOpen}
+        onClose={() => setAlertModal({ ...alertModal, isOpen: false })}
+        title={alertModal.title}
+        message={alertModal.message}
+        type={alertModal.type}
+      />
 
     </PageTransition>
   );
