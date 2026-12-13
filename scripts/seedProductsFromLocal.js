@@ -1,14 +1,15 @@
 import fs from 'fs';
 import path from 'path';
 import mongoose from 'mongoose';
-import dotenv from 'dotenv';
 import { v2 as cloudinary } from 'cloudinary';
+import {
+  loadLocalEnv,
+  assertSafeDatabaseForLocal,
+} from '../api/_utils/dbGuard.js';
 
-// We need to point to the backend .env
-dotenv.config();
+loadLocalEnv();
 
-// Make sure to load the schema first. The script is run from project root, so we point to api/models/Product.js
-import Product from '../api/models/Product.js';
+import Product from '../api/_models/Product.js';
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -83,8 +84,9 @@ const delay = (ms) => new Promise(res => setTimeout(res, ms));
 
 const runSeed = async () => {
   try {
+    const target = assertSafeDatabaseForLocal(process.env.MONGO_URI, { forceDevOnly: true });
     await mongoose.connect(process.env.MONGO_URI);
-    console.log("Connected to MongoDB.");
+    console.log(`Connected to MongoDB database: ${target.dbName}`);
 
     let addedCount = 0;
 

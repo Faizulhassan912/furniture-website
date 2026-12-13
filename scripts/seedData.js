@@ -1,12 +1,10 @@
 import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import {
+  loadLocalEnv,
+  assertSafeDatabaseForLocal,
+} from '../api/_utils/dbGuard.js';
 
-// Load env vars
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.join(__dirname, '../.env') });
+loadLocalEnv();
 
 import Category from '../api/_models/Category.js';
 import Product from '../api/_models/Product.js';
@@ -70,8 +68,9 @@ const products = [
 
 const seedData = async () => {
   try {
+    const target = assertSafeDatabaseForLocal(process.env.MONGO_URI, { forceDevOnly: true });
     await mongoose.connect(process.env.MONGO_URI);
-    console.log('MongoDB Connected...');
+    console.log(`MongoDB Connected to database: ${target.dbName}`);
 
     await Category.deleteMany();
     await Product.deleteMany();

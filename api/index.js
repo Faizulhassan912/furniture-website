@@ -1,20 +1,13 @@
 import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import dns from 'dns';
+import {
+  loadLocalEnv,
+  assertSafeDatabaseForLocal,
+} from './_utils/dbGuard.js';
 
-// Fix querySrv ECONNREFUSED issues on Windows / local ISP DNS blocking (only locally)
-if (!process.env.VERCEL) {
-  try {
-    dns.setServers(['8.8.8.8', '8.8.4.4']);
-  } catch (e) {
-    console.log('Could not set custom DNS servers:', e.message);
-  }
-}
-
-// Load environment variables from .env file
-dotenv.config();
+// Load .env.local first (then .env) locally; Vercel uses its own env variables
+loadLocalEnv();
 
 // 1. Initialize the Express application
 const app = express();
@@ -30,8 +23,9 @@ app.use(express.json());
 app.use(async (req, res, next) => {
   if (mongoose.connection.readyState === 0) {
     try {
+      const target = assertSafeDatabaseForLocal(process.env.MONGO_URI);
       await mongoose.connect(process.env.MONGO_URI);
-      console.log("Connected to MongoDB Atlas successfully!");
+      console.log(`Connected to MongoDB database: ${target.dbName} (host: ${target.host})`);
     } catch (err) {
       console.error("Database connection error:", err.message);
       return res.status(500).json({ message: "Database connection failed", error: err.message });
@@ -174,9 +168,19 @@ app.use((err, req, res, next) => {
 
 // Only listen on port if NOT running on Vercel (Vercel manages HTTP serverless invocations)
 if (!process.env.VERCEL) {
+  let startupDb;
+  try {
+    startupDb = assertSafeDatabaseForLocal(process.env.MONGO_URI);
+    await mongoose.connect(process.env.MONGO_URI);
+    console.log(`Connected to MongoDB database: ${startupDb.dbName} (host: ${startupDb.host})`);
+  } catch (err) {
+    console.error('Startup blocked:', err.message);
+    process.exit(1);
+  }
+
   const PORT = process.env.PORT || 5000;
   app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
+    console.log(`Server is running on port ${PORT} (DB: ${startupDb.dbName})`);
   });
 }
 

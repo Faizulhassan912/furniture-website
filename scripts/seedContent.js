@@ -1,12 +1,10 @@
 import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import {
+  loadLocalEnv,
+  assertSafeDatabaseForLocal,
+} from '../api/_utils/dbGuard.js';
 
-// Load env vars
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.join(__dirname, '../.env') });
+loadLocalEnv();
 
 import Content from '../api/_models/Content.js';
 
@@ -111,8 +109,9 @@ const contentData = [
 
 const seedContent = async () => {
   try {
+    const target = assertSafeDatabaseForLocal(process.env.MONGO_URI, { forceDevOnly: true });
     await mongoose.connect(process.env.MONGO_URI);
-    console.log('MongoDB Connected...');
+    console.log(`MongoDB Connected to database: ${target.dbName}`);
 
     // Delete existing pages from this array
     for (const item of contentData) {

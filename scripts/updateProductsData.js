@@ -1,12 +1,11 @@
 import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import dns from 'dns';
 import Product from '../api/_models/Product.js';
+import {
+  loadLocalEnv,
+  assertSafeDatabaseForLocal,
+} from '../api/_utils/dbGuard.js';
 
-// Fix DNS resolution
-dns.setServers(['8.8.8.8', '8.8.4.4']);
-
-dotenv.config();
+loadLocalEnv();
 
 const specsMap = {
   // Bunk Beds
@@ -181,8 +180,9 @@ const specsMap = {
 
 async function run() {
   try {
+    const target = assertSafeDatabaseForLocal(process.env.MONGO_URI, { forceDevOnly: true });
     await mongoose.connect(process.env.MONGO_URI);
-    console.log('Connected to MongoDB.');
+    console.log(`Connected to MongoDB database: ${target.dbName}`);
 
     const products = await Product.find({});
     console.log(`Found ${products.length} products to update...`);

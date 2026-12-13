@@ -1,17 +1,18 @@
 import crypto from 'crypto';
-import dns from 'dns';
 import fs from 'fs';
 import path from 'path';
 import readline from 'readline';
 import { fileURLToPath } from 'url';
-import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import User from '../api/_models/User.js';
+import {
+  loadLocalEnv,
+  assertSafeDatabaseForLocal,
+} from '../api/_utils/dbGuard.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
-const ENV_PATH = path.join(ROOT_DIR, '.env');
 const BACKUPS_DIR = path.join(ROOT_DIR, 'backups');
 
 const IS_DRY_RUN = process.argv.includes('--dry-run');
@@ -22,33 +23,7 @@ const MAX_PASSWORD_ATTEMPTS = 3;
 const PASSWORD_CHARSET =
   'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*-_+=';
 
-// Fix querySrv ECONNREFUSED on Windows / ISP DNS blocking for local runs only
-if (!process.env.VERCEL) {
-  try {
-    dns.setServers(['8.8.8.8', '8.8.4.4']);
-  } catch {
-    // Fail-safe: continue with system DNS if custom DNS cannot be set
-  }
-}
-
-dotenv.config({ path: ENV_PATH });
-
-function parseMongoTarget(uri) {
-  try {
-    const parsed = new URL(uri);
-    return {
-      host: parsed.host || 'unknown-host',
-      database: parsed.pathname.replace(/^\//, '') || '(default)',
-      isAtlas: parsed.host.includes('mongodb.net') || parsed.protocol === 'mongodb+srv:',
-    };
-  } catch {
-    return {
-      host: 'unknown-host',
-      database: 'unknown-db',
-      isAtlas: false,
-    };
-  }
-}
+loadLocalEnv();
 
 function generateRandomPassword(length = 20) {
   const maxByte = 256 - (256 % PASSWORD_CHARSET.length);
@@ -252,12 +227,12 @@ function saveUserBackup(userDoc) {
 function printDatabaseBanner(target) {
   console.log('\n============================================================');
   console.log(`Target Host     : ${target.host}`);
-  console.log(`Target Database : ${target.database}`);
+  console.log(`Target Database : ${target.dbName}`);
   console.log('WARNING         : This script targets your MongoDB database');
   if (target.isAtlas) {
-    console.log('                  (live Atlas cluster used by the website).');
+    console.log('                  (Atlas cluster configured in env).');
   } else {
-    console.log('                  configured in .env.');
+    console.log('                  configured in env.');
   }
   console.log('============================================================');
 }
@@ -272,13 +247,15 @@ async function run() {
   }
 
   const mongoUri = process.env.MONGO_URI;
-  if (!mongoUri) {
-    console.error('Error: MONGO_URI is missing in the project .env file.');
+  let target;
+  try {
+    target = assertSafeDatabaseForLocal(mongoUri, { forceDevOnly: true });
+  } catch (guardErr) {
+    console.error(guardErr.message);
     process.exitCode = 1;
     return;
   }
 
-  const target = parseMongoTarget(mongoUri);
   printDatabaseBanner(target);
   if (IS_DRY_RUN) {
     console.log('[DRY-RUN MODE] No backup file or database changes will be written.');
@@ -289,7 +266,7 @@ async function run() {
 
   try {
     await mongoose.connect(mongoUri);
-    console.log('Connected to MongoDB.');
+    console.log(`Connected to MongoDB database: ${target.dbName}`);
 
     const users = await User.find({}).select('_id username role').lean();
     if (users.length === 0) {
@@ -316,7 +293,7 @@ async function run() {
 
     console.log('\n--- Planned Update Summary ---');
     console.log(`Target Host     : ${target.host}`);
-    console.log(`Target Database : ${target.database}`);
+    console.log(`Target Database : ${target.dbName}`);
     console.log(`Selected account: ${selectedUser.username}`);
     console.log('Fields to modify: password');
     console.log('Only the password will change. Username and passcode stay the same.');
