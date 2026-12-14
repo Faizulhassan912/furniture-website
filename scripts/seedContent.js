@@ -25,19 +25,19 @@ const contentData = [
       ],
       heroTitle: 'Magical Furniture for Little Dreamers',
       heroSubtitle: "Custom-crafted, safe, and beautifully designed furniture for your child's perfect room.",
-      heroImage1: '/images/bunk-bed-1.jpg',
-      heroImage2: '/images/almary-1.jpg',
-      heroImage3: '/images/car-bed-1.jpg',
+      heroImage1: '/images/hero/hero-1-bunk-bed.webp',
+      heroImage2: '/images/hero/hero-3-wardrobe.webp',
+      heroImage3: '/images/hero/hero-2-car-bed.webp',
       
       banners: [
-        { id: 1, title: "Summer Special: 15% Off All Custom Beds", buttonText: "Claim Offer", image: '/images/bunk-bed-2.jpg' }
+        { id: 1, title: "Summer Special: 15% Off All Custom Beds", buttonText: "Claim Offer", image: '/images/categories/bunk-beds.webp' }
       ],
 
       categoriesTitle: 'Explore by Category',
       categoriesSubtitle: 'From magical car beds to functional study desks...',
       categories: [
-        { id: 1, name: 'Beds', desc: 'Bunk beds, car beds...', image: '/images/single-bed-1.jpg' },
-        { id: 2, name: 'Desks', desc: 'Ergonomic study desks...', image: '/images/almary-1.jpg' },
+        { id: 1, name: 'Beds', desc: 'Bunk beds, car beds...', image: '/images/categories/bunk-beds.webp' },
+        { id: 2, name: 'Desks', desc: 'Ergonomic study desks...', image: '/images/categories/study-tables.webp' },
       ],
 
       howItWorksTitle: 'How It Works',
@@ -66,9 +66,9 @@ const contentData = [
       title: 'Crafting Joy For Little Dreamers',
       subtitle: 'Where safety meets imagination...',
       story: 'HappyBunk was born from a simple idea: creating furniture that kids love and parents trust. We believe every child deserves a magical space.',
-      image1: '/images/bunk-bed-1.jpg',
-      image2: '/images/almary-1.jpg',
-      image3: '/images/bunk-bed-2.jpg'
+      image1: '/images/hero/hero-1-bunk-bed.webp',
+      image2: '/images/hero/hero-4-study-table.webp',
+      image3: '/images/categories/bunk-beds.webp'
     }
   },
   {

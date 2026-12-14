@@ -37,9 +37,9 @@ function FAQPage() {
               <div className="absolute inset-0 bg-primary/20 rounded-3xl blur-3xl -z-10 translate-x-4 translate-y-4"></div>
               <div 
                 className="rounded-3xl overflow-hidden border border-border shadow-sm group cursor-pointer relative"
-                onClick={() => openLightbox("/images/bunk-bed-1.jpg")}
+                onClick={() => openLightbox("/images/categories/bunk-beds.webp")}
               >
-                <img src="/images/bunk-bed-1.jpg" alt="Kids Furniture FAQ" className="w-full h-auto object-cover" />
+                <img src="/images/categories/bunk-beds.webp" alt="Kids Furniture FAQ" width={1200} height={900} decoding="async" className="w-full h-auto object-cover" />
                 <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
                   <div className="bg-white/90 text-primary p-4 rounded-full transform scale-50 group-hover:scale-100 transition-transform duration-300 shadow-xl">
                     <ZoomIn className="w-8 h-8" />

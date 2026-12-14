@@ -10,9 +10,9 @@ import Category from '../api/_models/Category.js';
 import Product from '../api/_models/Product.js';
 
 const categories = [
-  { name: 'Beds', desc: 'Beautiful custom beds for kids', status: 'Active', image: '/images/bunk-bed-1.jpg' },
-  { name: 'Desks', desc: 'Study desks that inspire', status: 'Active', image: '/images/almary-1.jpg' },
-  { name: 'Storage', desc: 'Wardrobes and toy storage', status: 'Active', image: '/images/bunk-bed-2.jpg' }
+  { name: 'Beds', desc: 'Beautiful custom beds for kids', status: 'Active', image: '/images/categories/bunk-beds.webp' },
+  { name: 'Desks', desc: 'Study desks that inspire', status: 'Active', image: '/images/categories/study-tables.webp' },
+  { name: 'Storage', desc: 'Wardrobes and toy storage', status: 'Active', image: '/images/categories/wardrobes.webp' }
 ];
 
 const products = [
@@ -29,8 +29,8 @@ const products = [
     featured: true,
     price: 45000,
     stock: 5,
-    image: '/images/bunk-bed-1.jpg',
-    images: ['/images/bunk-bed-1.jpg', '/images/bunk-bed-2.jpg']
+    image: '/images/categories/bunk-beds.webp',
+    images: ['/images/categories/bunk-beds.webp', '/images/hero/hero-1-bunk-bed.webp']
   },
   {
     name: 'Creative Study Desk',
@@ -45,8 +45,8 @@ const products = [
     featured: true,
     price: 25000,
     stock: 10,
-    image: '/images/almary-1.jpg',
-    images: ['/images/almary-1.jpg']
+    image: '/images/categories/study-tables.webp',
+    images: ['/images/categories/study-tables.webp']
   },
   {
     name: 'Car Racing Bed',
@@ -61,8 +61,8 @@ const products = [
     featured: false,
     price: 55000,
     stock: 2,
-    image: '/images/car-bed-1.jpg',
-    images: ['/images/car-bed-1.jpg']
+    image: '/images/categories/car-beds.webp',
+    images: ['/images/categories/car-beds.webp']
   }
 ];
 

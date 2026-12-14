@@ -35,9 +35,9 @@ function TestimonialsPage() {
           <div className="w-full grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 md:gap-8 relative z-10 pb-12 md:pb-16 items-start max-w-lg md:max-w-none mx-auto">
              <div 
                className="col-span-2 md:col-span-1 rounded-3xl overflow-hidden border border-border shadow-sm md:translate-y-12 cursor-pointer group relative"
-               onClick={() => openLightbox("/images/car-bed-1.jpg")}
+               onClick={() => openLightbox("/images/categories/car-beds.webp")}
              >
-                <img src="/images/car-bed-1.jpg" alt="Happy Customer 1" className="w-full h-auto object-cover" />
+                <img src="/images/categories/car-beds.webp" alt="Happy Customer 1" width={1200} height={900} decoding="async" className="w-full h-auto object-cover" />
                 <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
                   <div className="bg-white/90 text-primary p-3 md:p-4 rounded-full transform scale-50 group-hover:scale-100 transition-transform duration-300 shadow-xl">
                     <ZoomIn className="w-6 h-6 md:w-8 md:h-8" />
@@ -46,9 +46,9 @@ function TestimonialsPage() {
              </div>
              <div 
                className="col-span-1 rounded-3xl overflow-hidden border border-border shadow-md z-20 md:scale-105 cursor-pointer group relative"
-               onClick={() => openLightbox("/images/single-bed-1.jpg")}
+               onClick={() => openLightbox("/images/categories/bunk-beds.webp")}
              >
-                <img src="/images/single-bed-1.jpg" alt="Happy Customer 2" className="w-full h-auto object-cover" />
+                <img src="/images/categories/bunk-beds.webp" alt="Happy Customer 2" width={1200} height={900} decoding="async" className="w-full h-auto object-cover" />
                 <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
                   <div className="bg-white/90 text-primary p-3 md:p-4 rounded-full transform scale-50 group-hover:scale-100 transition-transform duration-300 shadow-xl">
                     <ZoomIn className="w-6 h-6 md:w-8 md:h-8" />
@@ -57,9 +57,9 @@ function TestimonialsPage() {
              </div>
              <div 
                className="col-span-1 rounded-3xl overflow-hidden border border-border shadow-sm md:translate-y-12 cursor-pointer group relative"
-               onClick={() => openLightbox("/images/almary-1.jpg")}
+               onClick={() => openLightbox("/images/categories/wardrobes.webp")}
              >
-                <img src="/images/almary-1.jpg" alt="Happy Customer 3" className="w-full h-auto object-cover" />
+                <img src="/images/categories/wardrobes.webp" alt="Happy Customer 3" width={1200} height={900} decoding="async" className="w-full h-auto object-cover" />
                 <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
                   <div className="bg-white/90 text-primary p-3 md:p-4 rounded-full transform scale-50 group-hover:scale-100 transition-transform duration-300 shadow-xl">
                     <ZoomIn className="w-6 h-6 md:w-8 md:h-8" />

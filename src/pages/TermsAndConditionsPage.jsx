@@ -26,9 +26,8 @@ function TermsAndConditionsPage() {
       
       {/* Visual Header */}
       <section className="relative py-24 border-b border-border">
-        {/* Background Image with Overlay */}
-        <div className="absolute inset-0 z-0 overflow-hidden">
-           <img src="/images/single-bed-1.jpg" alt="Background" className="w-full h-full object-cover opacity-80" />
+        {/* Background Overlay */}
+        <div className="absolute inset-0 z-0 overflow-hidden bg-bg-alt/60">
            <div className="absolute inset-0 bg-bg/90 backdrop-blur-sm"></div>
         </div>
         

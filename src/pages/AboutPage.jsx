@@ -74,9 +74,9 @@ function AboutPage() {
                 {/* Image 1 (Back left) */}
                 <div 
                   className="absolute top-4 left-0 w-[65%] aspect-[4/5] rounded-3xl overflow-hidden border-[6px] border-bg-card shadow-xl transform -rotate-6 hover:rotate-0 hover:z-30 transition-all duration-500 origin-bottom-left group cursor-pointer bg-bg-alt"
-                  onClick={() => openLightbox(aboutData?.image1 || "/images/bunk-bed-1.jpg")}
+                  onClick={() => openLightbox(aboutData?.image1 || "/images/hero/hero-1-bunk-bed.webp")}
                 >
-                  <img src={aboutData?.image1 || "/images/bunk-bed-1.jpg"} alt="Kids Room" className="w-full h-full object-cover" />
+                  <img src={aboutData?.image1 || "/images/hero/hero-1-bunk-bed.webp"} alt="Kids Room" decoding="async" className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
                     <div className="bg-white/90 text-primary p-4 rounded-full transform scale-50 group-hover:scale-100 transition-transform duration-300 shadow-xl">
                       <ZoomIn className="w-8 h-8" />
@@ -86,9 +86,9 @@ function AboutPage() {
                 {/* Image 2 (Front right) */}
                 <div 
                   className="absolute top-24 right-0 w-[65%] aspect-[4/5] rounded-3xl overflow-hidden border-[6px] border-bg-card shadow-xl transform rotate-3 hover:rotate-0 hover:z-30 transition-all duration-500 origin-bottom-right z-10 group cursor-pointer bg-bg-alt"
-                  onClick={() => openLightbox(aboutData?.image2 || "/images/single-bed-2.jpg")}
+                  onClick={() => openLightbox(aboutData?.image2 || "/images/hero/hero-4-study-table.webp")}
                 >
-                  <img src={aboutData?.image2 || "/images/single-bed-2.jpg"} alt="Crafting" className="w-full h-full object-cover" />
+                  <img src={aboutData?.image2 || "/images/hero/hero-4-study-table.webp"} alt="Crafting" decoding="async" className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
                     <div className="bg-white/90 text-primary p-4 rounded-full transform scale-50 group-hover:scale-100 transition-transform duration-300 shadow-xl">
                       <ZoomIn className="w-8 h-8" />
@@ -118,9 +118,9 @@ function AboutPage() {
               
               <div 
                 className="w-full h-64 sm:h-80 rounded-3xl overflow-hidden shadow-lg border-4 border-bg-card bg-bg-alt cursor-pointer relative group"
-                onClick={() => openLightbox(aboutData?.image1 || "/images/bunk-bed-1.jpg")}
+                onClick={() => openLightbox(aboutData?.image1 || "/images/hero/hero-1-bunk-bed.webp")}
               >
-                <img src={aboutData?.image1 || "/images/bunk-bed-1.jpg"} alt="Kids Room" className="w-full h-full object-cover" />
+                <img src={aboutData?.image1 || "/images/hero/hero-1-bunk-bed.webp"} alt="Kids Room" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
                   <div className="bg-white/90 text-primary p-3 rounded-full transform scale-50 group-hover:scale-100 transition-transform duration-300 shadow-xl">
                     <ZoomIn className="w-6 h-6" />
@@ -131,9 +131,9 @@ function AboutPage() {
               <div className="flex gap-4 h-48 sm:h-60">
                 <div 
                   className={`${aboutData?.image3 ? 'w-1/2' : 'w-full'} rounded-3xl overflow-hidden shadow-lg border-4 border-bg-card bg-bg-alt cursor-pointer relative group`}
-                  onClick={() => openLightbox(aboutData?.image2 || "/images/single-bed-2.jpg")}
+                  onClick={() => openLightbox(aboutData?.image2 || "/images/hero/hero-4-study-table.webp")}
                 >
-                  <img src={aboutData?.image2 || "/images/single-bed-2.jpg"} alt="Crafting" className="w-full h-full object-cover" />
+                  <img src={aboutData?.image2 || "/images/hero/hero-4-study-table.webp"} alt="Crafting" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
                     <div className="bg-white/90 text-primary p-3 rounded-full transform scale-50 group-hover:scale-100 transition-transform duration-300 shadow-xl">
                       <ZoomIn className="w-6 h-6" />
