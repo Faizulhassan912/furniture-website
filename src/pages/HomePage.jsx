@@ -9,7 +9,6 @@ import { useCart } from '../context/CartContext';
 import HeroSection from '../components/home/HeroSection';
 import CategoriesShowcase from '../components/home/CategoriesShowcase';
 import BadgeShowcaseSection from '../components/home/BadgeShowcaseSection';
-// import PromoBanner from '../components/home/PromoBanner';
 import WhyChooseUs from '../components/home/WhyChooseUs';
 import Testimonials from '../components/home/Testimonials';
 import FAQSection from '../components/home/FAQSection';
@@ -114,7 +113,6 @@ const CTASection = ({ data }) => (
 
 const componentMap = {
   hero: HeroSection,
-  // banners: PromoBanner,
   categories: CategoriesShowcase,
   newArrivals: NewArrivalsSection,
   howItWorks: HowItWorks,
@@ -129,7 +127,6 @@ const componentMap = {
 function HomePage() {
   const [homeData, setHomeData] = useState(null);
   const [layout, setLayout] = useState(DEFAULT_HOME_LAYOUT);
-  const [bannersData, setBannersData] = useState(null);
 
   useEffect(() => {
     const fetchHomeData = async () => {
@@ -149,21 +146,6 @@ function HomePage() {
     fetchHomeData();
   }, []);
 
-  useEffect(() => {
-    const fetchBanners = async () => {
-      try {
-        const res = await fetch('/api/content/banners');
-        if (res.ok) {
-          const data = await res.json();
-          setBannersData(data);
-        }
-      } catch (err) {
-        console.error('Error fetching banners:', err);
-      }
-    };
-    fetchBanners();
-  }, []);
-
   return (
     <PageTransition>
       <SEO
@@ -178,9 +160,6 @@ function HomePage() {
           const SectionComponent = componentMap[section.id];
           if (!SectionComponent) return null;
 
-          if (section.id === 'banners') {
-            return <SectionComponent key={`${section.id}-${idx}`} bannersData={bannersData} />;
-          }
           if (section.id === 'categories') {
             return <SectionComponent key={`${section.id}-${idx}`} title={homeData?.categoriesTitle} subtitle={homeData?.categoriesSubtitle} />;
           }

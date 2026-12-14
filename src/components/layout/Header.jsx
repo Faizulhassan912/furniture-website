@@ -22,7 +22,6 @@ function Header() {
     if (typeof window === 'undefined') return false;
     return window.scrollY > 40;
   });
-  const [bannersData, setBannersData] = useState(null);
   const { cartItems, setIsCartOpen } = useCart();
   const { settings } = useSettings();
   const headerWrapperRef = useRef(null);
@@ -65,22 +64,7 @@ function Header() {
       observer?.disconnect();
       window.removeEventListener('resize', syncHeaderMetrics);
     };
-  }, [bannersData, isTransparent]);
-
-  useEffect(() => {
-    const fetchBanners = async () => {
-      try {
-        const res = await fetch('/api/content/banners');
-        if (res.ok) {
-          const data = await res.json();
-          setBannersData(data);
-        }
-      } catch (err) {
-        console.error('Error fetching banners:', err);
-      }
-    };
-    fetchBanners();
-  }, []);
+  }, [isTransparent]);
 
   useEffect(() => {
     const preventScroll = (e) => {
@@ -105,13 +89,6 @@ function Header() {
   return (
     <>
       <div ref={headerWrapperRef} className="fixed top-0 left-0 right-0 z-[60] flex flex-col">
-        {/* Top Promo Bar */}
-        {/* {bannersData?.promoText && (
-          <div ref={saleBarRef} className="bg-primary text-text-on-primary text-center py-2 text-sm font-bold tracking-wide w-full shadow-md shrink-0">
-            {bannersData.promoText}
-          </div>
-        )} */}
-
         <header
           ref={navHeaderRef}
           className={`relative z-50 transition-all duration-300 shrink-0 ${isTransparent

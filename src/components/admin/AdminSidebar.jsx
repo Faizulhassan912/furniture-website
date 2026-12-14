@@ -1,16 +1,14 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LayoutDashboard, ShoppingCart, MessageSquare, Package, FolderTree, Star, Image as ImageIcon, PenTool, Settings, LogOut, X } from 'lucide-react';
+import { ShoppingCart, MessageSquare, Package, FolderTree, Star, PenTool, Settings, LogOut, X } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 
 const tabs = [
-  { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'orders', label: 'Orders', icon: ShoppingCart },
-  { id: 'inquiries', label: 'Inquiries', icon: MessageSquare },
   { id: 'products', label: 'Products', icon: Package },
   { id: 'categories', label: 'Categories', icon: FolderTree },
+  { id: 'orders', label: 'Orders', icon: ShoppingCart },
+  { id: 'inquiries', label: 'Inquiries', icon: MessageSquare },
   { id: 'reviews', label: 'Reviews', icon: Star },
-  { id: 'banners', label: 'Banners & Offers', icon: ImageIcon },
   { id: 'content', label: 'Content Editor', icon: PenTool },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];

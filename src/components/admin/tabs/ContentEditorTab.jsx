@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Layers, ChevronDown, ChevronUp, Trash2, Plus, UploadCloud, CheckCircle, Image as ImageIcon, Link, FileText, ChevronRight } from 'lucide-react';
+import { Layers, ChevronDown, ChevronUp, Trash2, Plus, CheckCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DEFAULT_HOME_LAYOUT, mergeHomeLayout } from '../../../utils/homeLayout';
 
 function ContentEditorTab() {
   const [activePage, setActivePage] = useState('home');
-  const [activeAccordion, setActiveAccordion] = useState('hero'); // For sectional UI
+  const [activeAccordion, setActiveAccordion] = useState('categories'); // For sectional UI
   const [showToast, setShowToast] = useState(false);
 
   const toggleAccordion = (section) => {
@@ -48,22 +48,8 @@ function ContentEditorTab() {
   const [homeData, setHomeData] = useState({
     // Dynamic Layout Engine
     layout: DEFAULT_HOME_LAYOUT,
-    // Section Data
-    heroTitle: 'Magical Furniture for Little Dreamers',
-    heroSubtitle: "Custom-crafted, safe, and beautifully designed furniture for your child's perfect room.",
-    heroImage1: null, heroImage2: null, heroImage3: null,
-    
-    // Multi-Banners
-    banners: [
-      { id: 1, title: "Summer Special: 15% Off All Custom Beds", buttonText: "Claim Offer", image: null }
-    ],
-
     categoriesTitle: 'Explore by Category',
-    categoriesSubtitle: 'From magical car beds to functional study desks...',
-    categories: [
-      { id: 1, name: 'Beds', desc: 'Bunk beds, car beds...', image: null },
-      { id: 2, name: 'Desks', desc: 'Ergonomic study desks...', image: null },
-    ],
+    categoriesSubtitle: 'From magical car beds to functional study desks, find the perfect piece for every corner of your child\'s room.',
 
     howItWorksTitle: 'How It Works',
     howItWorksSubtitle: 'Getting your dream furniture is easier than you think',
@@ -95,26 +81,13 @@ function ContentEditorTab() {
     setHomeData({ ...homeData, layout: newLayout });
   };
 
-  // ===================== COLLECTION PAGE STATE =====================
-  const [collectionData, setCollectionData] = useState({
-    heroBadge: 'Explore The Magic',
-    heroTitle: 'Discover Our Dream Collection',
-    heroSubtitle: 'Browse our carefully crafted kids furniture...',
-    sliderImage1: null, sliderImage2: null, sliderImage3: null, sliderImage4: null, sliderImage5: null
-  });
-
   // ===================== ABOUT PAGE STATE =====================
   const [aboutData, setAboutData] = useState({
     title: 'Crafting Joy For Little Dreamers',
     subtitle: 'Where safety meets imagination...',
-    story: 'S&S Kids was born from a simple idea...',
+    story: 'HappyBunk was born from a simple idea...',
     image1: null, image2: null, image3: null
   });
-
-  // ===================== TESTIMONIALS STATE =====================
-  const [testimonialsData, setTestimonialsData] = useState([
-    { id: 1, name: 'Sarah Ahmed', role: 'Mother of two', rating: 5, content: 'The custom bunk bed is absolutely magical!' }
-  ]);
 
   // ===================== CONTACT PAGE STATE =====================
   const [contactData, setContactData] = useState({
@@ -153,12 +126,10 @@ function ContentEditorTab() {
           if (activePage === 'home') {
             setHomeData({
               ...data,
-              layout: mergeHomeLayout(data.layout),
+              layout: mergeHomeLayout(data.layout).filter((s) => s.id !== 'banners'),
             });
           }
-          else if (activePage === 'collection') setCollectionData(data);
           else if (activePage === 'about') setAboutData(data);
-          else if (activePage === 'testimonials') setTestimonialsData(data);
           else if (activePage === 'contact') setContactData(data);
           else if (activePage === 'faq') setFaqData(data);
         }
@@ -189,9 +160,7 @@ function ContentEditorTab() {
       const token = localStorage.getItem('adminToken');
       let payload = {};
       if (activePage === 'home') payload = homeData;
-      else if (activePage === 'collection') payload = collectionData;
       else if (activePage === 'about') payload = aboutData;
-      else if (activePage === 'testimonials') payload = testimonialsData;
       else if (activePage === 'contact') payload = contactData;
       else if (activePage === 'faq') payload = faqData;
 
@@ -214,13 +183,9 @@ function ContentEditorTab() {
 
   const pages = [
     { id: 'home', label: 'Home Page' },
-    { id: 'collection', label: 'Collection Page' },
     { id: 'about', label: 'About Us' },
     { id: 'contact', label: 'Contact Us' },
     { id: 'faq', label: 'FAQs Page' },
-    { id: 'testimonials', label: 'Testimonials (Global)' },
-    { id: 'privacy', label: 'Privacy Policy' },
-    { id: 'terms', label: 'Terms & Cond.' }
   ];
 
   return (
@@ -302,66 +267,11 @@ function ContentEditorTab() {
                 {homeData.layout.map((section) => (
                   <div key={`edit-${section.id}`} className={!section.visible ? 'opacity-50' : ''}>
                     
-                    {section.id === 'hero' && (
-                      <AccordionSection id="hero" title={section.name}>
-                        <div className="space-y-4">
-                          <input type="text" placeholder="Hero Title" value={homeData.heroTitle} onChange={e => setHomeData({...homeData, heroTitle: e.target.value})} className="w-full px-4 py-3 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary font-bold text-lg" />
-                          <textarea rows="2" placeholder="Hero Subtitle" value={homeData.heroSubtitle} onChange={e => setHomeData({...homeData, heroSubtitle: e.target.value})} className="w-full px-4 py-3 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary resize-none"></textarea>
-                          <label className="block text-sm font-bold text-text-light mt-4 mb-2">Slider Images (3)</label>
-                          <div className="grid grid-cols-3 gap-4">
-                            {[1, 2, 3].map((num) => (
-                              <div key={num} className="h-32 border-2 border-dashed border-border rounded-xl flex items-center justify-center relative hover:border-primary bg-bg-alt overflow-hidden cursor-pointer transition-colors">
-                                {homeData[`heroImage${num}`] ? <img src={homeData[`heroImage${num}`]} className="w-full h-full object-cover" alt={`Hero ${num}`} /> : <span className="text-sm font-bold text-text-light">Upload Img {num}</span>}
-                                <input type="file" accept="image/*" onChange={async (e) => { if(e.target.files[0]) { const url = await uploadImage(e.target.files[0]); if(url) setHomeData({...homeData, [`heroImage${num}`]: url}); } }} className="absolute inset-0 opacity-0 cursor-pointer" />
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </AccordionSection>
-                    )}
-
-                    {section.id === 'banners' && (
-                      <AccordionSection id="banners" title={section.name}>
-                        <div className="flex justify-between items-center mb-4">
-                          <span className="text-sm text-text-light font-bold">{homeData.banners.length} Active Banner(s)</span>
-                          <button onClick={() => setHomeData({...homeData, banners: [...homeData.banners, { id: Date.now(), title: '', buttonText: '', image: null }]})} className="text-sm font-bold text-primary bg-primary/10 px-3 py-1.5 rounded-lg hover:bg-primary/20 flex items-center gap-1"><Plus size={16}/> Add New Banner</button>
-                        </div>
-                        <div className="space-y-4">
-                          {homeData.banners.map((b, idx) => (
-                            <div key={b.id} className="bg-bg-card border border-border rounded-xl p-4 relative group">
-                              <button onClick={() => setHomeData({...homeData, banners: homeData.banners.filter(x => x.id !== b.id)})} className="absolute top-4 right-4 text-red-500 opacity-0 group-hover:opacity-100 w-8 h-8 rounded bg-red-50 flex items-center justify-center transition-opacity"><Trash2 size={16} /></button>
-                              <div className="grid grid-cols-2 gap-4 pr-10">
-                                <input type="text" placeholder="Banner Title" value={b.title} onChange={e => setHomeData({...homeData, banners: homeData.banners.map(x => x.id === b.id ? {...x, title: e.target.value} : x)})} className="col-span-2 px-4 py-2 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary font-bold" />
-                                <input type="text" placeholder="Button Text" value={b.buttonText} onChange={e => setHomeData({...homeData, banners: homeData.banners.map(x => x.id === b.id ? {...x, buttonText: e.target.value} : x)})} className="px-4 py-2 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary" />
-                                <div className="border border-border rounded-xl flex items-center px-4 bg-bg-alt relative overflow-hidden text-sm cursor-pointer hover:border-primary">
-                                  {b.image ? "Image Uploaded ✅" : "Upload Banner Image..."}
-                                  <input type="file" onChange={async (e) => { if(e.target.files[0]) { const url = await uploadImage(e.target.files[0]); if(url) setHomeData({...homeData, banners: homeData.banners.map(x => x.id === b.id ? {...x, image: url} : x)}); } }} className="absolute inset-0 opacity-0 cursor-pointer" />
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </AccordionSection>
-                    )}
-
                     {section.id === 'categories' && (
                       <AccordionSection id="categories" title={section.name}>
                         <input type="text" placeholder="Section Title" value={homeData.categoriesTitle} onChange={e => setHomeData({...homeData, categoriesTitle: e.target.value})} className="w-full px-4 py-2 mb-3 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary font-bold" />
-                        <textarea rows="2" placeholder="Section Subtitle" value={homeData.categoriesSubtitle} onChange={e => setHomeData({...homeData, categoriesSubtitle: e.target.value})} className="w-full px-4 py-2 mb-4 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary resize-none"></textarea>
-                        <div className="space-y-4 border-t border-border pt-4">
-                          {homeData.categories.map(cat => (
-                            <div key={cat.id} className="flex gap-4 items-center bg-bg-card p-3 rounded-xl border border-border">
-                              <div className="w-16 h-16 border-2 border-dashed border-border rounded-lg relative flex items-center justify-center overflow-hidden hover:border-primary">
-                                {cat.image ? <img src={cat.image} className="w-full h-full object-cover" alt="cat" /> : <span className="text-xs">Img</span>}
-                                <input type="file" onChange={async (e) => { if(e.target.files[0]) { const url = await uploadImage(e.target.files[0]); if(url) setHomeData({...homeData, categories: homeData.categories.map(c => c.id === cat.id ? {...c, image: url} : c)}); } }} className="absolute inset-0 opacity-0 cursor-pointer" />
-                              </div>
-                              <div className="flex-1">
-                                <input type="text" placeholder="Category Name" value={cat.name} onChange={e => setHomeData({...homeData, categories: homeData.categories.map(c => c.id === cat.id ? {...c, name: e.target.value} : c)})} className="w-full px-2 py-1.5 bg-bg-alt rounded-lg mb-1.5 text-sm font-bold border border-border outline-none focus:border-primary" />
-                                <input type="text" placeholder="Description" value={cat.desc} onChange={e => setHomeData({...homeData, categories: homeData.categories.map(c => c.id === cat.id ? {...c, desc: e.target.value} : c)})} className="w-full px-2 py-1.5 bg-bg-alt rounded-lg text-sm border border-border outline-none focus:border-primary" />
-                              </div>
-                            </div>
-                          ))}
-                        </div>
+                        <textarea rows="2" placeholder="Section Subtitle" value={homeData.categoriesSubtitle} onChange={e => setHomeData({...homeData, categoriesSubtitle: e.target.value})} className="w-full px-4 py-2 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary resize-none"></textarea>
+                        <p className="text-xs text-text-light mt-3">Category cards and images are managed in the Categories tab.</p>
                       </AccordionSection>
                     )}
 
@@ -462,37 +372,6 @@ function ContentEditorTab() {
               </div>
             )}
 
-            {/* ===================== COLLECTION PAGE ===================== */}
-            {activePage === 'collection' && (
-              <div className="space-y-4 max-w-4xl">
-                <AccordionSection id="collectionHero" title="Hero Section & Slider">
-                  <div className="space-y-4">
-                    <input type="text" placeholder="Hero Badge (e.g. Explore The Magic)" value={collectionData.heroBadge} onChange={e => setCollectionData({...collectionData, heroBadge: e.target.value})} className="w-full px-4 py-2 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary text-sm font-bold uppercase tracking-wider text-primary" />
-                    <input type="text" placeholder="Hero Title" value={collectionData.heroTitle} onChange={e => setCollectionData({...collectionData, heroTitle: e.target.value})} className="w-full px-4 py-3 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary font-bold text-xl" />
-                    <textarea rows="3" placeholder="Hero Subtitle" value={collectionData.heroSubtitle} onChange={e => setCollectionData({...collectionData, heroSubtitle: e.target.value})} className="w-full px-4 py-3 rounded-xl bg-bg-alt border border-border outline-none resize-none"></textarea>
-                  </div>
-                  <div className="mt-6 border-t border-border pt-4">
-                    <label className="block text-sm font-bold text-text-light mb-3">Slider Images (Max 5)</label>
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                      {[1, 2, 3, 4, 5].map((num) => (
-                        <div key={num} className="h-28 border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center relative hover:border-primary bg-bg-alt overflow-hidden cursor-pointer transition-colors group">
-                          {collectionData[`sliderImage${num}`] ? (
-                            <img src={collectionData[`sliderImage${num}`]} className="w-full h-full object-cover" alt="slider" />
-                          ) : (
-                            <>
-                              <ImageIcon size={24} className="text-text-light mb-1 group-hover:scale-110 transition-transform" />
-                              <span className="text-xs text-text-light font-bold">Img {num}</span>
-                            </>
-                          )}
-                          <input type="file" accept="image/*" onChange={async (e) => { if(e.target.files[0]) { const url = await uploadImage(e.target.files[0]); if(url) setCollectionData({...collectionData, [`sliderImage${num}`]: url}); } }} className="absolute inset-0 opacity-0 cursor-pointer" />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </AccordionSection>
-              </div>
-            )}
-
             {/* ===================== ABOUT PAGE ===================== */}
             {activePage === 'about' && (
               <div className="space-y-4 max-w-4xl">
@@ -575,60 +454,6 @@ function ContentEditorTab() {
                         <textarea rows="3" placeholder="Answer..." value={faq.answer} onChange={e => setFaqData({...faqData, faqs: faqData.faqs.map(f => f.id === faq.id ? { ...f, answer: e.target.value } : f)})} className="w-full px-4 py-2.5 rounded-lg bg-bg-alt border border-border outline-none focus:border-primary resize-none text-sm"></textarea>
                       </div>
                     ))}
-                  </div>
-                </AccordionSection>
-              </div>
-            )}
-
-            {/* ===================== TESTIMONIALS ===================== */}
-            {activePage === 'testimonials' && (
-              <div className="max-w-4xl">
-                <AccordionSection id="testimonialsList" title="Manage Reviews">
-                  <div className="flex justify-end mb-4">
-                    <button onClick={() => setTestimonialsData([...testimonialsData, { id: Date.now(), name: '', role: '', rating: 5, content: '' }])} className="text-primary font-bold text-sm bg-primary/10 px-4 py-1.5 rounded-lg hover:bg-primary/20 transition-colors flex items-center gap-1"><Plus size={16}/> Add Testimonial</button>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {testimonialsData.map((t) => (
-                      <div key={t.id} className="bg-bg-card p-4 rounded-xl border border-border relative group">
-                        <button onClick={() => setTestimonialsData(testimonialsData.filter(item => item.id !== t.id))} className="absolute top-4 right-4 text-red-500 opacity-0 group-hover:opacity-100 transition-opacity bg-red-50 w-8 h-8 rounded-full flex items-center justify-center"><Trash2 size={16} /></button>
-                        <div className="flex gap-3 mb-3 pr-10">
-                          <div className="flex-1">
-                            <input type="text" placeholder="Name" value={t.name} onChange={e => setTestimonialsData(testimonialsData.map(item => item.id === t.id ? {...item, name: e.target.value} : item))} className="w-full px-3 py-2 bg-bg-alt rounded-lg mb-2 text-sm font-bold border border-border outline-none focus:border-primary" />
-                            <input type="text" placeholder="Role (e.g. Mother of two)" value={t.role} onChange={e => setTestimonialsData(testimonialsData.map(item => item.id === t.id ? {...item, role: e.target.value} : item))} className="w-full px-3 py-2 bg-bg-alt rounded-lg text-sm border border-border outline-none focus:border-primary" />
-                          </div>
-                        </div>
-                        <textarea rows="3" placeholder="Review Content" value={t.content} onChange={e => setTestimonialsData(testimonialsData.map(item => item.id === t.id ? {...item, content: e.target.value} : item))} className="w-full px-3 py-2 bg-bg-alt rounded-lg text-sm resize-none border border-border outline-none focus:border-primary"></textarea>
-                      </div>
-                    ))}
-                  </div>
-                </AccordionSection>
-              </div>
-            )}
-
-            {/* ===================== PRIVACY / TERMS ===================== */}
-            {(activePage === 'privacy' || activePage === 'terms') && (
-              <div className="max-w-4xl h-full flex flex-col">
-                <AccordionSection id="legalEditor" title={`Edit ${pages.find(p => p.id === activePage)?.label}`}>
-                  <div className="border border-border rounded-xl bg-bg-card overflow-hidden flex flex-col h-[500px]">
-                    <div className="bg-bg-alt border-b border-border p-2 flex gap-2 flex-wrap items-center shadow-sm">
-                      <select className="px-3 py-1.5 rounded-lg border border-border bg-bg-card text-sm font-bold outline-none cursor-pointer hover:border-primary">
-                        <option>Heading 1</option>
-                        <option>Heading 2</option>
-                        <option>Paragraph</option>
-                      </select>
-                      <div className="w-px h-6 bg-border mx-1"></div>
-                      <button className="w-8 h-8 font-bold hover:bg-border rounded text-text transition-colors">B</button>
-                      <button className="w-8 h-8 italic font-serif hover:bg-border rounded text-text transition-colors">I</button>
-                      <button className="w-8 h-8 underline hover:bg-border rounded text-text transition-colors">U</button>
-                      <div className="w-px h-6 bg-border mx-1"></div>
-                      <button className="w-8 h-8 flex items-center justify-center hover:bg-border rounded text-text transition-colors"><Link size={16} /></button>
-                      <button className="w-8 h-8 flex items-center justify-center hover:bg-border rounded text-text transition-colors"><FileText size={16} /></button>
-                    </div>
-                    <textarea 
-                      className="flex-1 w-full p-6 text-text outline-none resize-none leading-relaxed"
-                      defaultValue={`Welcome to our ${pages.find(p => p.id === activePage)?.label}.\n\nWrite your rich text content here...`}
-                      key={activePage}
-                    ></textarea>
                   </div>
                 </AccordionSection>
               </div>

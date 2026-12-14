@@ -4,6 +4,18 @@ import { Phone, Calendar, MessageCircle, ShoppingCart, Trash2, X, UploadCloud, L
 import ConfirmModal from '../../ui/ConfirmModal';
 import AlertModal from '../../ui/AlertModal';
 
+function extractProductFromInquiry(msg) {
+  if (!msg) return '';
+  if (typeof msg.subject === 'string' && msg.subject.startsWith('Order Inquiry:')) {
+    return msg.subject.slice('Order Inquiry:'.length).trim();
+  }
+  if (typeof msg.message === 'string') {
+    const match = msg.message.match(/^Inquiring about:\s*(.+)$/m);
+    if (match && match[1]) return match[1].trim();
+  }
+  return '';
+}
+
 function InquiriesTab() {
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -14,7 +26,7 @@ function InquiriesTab() {
   const [orderType, setOrderType] = useState('standard'); // 'standard' or 'custom'
   
   const [formData, setFormData] = useState({
-    amount: '', advance: '', address: '', product: 'Bunk Bed (Pink)', customDesc: '', customImage: null, file: null
+    amount: '', advance: '', address: '', product: '', customDesc: '', customImage: null, file: null
   });
 
   const [isConverting, setIsConverting] = useState(false);
@@ -90,7 +102,15 @@ function InquiriesTab() {
 
   const openConvertModal = (msg) => {
     setSelectedInquiry(msg);
-    setFormData({ amount: '', advance: '', address: '', product: 'Bunk Bed (Pink)', customDesc: '', customImage: null, file: null });
+    setFormData({
+      amount: '',
+      advance: '',
+      address: '',
+      product: extractProductFromInquiry(msg),
+      customDesc: '',
+      customImage: null,
+      file: null,
+    });
     setIsModalOpen(true);
   };
 
@@ -282,7 +302,7 @@ function InquiriesTab() {
                   {orderType === 'standard' ? (
                     <div className="sm:col-span-2">
                       <label className="block text-xs sm:text-sm font-bold text-text mb-1">Product Name</label>
-                      <input type="text" value={formData.product} onChange={e => setFormData({...formData, product: e.target.value})} className="w-full px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary text-sm transition-colors" />
+                      <input type="text" required value={formData.product} onChange={e => setFormData({...formData, product: e.target.value})} placeholder="Enter product name" className="w-full px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary text-sm transition-colors" />
                     </div>
                   ) : (
                     <>

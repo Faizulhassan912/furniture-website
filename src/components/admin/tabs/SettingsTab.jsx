@@ -27,10 +27,10 @@ function SettingsTab() {
   
 
   const [settings, setSettings] = useState({
-    siteName: 'S&S Kids Furniture',
+    siteName: 'HappyBunk Kids Furniture',
     primaryColor: '#e4658a',
     accentColor: '#65b2e4',
-    metaTitle: 'Custom Kids Furniture | S&S',
+    metaTitle: 'Custom Kids Furniture | HappyBunk Kids Furniture',
     metaDesc: 'Premium handcrafted custom furniture for kids in Pakistan.',
     metaKeywords: 'kids furniture, custom beds, lahore, pakistan',
     whatsapp: '+92 300 1234567',

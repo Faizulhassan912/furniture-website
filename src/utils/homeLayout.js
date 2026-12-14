@@ -1,15 +1,14 @@
 export const DEFAULT_HOME_LAYOUT = [
   { id: 'hero', name: '1. Hero Section', visible: true },
-  { id: 'banners', name: '2. Promo Banners', visible: true },
-  { id: 'categories', name: '3. Categories Showcase', visible: true },
-  { id: 'newArrivals', name: '4. New Arrivals', visible: true },
-  { id: 'howItWorks', name: '5. How It Works', visible: true },
-  { id: 'why', name: '6. Why Choose Us', visible: true },
-  { id: 'featured', name: '7. Featured Catalog', visible: true },
-  { id: 'bestSellers', name: '8. Best Sellers', visible: true },
-  { id: 'testimonials', name: '9. Testimonials (Global)', visible: true },
-  { id: 'faq', name: '10. FAQ (Global)', visible: true },
-  { id: 'cta', name: '11. CTA Section', visible: true },
+  { id: 'categories', name: '2. Categories Showcase', visible: true },
+  { id: 'newArrivals', name: '3. New Arrivals', visible: true },
+  { id: 'howItWorks', name: '4. How It Works', visible: true },
+  { id: 'why', name: '5. Why Choose Us', visible: true },
+  { id: 'featured', name: '6. Featured Catalog', visible: true },
+  { id: 'bestSellers', name: '7. Best Sellers', visible: true },
+  { id: 'testimonials', name: '8. Testimonials (Global)', visible: true },
+  { id: 'faq', name: '9. FAQ (Global)', visible: true },
+  { id: 'cta', name: '10. CTA Section', visible: true },
 ];
 
 const MISSING_SECTION_ANCHORS = {
