@@ -65,7 +65,7 @@ const contentData = [
     data: {
       title: 'Crafting Joy For Little Dreamers',
       subtitle: 'Where safety meets imagination...',
-      story: 'S&S Kids was born from a simple idea: creating furniture that kids love and parents trust. We believe every child deserves a magical space.',
+      story: 'HappyBunk was born from a simple idea: creating furniture that kids love and parents trust. We believe every child deserves a magical space.',
       image1: '/images/bunk-bed-1.jpg',
       image2: '/images/almary-1.jpg',
       image3: '/images/bunk-bed-2.jpg'

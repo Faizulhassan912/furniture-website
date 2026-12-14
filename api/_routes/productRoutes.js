@@ -214,8 +214,8 @@ router.post('/', protect, admin, upload.array('images', 5), async (req, res) => 
       badges: resolvedBadges,
       price: price ? Number(price) : 0,
       stock: stock ? Number(stock) : 0,
-      image: req.files && req.files.length > 0 ? req.files[0].path : '/images/placeholder.jpg',
-      images: req.files && req.files.length > 0 ? req.files.map(f => f.path) : ['/images/placeholder.jpg']
+      image: req.files && req.files.length > 0 ? req.files[0].path : '/images/placeholder.svg',
+      images: req.files && req.files.length > 0 ? req.files.map(f => f.path) : ['/images/placeholder.svg']
     });
 
     const createdProduct = await product.save();

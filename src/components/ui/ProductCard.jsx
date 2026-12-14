@@ -18,6 +18,7 @@ function ProductCard({ product, onAddToCart, className = '' }) {
   const hasValidImage =
     Boolean(rawImage) &&
     rawImage !== '/images/placeholder.jpg' &&
+    rawImage !== '/images/placeholder.svg' &&
     !imageFailed;
 
   useEffect(() => {

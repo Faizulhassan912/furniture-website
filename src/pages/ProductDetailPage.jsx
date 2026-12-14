@@ -307,7 +307,7 @@ function ProductDetailPage() {
                 aria-label="View full size image"
               >
                 <OptimizedImage
-                  src={selectedImage}
+                  src={selectedImage === '/images/placeholder.jpg' || !selectedImage ? '/images/placeholder.svg' : selectedImage}
                   alt={product.name}
                   className="w-full h-full object-contain cursor-pointer transition-transform duration-500 hover:scale-105"
                   onClick={() => setZoomedImage(selectedImage)}

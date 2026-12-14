@@ -57,7 +57,7 @@ app.use('/api/ai', aiRoutes);
 
 app.get('/api/test', (req, res) => {
   res.json({
-    message: 'Hello from S&S Kids Furniture API!',
+    message: 'Hello from HappyBunk Kids Furniture API!',
     status: 'success'
   });
 });

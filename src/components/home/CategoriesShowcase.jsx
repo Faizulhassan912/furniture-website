@@ -58,7 +58,7 @@ function isBrokenKnownPath(url = '') {
   if (!url || typeof url !== 'string') return true;
   const trimmed = url.trim();
   if (!trimmed) return true;
-  if (trimmed.includes('/images/placeholder.jpg')) return true;
+  if (trimmed.includes('/images/placeholder.jpg') || trimmed.includes('/images/placeholder.svg')) return true;
   return /\/images\/(bunk-bed|car-bed|baby-cot|almary|single-bed)-[12]\.(jpg|webp)/i.test(trimmed);
 }
 
