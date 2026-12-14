@@ -1,4 +1,4 @@
-const LOGO_SRC = '/images/happybunk-logo-transparent.webp';
+const LOGO_SRC = '/images/happybunk-logo-sm.webp';
 
 function Logo({
   className = 'h-8 md:h-14 w-auto',
@@ -12,8 +12,8 @@ function Logo({
     <img
       src={src}
       alt={text}
-      width={1281}
-      height={829}
+      width={400}
+      height={259}
       style={
         isTransparentHeader
           ? {
