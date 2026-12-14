@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, User, ArrowRight, ShieldCheck, XCircle, Eye, EyeOff, Fingerprint } from 'lucide-react';
 import Logo from '../../components/ui/Logo';
@@ -109,6 +110,10 @@ function AdminLogin() {
 
   return (
     <div className="min-h-screen bg-bg-main relative overflow-hidden flex items-center justify-center">
+      <Helmet>
+        <title>Admin Login | HappyBunk Kids Furniture</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
       
       {/* Decorative Background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">

@@ -275,7 +275,11 @@ function ProductDetailPage() {
 
   return (
     <PageTransition>
-      <SEO title={product.name} description={product.description} />
+      <SEO
+        title={product.name}
+        description={product.description}
+        image={product.image || '/images/hero/hero-1-bunk-bed.webp'}
+      />
       <section className="bg-bg py-12 lg:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}
@@ -311,7 +315,8 @@ function ProductDetailPage() {
                   alt={product.name}
                   className="w-full h-full object-contain cursor-pointer transition-transform duration-500 hover:scale-105"
                   onClick={() => setZoomedImage(selectedImage)}
-                  width={800}
+                  width={1200}
+                  height={900}
                   loading="eager"
                 />
                 <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">

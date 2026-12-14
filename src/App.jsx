@@ -25,7 +25,6 @@ const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 
 // Lazy load floating non-critical widgets to free main thread during initial paint
 const WhatsAppButton = lazy(() => import('./components/ui/WhatsAppButton'));
-const CookieBanner = lazy(() => import('./components/ui/CookieBanner'));
 const CartSidebar = lazy(() => import('./components/cart/CartSidebar'));
 
 // Minimal loading spinner shown while a page chunk downloads

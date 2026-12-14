@@ -1,5 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import AdminLayout from '../../components/admin/AdminLayout';
 
 const OrdersTab = lazy(() => import('../../components/admin/tabs/OrdersTab'));
@@ -50,6 +51,10 @@ function AdminDashboard() {
 
   return (
     <AdminLayout activeTab={activeTab} setActiveTab={setActiveTab}>
+      <Helmet>
+        <title>Admin Dashboard | HappyBunk Kids Furniture</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
       <Suspense fallback={<TabLoader />}>{renderTab()}</Suspense>
     </AdminLayout>
   );
