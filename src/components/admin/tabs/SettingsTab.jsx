@@ -128,6 +128,7 @@ function SettingsTab() {
 
       const data = await res.json();
       if (res.ok) {
+        if (data.token) localStorage.setItem('adminToken', data.token);
         showNotification('Password updated successfully!');
         setPasswords({ current: '', new: '' });
       } else {
@@ -198,6 +199,7 @@ function SettingsTab() {
 
       const data = await res.json();
       if (res.ok) {
+        if (data.token) localStorage.setItem('adminToken', data.token);
         showNotification('Gatekeeper passcode updated successfully!');
         setGatekeeperData({ password: '', newPasscode: '' });
       } else {

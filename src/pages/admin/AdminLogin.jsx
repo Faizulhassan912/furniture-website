@@ -8,6 +8,9 @@ function AdminLogin() {
   const [passcode, setPasscode] = useState('');
   const [showPasscode, setShowPasscode] = useState(false);
   const [hasPassedGatekeeper, setHasPassedGatekeeper] = useState(false);
+  const [gatekeeperToken, setGatekeeperToken] = useState('');
+  const [gatekeeperPassedAt, setGatekeeperPassedAt] = useState(0);
+  const [gatekeeperNotice, setGatekeeperNotice] = useState('');
   const [gatekeeperLoading, setGatekeeperLoading] = useState(false);
   
   const [username, setUsername] = useState('');
@@ -30,10 +33,16 @@ function AdminLogin() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode })
       });
-      
-      if (res.ok) {
+
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.gatekeeperToken) {
+        setGatekeeperToken(data.gatekeeperToken);
+        setGatekeeperPassedAt(Date.now());
+        setGatekeeperNotice('');
         setHasPassedGatekeeper(true);
         setError('');
+      } else if (res.status === 429) {
+        setGatekeeperNotice(data.message || 'Too many attempts, please try again in a few minutes.');
       } else {
         // Wrong passcode — redirect to home silently
         navigate('/');
@@ -49,6 +58,17 @@ function AdminLogin() {
   // Handle Actual Login
   const handleLogin = async (e) => {
     e.preventDefault();
+
+    // Return to passcode step if the 5-minute gatekeeper window has elapsed
+    if (!gatekeeperToken || (gatekeeperPassedAt && Date.now() - gatekeeperPassedAt >= 5 * 60 * 1000)) {
+      setHasPassedGatekeeper(false);
+      setGatekeeperToken('');
+      setPasscode('');
+      setError('');
+      setGatekeeperNotice('Your authorization session expired after 5 minutes. Please verify your key again.');
+      return;
+    }
+
     setLoading(true);
     setError('');
 
@@ -56,23 +76,28 @@ function AdminLogin() {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password })
+        body: JSON.stringify({ username, password, gatekeeperToken })
       });
-      
-      const data = await res.json();
-      
+
+      const data = await res.json().catch(() => ({}));
+
       if (res.ok) {
         localStorage.setItem('adminToken', data.token);
         navigate('/portal/dashboard');
+      } else if (res.status === 401 && gatekeeperPassedAt && Date.now() - gatekeeperPassedAt >= 4.5 * 60 * 1000) {
+        setHasPassedGatekeeper(false);
+        setGatekeeperToken('');
+        setPasscode('');
+        setGatekeeperNotice('Your authorization session expired. Please verify your key again.');
       } else {
         const newAttempts = attempts + 1;
         setAttempts(newAttempts);
-        
+
         if (newAttempts >= 3) {
           // After 3 failed attempts, redirect to home
           navigate('/');
         } else {
-          setError(`Invalid credentials. ${3 - newAttempts} attempt(s) remaining.`);
+          setError(`${data.message || 'Invalid credentials.'} ${3 - newAttempts} attempt(s) remaining.`);
         }
       }
     } catch (err) {
@@ -124,9 +149,15 @@ function AdminLogin() {
                 </div>
 
                 <h2 className="text-2xl font-bold text-text mb-2 text-center font-heading">System Access</h2>
-                <p className="text-sm text-text-light text-center mb-8 max-w-xs">
+                <p className="text-sm text-text-light text-center mb-6 max-w-xs">
                   This is a restricted area. Enter your authorization key to continue.
                 </p>
+
+                {gatekeeperNotice && (
+                  <div role="alert" className="w-full mb-4 bg-amber-50 border border-amber-200 text-amber-800 p-3 rounded-xl text-xs font-medium text-center">
+                    {gatekeeperNotice}
+                  </div>
+                )}
                 
                 <form onSubmit={handleGatekeeper} className="w-full space-y-4">
                   <div className="relative">

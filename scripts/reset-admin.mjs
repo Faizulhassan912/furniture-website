@@ -318,8 +318,9 @@ async function run() {
     }
 
     // Set only plain password so User.js pre('save') hashes it once (bcryptjs cost 10)
-    // and leaves username + gatekeeperPasscode completely untouched.
+    // and leaves username + gatekeeperPasscode untouched while invalidating older tokens.
     selectedUser.password = passwordChoice.value;
+    selectedUser.tokenVersion = (selectedUser.tokenVersion ?? 0) + 1;
     try {
       await selectedUser.save();
     } catch (saveErr) {
