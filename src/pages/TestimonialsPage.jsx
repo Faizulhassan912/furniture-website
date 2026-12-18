@@ -17,24 +17,24 @@ function TestimonialsPage() {
       <SEO title="Happy Customers" description="See what parents and kids say about our custom furniture." />
       
       {/* Aesthetic Header */}
-      <section className="bg-bg py-16 lg:py-24 border-b border-border overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-bg-card border border-border shadow-sm mb-6 z-10">
+      <section className="bg-bg section-y border-b border-border overflow-hidden">
+        <div className="site-container flex flex-col items-center text-center">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-bg-card border border-border shadow-sm mb-4 z-10">
             <span className="text-yellow-400 text-lg">★★★★★</span>
             <span className="text-text-light text-sm font-bold tracking-wider uppercase">Loved by 500+ Parents</span>
           </div>
-          <h1 className="text-5xl md:text-6xl font-extrabold text-text font-heading mb-6 max-w-4xl leading-tight z-10">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-text font-heading mb-4 max-w-4xl leading-tight z-10">
             Smiles We've Built, <br/>
             <span className="text-primary">Dreams We've Crafted</span>
           </h1>
-          <p className="text-lg text-text-light max-w-2xl mb-16 z-10">
+          <p className="text-base sm:text-lg text-text-light max-w-2xl mb-8 z-10">
             Don't just take our word for it. Discover how our custom kids furniture has transformed rooms and brought joy to families across the country.
           </p>
           
           {/* Visual Banner Grid */}
-          <div className="w-full grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 md:gap-8 relative z-10 pb-12 md:pb-16 items-start max-w-lg md:max-w-none mx-auto">
+          <div className="w-full grid grid-cols-2 md:grid-cols-3 card-grid-gap relative z-10 pb-2 md:pb-6 items-start max-w-lg md:max-w-none mx-auto">
              <div 
-               className="col-span-2 md:col-span-1 rounded-3xl overflow-hidden border border-border shadow-sm md:translate-y-12 cursor-pointer group relative"
+               className="col-span-2 md:col-span-1 rounded-3xl overflow-hidden border border-border shadow-sm md:translate-y-4 cursor-pointer group relative"
                onClick={() => openLightbox("/images/categories/car-beds.webp")}
              >
                 <img src="/images/categories/car-beds.webp" alt="Happy Customer 1" width={1200} height={900} decoding="async" className="w-full h-auto object-cover" />
@@ -45,7 +45,7 @@ function TestimonialsPage() {
                 </div>
              </div>
              <div 
-               className="col-span-1 rounded-3xl overflow-hidden border border-border shadow-md z-20 md:scale-105 cursor-pointer group relative"
+               className="col-span-1 rounded-3xl overflow-hidden border border-border shadow-md z-20 cursor-pointer group relative"
                onClick={() => openLightbox("/images/categories/bunk-beds.webp")}
              >
                 <img src="/images/categories/bunk-beds.webp" alt="Happy Customer 2" width={1200} height={900} decoding="async" className="w-full h-auto object-cover" />
@@ -56,7 +56,7 @@ function TestimonialsPage() {
                 </div>
              </div>
              <div 
-               className="col-span-1 rounded-3xl overflow-hidden border border-border shadow-sm md:translate-y-12 cursor-pointer group relative"
+               className="col-span-1 rounded-3xl overflow-hidden border border-border shadow-sm md:translate-y-4 cursor-pointer group relative"
                onClick={() => openLightbox("/images/categories/wardrobes.webp")}
              >
                 <img src="/images/categories/wardrobes.webp" alt="Happy Customer 3" width={1200} height={900} decoding="async" className="w-full h-auto object-cover" />
@@ -70,9 +70,7 @@ function TestimonialsPage() {
         </div>
       </section>
 
-      <div className="-mt-16">
-        <Testimonials />
-      </div>
+      <Testimonials />
 
       {/* Lightbox Modal */}
       {isLightboxOpen && (

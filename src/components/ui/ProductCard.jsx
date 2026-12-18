@@ -8,7 +8,10 @@ import {
   CARD_BADGE_LIMIT,
 } from '../../constants/productBadges';
 
-function ProductCard({ product, onAddToCart, className = '' }) {
+// 'contain' shows full product photos without cropping; 'cover' fills edge-to-edge with subtle hover zoom.
+const CARD_IMAGE_FIT = 'contain';
+
+function ProductCard({ product, onAddToCart, className = '', priority = false }) {
   const [imageFailed, setImageFailed] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
   const addedTimerRef = useRef(null);
@@ -52,29 +55,36 @@ function ProductCard({ product, onAddToCart, className = '' }) {
     .map((val) => PRODUCT_BADGE_MAP[val])
     .filter(Boolean);
 
+  const isCoverFit = CARD_IMAGE_FIT === 'cover';
+  const imageFitClass = isCoverFit
+    ? 'object-cover object-center transition-transform duration-[400ms] ease-out md:group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100'
+    : 'object-contain object-center';
+
   return (
     <article
       className={`group flex flex-col h-full bg-white rounded-[20px] overflow-hidden border border-[#E0F2FE] shadow-sm transition-all duration-300 md:hover:-translate-y-1 md:hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${className}`}
     >
-      {/* 1:1 Full-Bleed Product Image */}
+      {/* 4:3 Product Image */}
       <Link
         to={productUrl}
-        className="relative block aspect-square w-full overflow-hidden rounded-t-[20px] bg-[#F0F9FF] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0EA5E9]"
+        className="relative block aspect-[4/3] w-full overflow-hidden rounded-t-[20px] bg-[#F8FAFC] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0EA5E9]"
         aria-label={`View details of ${product.name}`}
       >
         {hasValidImage ? (
           <OptimizedImage
             src={rawImage}
             alt={product.name}
-            width={600}
+            width={800}
             height={600}
-            loading="lazy"
-            sizes="(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 25vw"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : undefined}
+            srcSetWidths={[400, 600, 800]}
+            sizes="(max-width: 1023px) 50vw, (max-width: 1279px) 33vw, (max-width: 1439px) 25vw, 340px"
             onError={() => setImageFailed(true)}
-            className="w-full h-full object-cover object-center transition-transform duration-[400ms] ease-out md:group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className={`w-full h-full ${imageFitClass}`}
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-[#F0F9FF] text-[#0EA5E9]/70">
+          <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-[#F8FAFC] text-[#0EA5E9]/70">
             <BedDouble className="w-10 h-10" aria-hidden="true" />
             <span className="text-[11px] font-medium text-[#475569] px-3 text-center line-clamp-1">
               {product.name}

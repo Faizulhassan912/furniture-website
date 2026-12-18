@@ -264,9 +264,10 @@ function HeroSection() {
               <div className="relative w-full h-[calc(75vw+var(--header-height,56px))] shrink-0 overflow-hidden md:absolute md:inset-0 md:h-full">
                 <OptimizedImage
                   src={slide.image}
+                  srcSet={`${slide.image.replace(/\.webp$/, '-768.webp')} 768w, ${slide.image.replace(/\.webp$/, '-1280.webp')} 1280w, ${slide.image} 1672w`}
                   alt={slide.alt}
-                  width={1600}
-                  height={900}
+                  width={1672}
+                  height={941}
                   sizes="100vw"
                   loading={index === 0 ? 'eager' : 'lazy'}
                   fetchPriority={index === 0 ? 'high' : 'low'}
@@ -286,9 +287,9 @@ function HeroSection() {
                 />
               )}
 
-              {/* Content Layer: #F0F9FF panel on mobile, overlaid on desktop */}
+              {/* Content Layer: #F0F9FF panel on mobile, aligned to .site-container left edge on desktop */}
               <div
-                className={`relative z-10 flex-1 bg-[#F0F9FF] px-4 pt-5 pb-10 flex items-center justify-center md:flex-none md:bg-transparent md:h-full md:max-w-[1440px] md:mx-auto md:px-16 lg:px-20 md:pb-0 ${getDesktopAlignmentClass(
+                className={`relative z-10 flex-1 bg-[#F0F9FF] site-container pt-5 pb-10 flex items-center justify-center md:flex-none md:bg-transparent md:h-full md:py-0 ${getDesktopAlignmentClass(
                   slide.layoutType
                 )}`}
               >
@@ -381,12 +382,12 @@ function HeroSection() {
         })}
       </div>
 
-      {/* Left / Right Arrow Buttons (hidden on mobile) */}
+      {/* Left / Right Arrow Buttons (hidden on mobile; bottom-aligned below 1536px to stay clear of left-aligned text) */}
       <button
         type="button"
         onClick={previousSlide}
         aria-label="Previous slide"
-        className="hidden md:flex items-center justify-center absolute left-4 lg:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 lg:w-11 lg:h-11 rounded-full bg-slate-900/45 hover:bg-slate-900/75 text-white border border-white/20 backdrop-blur-md shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer"
+        className="hidden md:flex items-center justify-center absolute left-4 bottom-4 2xl:left-6 2xl:top-1/2 2xl:bottom-auto 2xl:-translate-y-1/2 z-20 w-10 h-10 lg:w-11 lg:h-11 rounded-full bg-slate-900/45 hover:bg-slate-900/75 text-white border border-white/20 backdrop-blur-md shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer"
       >
         <ChevronLeft className="w-5 h-5 lg:w-6 lg:h-6" />
       </button>
@@ -395,7 +396,7 @@ function HeroSection() {
         type="button"
         onClick={nextSlide}
         aria-label="Next slide"
-        className="hidden md:flex items-center justify-center absolute right-4 lg:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 lg:w-11 lg:h-11 rounded-full bg-slate-900/45 hover:bg-slate-900/75 text-white border border-white/20 backdrop-blur-md shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer"
+        className="hidden md:flex items-center justify-center absolute right-4 bottom-4 2xl:right-6 2xl:top-1/2 2xl:bottom-auto 2xl:-translate-y-1/2 z-20 w-10 h-10 lg:w-11 lg:h-11 rounded-full bg-slate-900/45 hover:bg-slate-900/75 text-white border border-white/20 backdrop-blur-md shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer"
       >
         <ChevronRight className="w-5 h-5 lg:w-6 lg:h-6" />
       </button>

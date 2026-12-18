@@ -6,7 +6,7 @@ function SectionHeading({ title, subtitle, align = 'center', light = false }) {
   };
 
   return (
-    <div className={`mb-12 ${alignClass[align]}`}>
+    <div className={`mb-6 md:mb-8 ${alignClass[align]}`}>
       <h2
         className={`text-3xl md:text-4xl font-bold font-heading ${
           light ? 'text-text-on-primary' : 'text-text'
@@ -16,7 +16,7 @@ function SectionHeading({ title, subtitle, align = 'center', light = false }) {
       </h2>
       {subtitle && (
         <p
-          className={`mt-4 text-lg max-w-2xl ${
+          className={`mt-2.5 text-base sm:text-lg max-w-2xl ${
             align === 'center' ? 'mx-auto' : ''
           } ${light ? 'text-text-on-primary/70' : 'text-text-light'}`}
         >

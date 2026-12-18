@@ -118,9 +118,9 @@ function ContactPage() {
     <PageTransition>
       <SEO title="Contact Us" description="Get in touch to order your custom kids furniture." />
       {/* Innovative Split Header */}
-      <section className="bg-bg py-16 lg:py-24 border-b border-border overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
+      <section className="bg-bg section-y border-b border-border overflow-hidden">
+        <div className="site-container">
+          <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
             {/* Left Content */}
             <div className="w-full lg:w-1/2 text-center lg:text-left z-10">
               <span className="inline-block px-5 py-2 rounded-full bg-primary/10 text-primary text-sm font-bold tracking-wider uppercase mb-6 shadow-sm border border-transparent">
@@ -166,9 +166,9 @@ function ContactPage() {
       </section>
 
       {/* Form Section */}
-      <section className="bg-bg py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-bg-card rounded-3xl shadow-sm border border-border/50 p-8 md:p-12">
+      <section className="bg-bg section-y">
+        <div className="site-container">
+          <div className="reading-width bg-bg-card rounded-3xl shadow-sm border border-border/50 p-5 sm:p-8">
             {isSubmitted ? (
               <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-12">
                 <div className="w-20 h-20 bg-primary/20 text-primary rounded-full flex items-center justify-center mb-4">
@@ -440,7 +440,7 @@ function ContactPage() {
           </div>
 
           {/* Direct Contact Info */}
-          <div className="mt-12 flex overflow-x-auto gap-6 sm:grid sm:grid-cols-3 pb-8 pt-4 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className="mt-8 flex overflow-x-auto card-grid-gap sm:grid sm:grid-cols-3 pb-2 pt-2 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden -mx-[var(--container-gutter)] px-[var(--container-gutter)] sm:mx-0 sm:px-0">
             {[
               {
                 icon: <Phone className="w-8 h-8 text-primary mx-auto mb-3" />,

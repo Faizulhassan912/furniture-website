@@ -1,4 +1,5 @@
 import { useCart } from '../../context/CartContext';
+import { optimizeCloudinaryUrl } from '../../utils/imageOptimizer';
 import { Link } from 'react-router-dom';
 import { ShoppingCart, ShoppingBag } from 'lucide-react';
 
@@ -76,7 +77,19 @@ function CartSidebar() {
               {cartItems.map(item => (
                 <div key={item._id || item.id} className="flex gap-4 p-4 rounded-2xl bg-bg-alt border border-border">
                   <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-white border border-border">
-                    <img src={item.image} alt={item.name} width={80} height={80} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                    <img
+                      src={optimizeCloudinaryUrl(item.image, 160) || '/images/placeholder.svg'}
+                      alt={item.name}
+                      width={80}
+                      height={80}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = '/images/placeholder.svg';
+                      }}
+                      className="w-full h-full object-cover"
+                    />
                   </div>
                   <div className="flex-1 flex flex-col">
                     <div className="flex justify-between items-start gap-2">

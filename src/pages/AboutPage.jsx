@@ -35,9 +35,9 @@ function AboutPage() {
       <SEO title="About Us" description="Learn about HappyBunk Kids Furniture and our mission to create magical, safe spaces." />
       
       {/* Innovative Split Header */}
-      <section className="bg-bg py-16 lg:py-24 overflow-hidden border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-20 min-h-[60vh]">
+      <section className="bg-bg section-y overflow-hidden border-b border-border">
+        <div className="site-container">
+          <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12 min-h-[420px] lg:min-h-[500px]">
             {/* Left Content */}
             <div className="w-full lg:w-1/2 text-center lg:text-left z-10">
               <span className="inline-block px-5 py-2 rounded-full bg-[var(--color-purple)] text-white text-sm font-bold tracking-wider uppercase mb-6 shadow-sm border border-transparent">
@@ -184,11 +184,11 @@ function AboutPage() {
       )}
 
       {/* Our Story */}
-      <section className="bg-bg py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <h2 className="text-3xl font-bold text-text font-heading mb-6">
+      <section className="bg-bg section-y">
+        <div className="site-container">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+            <div className="max-w-[820px]">
+              <h2 className="text-3xl font-bold text-text font-heading mb-4">
                 Our Story
               </h2>
               <div className="space-y-4 text-text-light leading-relaxed whitespace-pre-line">
@@ -227,10 +227,10 @@ function AboutPage() {
       </section>
 
       {/* Our Values */}
-      <section className="bg-bg-alt py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="bg-bg-alt section-y">
+        <div className="site-container">
           <SectionHeading title="What We Stand For" />
-          <div className="flex overflow-x-auto gap-6 md:grid md:grid-cols-3 pb-8 pt-4 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className="flex overflow-x-auto gap-3 md:grid md:grid-cols-3 md:gap-4 pb-2 pt-2 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden -mx-[var(--container-gutter)] px-[var(--container-gutter)] md:mx-0 md:px-0">
             {[
               {
                 icon: <ShieldCheck className="w-12 h-12 text-primary mx-auto" />,
@@ -250,10 +250,10 @@ function AboutPage() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="flex-none w-[80vw] sm:w-[60vw] md:w-auto snap-center bg-bg-card rounded-2xl p-8 text-center shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 border border-border"
+                className="flex-none w-[80vw] sm:w-[58vw] md:w-auto snap-center bg-bg-card rounded-2xl p-6 text-center shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 border border-border"
               >
-                <div className="mb-6">{item.icon}</div>
-                <h3 className="text-xl font-bold text-text mb-3 font-heading">
+                <div className="mb-4">{item.icon}</div>
+                <h3 className="text-xl font-bold text-text mb-2 font-heading">
                   {item.title}
                 </h3>
                 <p className="text-text-light">{item.desc}</p>
@@ -264,14 +264,14 @@ function AboutPage() {
       </section>
 
       {/* Why Custom */}
-      <section className="bg-bg py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+      <section className="bg-bg section-y">
+        <div className="site-container">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
             <div className="bg-bg-card rounded-2xl h-64 lg:h-72 flex items-center justify-center shadow-sm border border-border/50 order-2 lg:order-1">
               <Hammer className="w-24 h-24 text-text-light opacity-20" />
             </div>
-            <div className="order-1 lg:order-2">
-              <h2 className="text-3xl font-bold text-text font-heading mb-6">
+            <div className="order-1 lg:order-2 max-w-[820px]">
+              <h2 className="text-3xl font-bold text-text font-heading mb-4">
                 Why Custom?
               </h2>
               <div className="space-y-4">
@@ -310,18 +310,20 @@ function AboutPage() {
       </section>
 
       {/* CTA */}
-      <section className="bg-primary py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-text-on-primary font-heading">
-            Ready to Create Something Special?
-          </h2>
-          <p className="mt-4 text-text-on-primary/80">
-            Let's design the perfect furniture for your little one.
-          </p>
-          <div className="mt-8">
-            <Button href="/contact" variant="secondary" size="lg">
-              Start Your Custom Order
-            </Button>
+      <section className="bg-primary section-y">
+        <div className="site-container text-center">
+          <div className="max-w-3xl mx-auto">
+            <h2 className="text-3xl font-bold text-text-on-primary font-heading">
+              Ready to Create Something Special?
+            </h2>
+            <p className="mt-3 text-text-on-primary/80">
+              Let's design the perfect furniture for your little one.
+            </p>
+            <div className="mt-6">
+              <Button href="/contact" variant="secondary" size="lg">
+                Start Your Custom Order
+              </Button>
+            </div>
           </div>
         </div>
       </section>

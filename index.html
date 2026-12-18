@@ -19,7 +19,15 @@
     <!-- Image Optimization Preconnect -->
     <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
     <!-- Preload LCP hero image for fastest render -->
-    <link rel="preload" as="image" href="/images/hero/hero-1-bunk-bed.webp" type="image/webp" />
+    <link
+      rel="preload"
+      as="image"
+      href="/images/hero/hero-1-bunk-bed.webp"
+      imagesrcset="/images/hero/hero-1-bunk-bed-768.webp 768w, /images/hero/hero-1-bunk-bed-1280.webp 1280w, /images/hero/hero-1-bunk-bed.webp 1672w"
+      imagesizes="100vw"
+      type="image/webp"
+      fetchpriority="high"
+    />
   </head>
   <body>
     <div id="root"></div>

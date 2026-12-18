@@ -89,16 +89,16 @@ function BadgeShowcaseSection({ badge, title, subtitle, bgClass = 'bg-white' }) 
   }
 
   return (
-    <section className={`${bgClass} py-16 md:py-20`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 md:mb-10">
+    <section className={`${bgClass} section-y`}>
+      <div className="site-container">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 md:mb-8">
           <div>
             <h2 className="text-3xl sm:text-4xl font-bold text-[#1E293B] font-heading">
               {title}
             </h2>
-            <div className="w-16 h-1 bg-[#F59E0B] rounded-full mt-3" aria-hidden="true" />
+            <div className="w-16 h-1 bg-[#F59E0B] rounded-full mt-2.5" aria-hidden="true" />
             {subtitle && (
-              <p className="mt-3 text-base sm:text-lg text-[#475569]">{subtitle}</p>
+              <p className="mt-2.5 text-base sm:text-lg text-[#475569]">{subtitle}</p>
             )}
           </div>
 
@@ -114,17 +114,20 @@ function BadgeShowcaseSection({ badge, title, subtitle, bgClass = 'bg-white' }) 
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
+        <div className="card-grid">
           {loading
             ? [1, 2, 3, 4, 5, 6, 7, 8].map((idx) => (
-                <div key={idx} className={idx > 4 ? 'hidden lg:block h-full' : 'h-full'}>
+                <div
+                  key={idx}
+                  className={idx > 6 ? 'hidden xl:block h-full' : idx > 4 ? 'hidden lg:block h-full' : 'h-full'}
+                >
                   <SkeletonCard />
                 </div>
               ))
             : products.map((product, idx) => (
                 <div
                   key={product._id || product.id}
-                  className={idx >= 4 ? 'hidden lg:block h-full' : 'h-full'}
+                  className={idx >= 6 ? 'hidden xl:block h-full' : idx >= 4 ? 'hidden lg:block h-full' : 'h-full'}
                 >
                   <ProductCard product={product} onAddToCart={addToCart} />
                 </div>

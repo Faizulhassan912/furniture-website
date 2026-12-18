@@ -50,9 +50,6 @@ function CollectionPage() {
   const [isPaginating, setIsPaginating] = useState(false);
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
   const [rawCategories, setRawCategories] = useState([]);
-  const [isDesktop, setIsDesktop] = useState(() => {
-    return typeof window !== 'undefined' ? window.innerWidth >= 1024 : true;
-  });
 
   const isFirstDebounceRender = useRef(true);
   const prevUrlFiltersRef = useRef({
@@ -62,10 +59,6 @@ function CollectionPage() {
     minPrice: sanitizeDigits(searchParams.get('minPrice') || ''),
     maxPrice: sanitizeDigits(searchParams.get('maxPrice') || ''),
   });
-
-  useEffect(() => {
-    setIsDesktop(typeof window !== 'undefined' && window.innerWidth >= 1024);
-  }, []);
 
   // Fetch active categories for chips + hierarchy resolution
   useEffect(() => {
@@ -247,7 +240,7 @@ function CollectionPage() {
     minPrice: appliedMinPrice,
     maxPrice: appliedMaxPrice,
     page,
-    limit: isDesktop ? 48 : 24,
+    limit: 24,
   });
 
   // Client-side sort over loaded products (API currently returns randomSeed order)
@@ -409,9 +402,9 @@ function CollectionPage() {
 
       <section
         id="products-section"
-        className="bg-[#F8FAFC] pt-6 pb-16 md:pt-8 md:pb-20 min-h-[70vh]"
+        className="bg-[#F8FAFC] section-y min-h-[70vh]"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="site-container">
           {/* Unified Search & Filter Toolbar Card */}
           <CollectionFilters
             searchTerm={searchTerm}
@@ -439,7 +432,7 @@ function CollectionPage() {
           />
 
           {/* Result Count & Active Filter Summary */}
-          <div className="mt-4 mb-6 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="mt-3 mb-4 flex flex-wrap items-center justify-between gap-2.5">
             <p className="text-sm font-semibold text-[#1E293B]">{countText}</p>
 
             {activeChips.length > 0 && (
@@ -469,7 +462,7 @@ function CollectionPage() {
 
           {/* Product Grid / Loading / Empty State */}
           {productsLoading && page === 1 ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-5">
+            <div className="card-grid">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
                 <SkeletonCard key={i} />
               ))}
@@ -495,18 +488,19 @@ function CollectionPage() {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-5">
-                {filteredProducts.map((product) => (
+              <div className="card-grid">
+                {filteredProducts.map((product, index) => (
                   <ProductCard
                     key={product._id || product.id}
                     product={product}
+                    priority={index < 4}
                     onAddToCart={addToCart}
                   />
                 ))}
               </div>
 
               {hasMore && (
-                <div className="mt-12 md:mt-16 flex flex-col items-center gap-3 w-full">
+                <div className="mt-8 md:mt-10 flex flex-col items-center gap-3 w-full">
                   <p className="text-xs font-medium text-slate-500">
                     Showing {filteredProducts.length} of {totalDisplay} products
                   </p>

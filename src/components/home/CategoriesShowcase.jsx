@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Hammer, BedDouble } from 'lucide-react';
-import { optimizeCloudinaryUrl } from '../../utils/imageOptimizer';
+import { optimizeCloudinaryUrl, getCloudinarySrcSet } from '../../utils/imageOptimizer';
 
 // Set to `true` to prioritize the local optimized WebP images for the 5 core categories.
 // Set to `false` later once you upload the new images via Admin Panel -> Categories.
@@ -65,15 +65,19 @@ function isBrokenKnownPath(url = '') {
 function buildCategoryCardData(cat) {
   const core = getCoreConfig(cat.name);
   const rawDbImage = !isBrokenKnownPath(cat.image) ? optimizeCloudinaryUrl(cat.image, 800) : '';
+  const dbSrcSet = !isBrokenKnownPath(cat.image) ? getCloudinarySrcSet(cat.image, [400, 600, 800]) : undefined;
   const localImage = core?.localImage || '';
+  const localSrcSet = localImage
+    ? `${localImage.replace(/\.webp$/, '-600.webp')} 600w, ${localImage} 1200w`
+    : undefined;
 
   const candidates = [];
   if (USE_LOCAL_CATEGORY_IMAGES) {
-    if (localImage) candidates.push(localImage);
-    if (rawDbImage) candidates.push(rawDbImage);
+    if (localImage) candidates.push({ src: localImage, srcSet: localSrcSet });
+    if (rawDbImage) candidates.push({ src: rawDbImage, srcSet: dbSrcSet });
   } else {
-    if (rawDbImage) candidates.push(rawDbImage);
-    if (localImage) candidates.push(localImage);
+    if (rawDbImage) candidates.push({ src: rawDbImage, srcSet: dbSrcSet });
+    if (localImage) candidates.push({ src: localImage, srcSet: localSrcSet });
   }
 
   return {
@@ -86,13 +90,14 @@ function buildCategoryCardData(cat) {
 
 function CategoryCard({ category }) {
   const [candidateIdx, setCandidateIdx] = useState(0);
-  const candidatesKey = category.candidates.join('|');
+  const candidatesKey = category.candidates.map((c) => c.src).join('|');
 
   useEffect(() => {
     setCandidateIdx(0);
   }, [candidatesKey]);
 
-  const currentSrc = category.candidates[candidateIdx] || '';
+  const activeCandidate = category.candidates[candidateIdx] || null;
+  const currentSrc = activeCandidate?.src || '';
 
   const handleImageError = () => {
     setCandidateIdx((prev) => prev + 1);
@@ -108,6 +113,7 @@ function CategoryCard({ category }) {
         {currentSrc ? (
           <img
             src={currentSrc}
+            srcSet={activeCandidate?.srcSet}
             alt={category.alt}
             width={1200}
             height={900}
@@ -180,20 +186,20 @@ function CategoriesShowcase({ title, subtitle }) {
   }, []);
 
   return (
-    <section className="py-16 md:py-24 bg-gradient-to-b from-white to-[#F0F9FF]">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-10 md:mb-14">
+    <section className="section-y bg-gradient-to-b from-white to-[#F0F9FF]">
+      <div className="site-container">
+        <div className="text-center max-w-3xl mx-auto mb-6 md:mb-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-[#1E293B] font-heading">
             {title || 'Explore by Category'}
           </h2>
           <div className="w-16 h-1 bg-[#F59E0B] rounded-full mx-auto mt-3" aria-hidden="true" />
-          <p className="mt-4 text-base sm:text-lg text-[#475569]">
+          <p className="mt-3 text-base sm:text-lg text-[#475569]">
             {subtitle ||
               "From magical car beds to functional study desks, find the perfect piece for every corner of your child's room."}
           </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 card-grid-gap">
           {categories.map((category) => (
             <CategoryCard key={category.name} category={category} />
           ))}
@@ -223,7 +229,7 @@ function CategoriesShowcase({ title, subtitle }) {
           </div>
         </div>
 
-        <div className="mt-10 md:mt-12 text-center">
+        <div className="mt-7 md:mt-8 text-center">
           <Link
             to="/collection"
             className="inline-flex items-center justify-center border-2 border-[#F59E0B] text-[#D97706] hover:bg-[#F59E0B] hover:text-[#0F172A] font-bold text-sm sm:text-base px-7 py-3 rounded-full transition-all duration-300 hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:ring-offset-2"

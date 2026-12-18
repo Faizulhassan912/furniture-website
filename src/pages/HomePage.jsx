@@ -33,12 +33,12 @@ const HowItWorks = ({ data }) => {
   };
 
   return (
-    <section className="bg-bg-alt py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="bg-bg-alt section-y">
+      <div className="site-container">
         <SectionHeading title={data?.howItWorksTitle || "How It Works"} subtitle={data?.howItWorksSubtitle || "Getting your dream furniture is easier than you think"} />
-        <div className="flex overflow-x-auto gap-4 md:grid md:grid-cols-3 md:gap-8 pb-4 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden -mx-4 px-4 md:mx-0 md:px-0">
+        <div className="flex overflow-x-auto gap-3 md:grid md:grid-cols-3 md:gap-5 pb-2 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden -mx-[var(--container-gutter)] px-[var(--container-gutter)] md:mx-0 md:px-0">
           {steps.map((item) => (
-            <div key={item.step} className="relative bg-bg border border-border/50 rounded-2xl p-8 text-center shadow-md hover:shadow-lg hover:border-primary/30 transition-all duration-300 hover:-translate-y-1 flex-none w-[85vw] sm:w-[60vw] md:w-auto snap-center sm:snap-start">
+            <div key={item.step} className="relative bg-bg border border-border/50 rounded-2xl p-6 text-center shadow-md hover:shadow-lg hover:border-primary/30 transition-all duration-300 hover:-translate-y-1 flex-none w-[82vw] sm:w-[58vw] md:w-auto snap-center sm:snap-start">
               <span className="absolute top-4 right-4 text-5xl font-extrabold text-text/5 font-heading pointer-events-none">{item.step}</span>
               <div className="mb-4 bg-primary/10 w-16 h-16 mx-auto rounded-2xl flex items-center justify-center">
                 {renderIcon(item.icon)}
@@ -58,10 +58,10 @@ const FeaturedCatalog = () => {
   const { addToCart } = useCart();
   const featuredProducts = Array.isArray(products) ? products.slice(0, 4) : [];
   return (
-    <section className="bg-bg py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="bg-bg section-y">
+      <div className="site-container">
         <SectionHeading title="Featured Designs" subtitle="Some of our most loved creations" />
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
+        <div className="card-grid">
           {featuredProducts.map((product) => (
             <ProductCard
               key={product._id || product.id}
@@ -94,14 +94,16 @@ const BestSellersSection = () => (
 );
 
 const CTASection = ({ data }) => (
-  <section className="bg-primary py-20">
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-      <h2 className="text-3xl md:text-4xl font-bold text-text-on-primary font-heading">{data?.ctaTitle || 'Have a Unique Idea?'}</h2>
-      <p className="mt-4 text-lg text-text-on-primary/80 max-w-2xl mx-auto">
-        {data?.ctaSubtitle || "Send us your design or reference picture, and we'll bring it to life with premium craftsmanship. Every piece is custom-made just for you."}
-      </p>
-      <div className="mt-8">
-        <Button href="/contact" variant="secondary" size="lg">{data?.ctaButton || 'Request Custom Build'}</Button>
+  <section className="bg-primary section-y">
+    <div className="site-container text-center">
+      <div className="max-w-3xl mx-auto">
+        <h2 className="text-3xl md:text-4xl font-bold text-text-on-primary font-heading">{data?.ctaTitle || 'Have a Unique Idea?'}</h2>
+        <p className="mt-3 text-base sm:text-lg text-text-on-primary/80 max-w-2xl mx-auto">
+          {data?.ctaSubtitle || "Send us your design or reference picture, and we'll bring it to life with premium craftsmanship. Every piece is custom-made just for you."}
+        </p>
+        <div className="mt-6">
+          <Button href="/contact" variant="secondary" size="lg">{data?.ctaButton || 'Request Custom Build'}</Button>
+        </div>
       </div>
     </div>
   </section>

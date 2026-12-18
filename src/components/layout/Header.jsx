@@ -96,7 +96,7 @@ function Header() {
               : 'bg-bg-card/90 backdrop-blur-md border-0 shadow-[0_1px_12px_rgba(15,23,42,0.08)]'
             }`}
         >
-          <nav className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <nav className="site-container">
             <div className="flex items-center justify-between py-2 md:py-1.5">
               {/* Logo */}
               <div className="flex shrink-0 items-center">

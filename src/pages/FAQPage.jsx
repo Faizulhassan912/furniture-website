@@ -17,23 +17,23 @@ function FAQPage() {
       <SEO title="FAQs" description="Frequently Asked Questions about our custom furniture." />
       
       {/* Aesthetic Header */}
-      <section className="bg-bg py-16 lg:py-24 border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row items-center gap-12">
+      <section className="bg-bg section-y border-b border-border">
+        <div className="site-container">
+          <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
             <div className="w-full lg:w-1/2 text-center lg:text-left z-10">
-              <span className="inline-block px-4 py-1.5 rounded-full bg-bg-alt text-text-light text-sm font-bold tracking-widest uppercase mb-6 shadow-sm border border-border">
+              <span className="inline-block px-4 py-1.5 rounded-full bg-bg-alt text-text-light text-sm font-bold tracking-widest uppercase mb-4 shadow-sm border border-border">
                 Help Center
               </span>
-              <h1 className="text-5xl md:text-6xl font-extrabold text-text font-heading mb-6">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-text font-heading mb-4">
                 Got Questions? <br className="hidden sm:block"/> We've Got <span className="text-primary">Answers</span>
               </h1>
-              <p className="text-lg text-text-light max-w-lg mx-auto lg:mx-0">
+              <p className="text-base sm:text-lg text-text-light max-w-lg mx-auto lg:mx-0">
                 Everything you need to know about our custom furniture, from ordering to delivery.
               </p>
             </div>
             
             {/* Right side image */}
-            <div className="w-full lg:w-1/2 relative mt-8 lg:mt-0">
+            <div className="w-full lg:w-1/2 relative">
               <div className="absolute inset-0 bg-primary/20 rounded-3xl blur-3xl -z-10 translate-x-4 translate-y-4"></div>
               <div 
                 className="rounded-3xl overflow-hidden border border-border shadow-sm group cursor-pointer relative"
@@ -51,9 +51,7 @@ function FAQPage() {
         </div>
       </section>
 
-      <div className="-mt-12">
-        <FAQSection />
-      </div>
+      <FAQSection />
 
       {/* Lightbox Modal */}
       {isLightboxOpen && (

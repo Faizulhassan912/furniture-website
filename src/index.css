@@ -32,9 +32,58 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+
+  .site-container {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: var(--container-gutter);
+    padding-right: var(--container-gutter);
+  }
+
+  .section-y {
+    padding-top: var(--section-py);
+    padding-bottom: var(--section-py);
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--card-gap);
+  }
+
+  @media (min-width: 1024px) {
+    .card-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .card-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .card-grid-gap {
+    gap: var(--card-gap);
+  }
+
+  .reading-width {
+    width: 100%;
+    max-width: 860px;
+    margin-left: auto;
+    margin-right: auto;
+  }
 }
 
 :root {
+  /* Layout Tokens (centralized container, gutters, spacing, card gaps) */
+  --container-max: 1440px;
+  --container-gutter: 12px;
+  --section-py: 40px;
+  --card-gap: 10px;
+
   /* Primary Brand Colors (Light Theme) */
   --theme-primary: #0ea5e9;
   /* Deep Sky Blue */
@@ -73,6 +122,25 @@
   /* Borders */
   --theme-border: #e8e1dd;
   --theme-border-focus: #8BB6E3;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --container-gutter: 20px;
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --section-py: 56px;
+    --card-gap: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --container-gutter: 24px;
+  }
 }
 
 @theme {

@@ -2,7 +2,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { VitePWA } from 'vite-plugin-pwa'
 
 const SITE_URL = (process.env.SITE_URL || process.env.VITE_SITE_URL || 'https://happybunk.com').replace(/\/+$/, '')
 
@@ -14,7 +13,7 @@ const SITEMAP_ROUTES = [
   { path: '/faq', changefreq: 'monthly', priority: '0.6' },
   { path: '/testimonials', changefreq: 'weekly', priority: '0.7' },
   { path: '/privacy-policy', changefreq: 'yearly', priority: '0.3' },
-  { path: '/terms-and-conditions', changefreq: 'yearly', priority: '0.3' },
+  { path: '/terms', changefreq: 'yearly', priority: '0.3' },
 ]
 
 function seoStaticFilesPlugin() {
@@ -53,87 +52,6 @@ function seoStaticFilesPlugin() {
 export default defineConfig({
   plugins: [
     react(),
-    VitePWA({
-      registerType: 'autoUpdate',
-      includeAssets: [
-        'favicon-32x32.png',
-        'apple-touch-icon.png',
-        'icon-192x192.png',
-        'icon-512x512.png',
-        'icon-512x512-maskable.png',
-      ],
-      manifest: {
-        id: '/happybunk-v2',
-        name: 'HappyBunk Kids Furniture',
-        short_name: 'HappyBunk',
-        description: 'Custom-made kids beds, wardrobes, study tables, and babycots.',
-        theme_color: '#1e293b',
-        background_color: '#1e293b',
-        display: 'standalone',
-        icons: [
-          {
-            src: 'icon-192x192.png',
-            sizes: '192x192',
-            type: 'image/png',
-            purpose: 'any'
-          },
-          {
-            src: 'icon-512x512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any'
-          },
-          {
-            src: 'icon-512x512-maskable.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'maskable'
-          }
-        ]
-      },
-      workbox: {
-        cacheId: 'happybunk-v2',
-        cleanupOutdatedCaches: true,
-        clientsClaim: true,
-        skipWaiting: true,
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,jpg,jpeg}'],
-        globIgnores: ['**/*Admin*-*.js', '**/*Tab-*.js'],
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-fonts-cache',
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365 // <== 365 days
-              },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
-            }
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'gstatic-fonts-cache',
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365 // <== 365 days
-              },
-              cacheableResponse: {
-                statuses: [0, 200]
-              },
-            }
-          }
-        ]
-      },
-      devOptions: {
-        enabled: true,
-        type: 'module',
-      },
-    }),
     seoStaticFilesPlugin(),
   ],
   server: {

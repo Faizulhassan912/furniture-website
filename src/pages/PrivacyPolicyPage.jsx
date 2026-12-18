@@ -25,29 +25,32 @@ function PrivacyPolicyPage() {
       <SEO title="Privacy Policy" description="Our privacy policy and data practices." />
       
       {/* Visual Header */}
-      <section className="relative py-24 border-b border-border">
+      <section className="relative section-y border-b border-border">
         {/* Background Overlay */}
         <div className="absolute inset-0 z-0 overflow-hidden bg-bg-alt/60">
            <div className="absolute inset-0 bg-bg/90 backdrop-blur-sm"></div>
         </div>
         
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          <span className="inline-block px-4 py-1.5 bg-bg-card rounded-full text-primary font-bold tracking-widest uppercase text-xs mb-4 shadow-sm border border-border">
-            {privacyData?.badge || 'Legal Info'}
-          </span>
-          <h1 className="text-4xl md:text-5xl font-extrabold text-text font-heading mb-4">
-            {privacyData?.title || 'Privacy Policy'}
-          </h1>
-          <p className="text-text-light text-base">
-            {privacyData?.subtitle || `Last updated: ${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`}
-          </p>
+        <div className="site-container relative z-10">
+          <div className="reading-width text-center">
+            <span className="inline-block px-4 py-1.5 bg-bg-card rounded-full text-primary font-bold tracking-widest uppercase text-xs mb-3 shadow-sm border border-border">
+              {privacyData?.badge || 'Legal Info'}
+            </span>
+            <h1 className="text-4xl md:text-5xl font-extrabold text-text font-heading mb-3">
+              {privacyData?.title || 'Privacy Policy'}
+            </h1>
+            <p className="text-text-light text-base">
+              {privacyData?.subtitle || `Last updated: ${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`}
+            </p>
+          </div>
         </div>
       </section>
 
       {/* Content */}
-      <section className="py-16 bg-bg">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-left">
-          <div className="bg-bg-card p-8 md:p-12 rounded-3xl border border-border shadow-sm prose prose-sm sm:prose-base prose-p:text-text-light prose-headings:text-text prose-a:text-primary max-w-none">
+      <section className="section-y bg-bg">
+        <div className="site-container">
+          <div className="reading-width text-left">
+            <div className="bg-bg-card p-5 sm:p-8 md:p-10 rounded-3xl border border-border shadow-sm prose prose-sm sm:prose-base prose-p:text-text-light prose-headings:text-text prose-a:text-primary max-w-none">
             {privacyData?.content ? (
               <div dangerouslySetInnerHTML={{ __html: privacyData.content }} />
             ) : (
@@ -73,6 +76,7 @@ function PrivacyPolicyPage() {
                 </p>
               </>
             )}
+          </div>
           </div>
         </div>
       </section>

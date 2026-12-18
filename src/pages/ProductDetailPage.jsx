@@ -280,10 +280,10 @@ function ProductDetailPage() {
         description={product.description}
         image={product.image || '/images/hero/hero-1-bunk-bed.webp'}
       />
-      <section className="bg-bg py-12 lg:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="bg-bg section-y">
+        <div className="site-container">
           {/* Breadcrumb */}
-          <nav className="mb-8 text-sm text-text-light">
+          <nav className="mb-4 md:mb-6 text-sm text-text-light">
             <Link to="/" className="hover:text-primary transition-colors">
               Home
             </Link>
@@ -298,25 +298,26 @@ function ProductDetailPage() {
             <span className="text-text font-medium">{product.name}</span>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-6 lg:gap-8">
             {/* Image Gallery */}
-            <div className="space-y-4">
+            <div className="space-y-3">
               {/* Main Image */}
               <button
                 onClick={() => {
                   setIsLightboxOpen(true);
                   setZoomedImage(selectedImage);
                 }}
-                className="w-full bg-bg-alt rounded-3xl aspect-[4/3] flex items-center justify-center overflow-hidden shadow-sm border border-border/50 relative group cursor-pointer"
+                className="w-full bg-[#F8FAFC] rounded-3xl aspect-[4/3] flex items-center justify-center overflow-hidden shadow-sm border border-[#E0F2FE] relative group cursor-pointer"
                 aria-label="View full size image"
               >
                 <OptimizedImage
                   src={selectedImage === '/images/placeholder.jpg' || !selectedImage ? '/images/placeholder.svg' : selectedImage}
                   alt={product.name}
-                  className="w-full h-full object-contain cursor-pointer transition-transform duration-500 hover:scale-105"
+                  className="w-full h-full object-contain cursor-pointer"
                   onClick={() => setZoomedImage(selectedImage)}
                   width={1200}
                   height={900}
+                  sizes="(max-width: 1023px) 100vw, 54vw"
                   loading="eager"
                 />
                 <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
@@ -341,6 +342,9 @@ function ProductDetailPage() {
                         className={`w-full h-full object-cover transition-opacity duration-300 ${selectedImage === img ? 'opacity-100' : 'opacity-60 hover:opacity-100'
                           }`}
                         width={150}
+                        height={150}
+                        sizes="(max-width: 1023px) 25vw, 120px"
+                        loading="lazy"
                       />
                     </button>
                   ))}
@@ -493,8 +497,8 @@ function ProductDetailPage() {
           </div>
 
           {/* Reviews Section */}
-          <div className="mt-20 pt-16 border-t border-border">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+          <div className="mt-10 pt-8 md:mt-12 md:pt-10 border-t border-border">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3">
               <h2 className="text-2xl md:text-3xl font-bold text-text font-heading">Customer Reviews</h2>
               <button
                 onClick={() => setShowReviewForm(!showReviewForm)}
@@ -641,14 +645,14 @@ function ProductDetailPage() {
 
           {/* Related Products */}
           {products && products.filter(p => (p._id || p.id) !== (product?._id || product?.id)).length > 0 && (
-            <div className="mt-20 pt-16 border-t border-border">
-              <h2 className="text-2xl md:text-3xl font-bold text-text font-heading mb-8">You May Also Like</h2>
+            <div className="mt-10 pt-8 md:mt-12 md:pt-10 border-t border-border">
+              <h2 className="text-2xl md:text-3xl font-bold text-text font-heading mb-5 md:mb-6">You May Also Like</h2>
 
               <div className="relative group/slider">
                 {/* Slider Navigation Arrows (Overlay) */}
                 <button
                   onClick={() => scrollSlider('left')}
-                  className="absolute -left-4 sm:-left-6 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-bg-card border-2 border-border shadow-lg flex items-center justify-center text-text hover:text-primary hover:border-primary transition-all duration-300 opacity-100 sm:opacity-0 sm:group-hover/slider:opacity-100 cursor-pointer"
+                  className="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-bg-card border-2 border-border shadow-lg items-center justify-center text-text hover:text-primary hover:border-primary transition-all duration-300 opacity-0 group-hover/slider:opacity-100 cursor-pointer"
                   aria-label="Scroll left"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -657,7 +661,7 @@ function ProductDetailPage() {
                 </button>
                 <button
                   onClick={() => scrollSlider('right')}
-                  className="absolute -right-4 sm:-right-6 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-bg-card border-2 border-border shadow-lg flex items-center justify-center text-text hover:text-primary hover:border-primary transition-all duration-300 opacity-100 sm:opacity-0 sm:group-hover/slider:opacity-100 cursor-pointer"
+                  className="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-bg-card border-2 border-border shadow-lg items-center justify-center text-text hover:text-primary hover:border-primary transition-all duration-300 opacity-0 group-hover/slider:opacity-100 cursor-pointer"
                   aria-label="Scroll right"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -667,14 +671,14 @@ function ProductDetailPage() {
 
                 <div
                   ref={sliderRef}
-                  className="flex overflow-x-auto gap-3 md:gap-5 pb-8 pt-4 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden -mx-4 px-4 sm:mx-0 sm:px-0 scroll-smooth items-stretch"
+                  className="flex overflow-x-auto card-grid-gap pb-4 pt-2 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden -mx-[var(--container-gutter)] px-[var(--container-gutter)] md:mx-0 md:px-0 scroll-smooth items-stretch"
                 >
                   {relatedList.map((related) => (
                     <ProductCard
                       key={related._id || related.id}
                       product={related}
                       onAddToCart={addToCart}
-                      className="flex-none w-[60vw] sm:w-[16rem] snap-center sm:snap-start"
+                      className="flex-none w-[calc((100%-10px)/2.15)] sm:w-[calc((100%-20px)/2.5)] md:w-[calc((100%-32px)/3)] xl:w-[calc((100%-48px)/4)] snap-start"
                     />
                   ))}
                 </div>
@@ -709,6 +713,7 @@ function ProductDetailPage() {
               className="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl animate-[fadeIn_0.3s_ease-out]"
               onClick={(e) => e.stopPropagation()}
               width={1200}
+              sizes="(max-width: 1280px) 100vw, 1200px"
             />
           </div>
         </div>
