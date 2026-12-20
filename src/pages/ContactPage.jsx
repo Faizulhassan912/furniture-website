@@ -66,7 +66,7 @@ function ContactPage() {
   const whatsappDisplay = formatWhatsAppDisplay(rawWhatsapp) || '+92 300 1234567';
   const whatsappUrl = getWhatsAppUrl(
     rawWhatsapp,
-    'Hello! I would like to discuss a custom kids furniture order.'
+    'Hello! I would like to ask about HappyBunk kids furniture.'
   );
   const rawPhone = siteSettings.phone || rawWhatsapp || '';
   const phoneDisplay = formatWhatsAppDisplay(rawPhone) || whatsappDisplay;
@@ -116,7 +116,7 @@ function ContactPage() {
         body: JSON.stringify({
           name: formData.name,
           phone: formData.phone,
-          subject: prefilledProduct ? `Order Inquiry: ${prefilledProduct}` : 'Custom Order Inquiry',
+          subject: prefilledProduct ? `Order Inquiry: ${prefilledProduct}` : 'Product Inquiry',
           message: fullMessage,
           contact_ref: formData.contact_ref,
         }),
@@ -177,7 +177,7 @@ function ContactPage() {
         breadcrumbLabel="Contact Us"
         title="Let's Build Something Amazing"
         titleHighlight="Amazing"
-        subtitle="Share your room dimensions, design reference, or questions and our Lahore workshop team will help you customize every detail."
+        subtitle="Send us your inquiry and tell us what you are looking for. Our Lahore workshop team is happy to help."
       />
 
       {/* Contact Workspace + Direct Methods */}

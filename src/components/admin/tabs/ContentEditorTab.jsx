@@ -51,23 +51,11 @@ function ContentEditorTab() {
     categoriesTitle: 'Explore by Category',
     categoriesSubtitle: 'From magical car beds to functional study desks, find the perfect piece for every corner of your child\'s room.',
 
-    howItWorksTitle: 'How It Works',
-    howItWorksSubtitle: 'Getting your dream furniture is easier than you think',
-    howItWorks: [
-      { id: 1, step: '01', icon: 'Palette', title: 'Browse or Design', desc: "Explore our collection or upload your own design idea for a fully custom piece." },
-      { id: 2, step: '02', icon: 'MessageCircle', title: 'Discuss & Customize', desc: "We'll work with you on dimensions, colors, materials, and every little detail." },
-      { id: 3, step: '03', icon: 'Truck', title: 'We Build & Deliver', desc: 'Your custom furniture is handcrafted with care and delivered to your door.' },
-    ],
-
     whyChooseUsTitle: 'Why Parents Choose Us',
     whyChooseUsSubtitle: 'We don\'t just build furniture; we build safe, magical spaces...',
     whyChooseUs: [
       { id: 1, title: 'Premium Materials', desc: 'High-quality, solid wood...', icon: 'ShieldCheck' },
     ],
-
-    ctaTitle: 'Have a Unique Idea?',
-    ctaSubtitle: 'Send us your design or reference picture, and we\'ll bring it to life with premium craftsmanship. Every piece is custom-made just for you.',
-    ctaButton: 'Request Custom Build'
   });
 
   // Reorder Layout Handler
@@ -275,27 +263,6 @@ function ContentEditorTab() {
                       </AccordionSection>
                     )}
 
-                    {section.id === 'howItWorks' && (
-                      <AccordionSection id="howItWorks" title={section.name}>
-                        <input type="text" placeholder="Section Title" value={homeData.howItWorksTitle} onChange={e => setHomeData({...homeData, howItWorksTitle: e.target.value})} className="w-full px-4 py-2 mb-3 rounded-xl bg-bg-alt border border-border outline-none font-bold" />
-                        <textarea rows="2" placeholder="Section Subtitle" value={homeData.howItWorksSubtitle} onChange={e => setHomeData({...homeData, howItWorksSubtitle: e.target.value})} className="w-full px-4 py-2 mb-4 rounded-xl bg-bg-alt border border-border outline-none resize-none"></textarea>
-                        <div className="space-y-3">
-                          {homeData.howItWorks.map(step => (
-                            <div key={step.id} className="flex gap-3 bg-bg-card p-3 rounded-xl border border-border items-start">
-                              <input type="text" value={step.icon} onChange={e => setHomeData({...homeData, howItWorks: homeData.howItWorks.map(x => x.id === step.id ? {...x, icon: e.target.value} : x)})} className="w-12 h-12 text-center bg-bg-alt rounded-xl text-xs font-bold border border-border outline-none" title="Lucide Icon Name" />
-                              <div className="flex-1">
-                                <div className="flex gap-2 mb-2">
-                                  <input type="text" placeholder="Step (e.g. 01)" value={step.step} onChange={e => setHomeData({...homeData, howItWorks: homeData.howItWorks.map(x => x.id === step.id ? {...x, step: e.target.value} : x)})} className="w-16 px-2 py-1.5 bg-bg-alt rounded-lg text-sm font-bold border border-border outline-none text-primary" />
-                                  <input type="text" placeholder="Point Title" value={step.title} onChange={e => setHomeData({...homeData, howItWorks: homeData.howItWorks.map(x => x.id === step.id ? {...x, title: e.target.value} : x)})} className="flex-1 px-2 py-1.5 bg-bg-alt rounded-lg text-sm font-bold border border-border outline-none" />
-                                </div>
-                                <input type="text" placeholder="Point Description" value={step.desc} onChange={e => setHomeData({...homeData, howItWorks: homeData.howItWorks.map(x => x.id === step.id ? {...x, desc: e.target.value} : x)})} className="w-full px-2 py-1.5 bg-bg-alt rounded-lg text-sm border border-border outline-none" />
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </AccordionSection>
-                    )}
-
                     {section.id === 'why' && (
                       <AccordionSection id="why" title={section.name}>
                         <input type="text" placeholder="Section Title" value={homeData.whyChooseUsTitle} onChange={e => setHomeData({...homeData, whyChooseUsTitle: e.target.value})} className="w-full px-4 py-2 mb-3 rounded-xl bg-bg-alt border border-border outline-none font-bold" />
@@ -356,12 +323,10 @@ function ContentEditorTab() {
                       </AccordionSection>
                     )}
 
-                    {section.id === 'cta' && (
-                      <AccordionSection id="cta" title={section.name}>
-                        <div className="space-y-4">
-                          <input type="text" placeholder="CTA Title" value={homeData.ctaTitle} onChange={e => setHomeData({...homeData, ctaTitle: e.target.value})} className="w-full px-4 py-3 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary font-bold text-lg" />
-                          <textarea rows="3" placeholder="CTA Subtitle" value={homeData.ctaSubtitle} onChange={e => setHomeData({...homeData, ctaSubtitle: e.target.value})} className="w-full px-4 py-3 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary resize-none"></textarea>
-                          <input type="text" placeholder="Button Text" value={homeData.ctaButton} onChange={e => setHomeData({...homeData, ctaButton: e.target.value})} className="w-full px-4 py-3 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary" />
+                    {section.id === 'whatsappStrip' && (
+                      <AccordionSection id="whatsappStrip" title={section.name}>
+                        <div className="bg-bg-alt/50 p-4 rounded-xl border border-border text-center">
+                          <p className="text-sm text-text-light">Closing WhatsApp strip uses your WhatsApp number from Settings.</p>
                         </div>
                       </AccordionSection>
                     )}

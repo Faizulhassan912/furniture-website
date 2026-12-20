@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Hammer, BedDouble } from 'lucide-react';
+import { ArrowRight, LayoutGrid, BedDouble } from 'lucide-react';
 import { optimizeCloudinaryUrl, getCloudinarySrcSet } from '../../utils/imageOptimizer';
 
 // Set to `true` to prioritize the local optimized WebP images for the 5 core categories.
@@ -204,38 +204,29 @@ function CategoriesShowcase({ title, subtitle }) {
             <CategoryCard key={category.name} category={category} />
           ))}
 
-          {/* Custom Order Tile — always last */}
+          {/* All Products Tile — always last */}
           <div className="flex flex-col justify-between h-full rounded-[24px] p-4 sm:p-5 md:p-6 bg-gradient-to-br from-[#0EA5E9] to-[#38BDF8] text-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:translate-y-0">
             <div>
               <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/20 flex items-center justify-center mb-3 md:mb-4">
-                <Hammer className="w-5 h-5 md:w-6 md:h-6 text-white" aria-hidden="true" />
+                <LayoutGrid className="w-5 h-5 md:w-6 md:h-6 text-white" aria-hidden="true" />
               </div>
               <h3 className="font-heading font-bold text-base sm:text-lg md:text-2xl leading-snug text-white">
-                Have a Unique Idea?
+                All Products
               </h3>
               <p className="mt-1.5 md:mt-2 text-xs sm:text-sm md:text-base text-white/95 leading-relaxed">
-                Send us your design and we will build it for your child&apos;s room.
+                Browse every design in our collection.
               </p>
             </div>
 
             <div className="mt-4 md:mt-6">
               <Link
-                to="/contact"
-                className="inline-flex items-center justify-center bg-[#F59E0B] hover:bg-[#D97706] text-[#0F172A] font-bold text-xs sm:text-sm px-3.5 py-2 md:px-5 md:py-2.5 rounded-full shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0EA5E9]"
+                to="/collection"
+                className="inline-flex items-center justify-center bg-[#F59E0B] hover:bg-[#D97706] text-[#0F172A] font-bold text-xs sm:text-sm px-4 py-2 md:px-5 md:py-2.5 rounded-full shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0EA5E9]"
               >
-                Request Custom Build
+                Shop Now
               </Link>
             </div>
           </div>
-        </div>
-
-        <div className="mt-7 md:mt-8 text-center">
-          <Link
-            to="/collection"
-            className="inline-flex items-center justify-center border-2 border-[#F59E0B] text-[#D97706] hover:bg-[#F59E0B] hover:text-[#0F172A] font-bold text-sm sm:text-base px-7 py-3 rounded-full transition-all duration-300 hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:ring-offset-2"
-          >
-            View All Products
-          </Link>
         </div>
       </div>
     </section>

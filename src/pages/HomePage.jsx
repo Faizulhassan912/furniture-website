@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
-import Button from '../components/ui/Button';
+import { MessageCircle } from 'lucide-react';
 import SectionHeading from '../components/ui/SectionHeading';
 import SEO from '../components/SEO';
 import PageTransition from '../components/layout/PageTransition';
 import { useProducts } from '../hooks/useProducts';
 import { useCart } from '../context/CartContext';
+import { useSettings } from '../context/SettingsContext';
+import { getWhatsAppUrl } from '../utils/contentCleanup';
 
 import HeroSection from '../components/home/HeroSection';
 import CategoriesShowcase from '../components/home/CategoriesShowcase';
@@ -13,45 +15,12 @@ import WhyChooseUs from '../components/home/WhyChooseUs';
 import Testimonials from '../components/home/Testimonials';
 import FAQSection from '../components/home/FAQSection';
 
-import DynamicIcon from '../components/ui/DynamicIcon';
 import ProductCard from '../components/ui/ProductCard';
-import { DEFAULT_HOME_LAYOUT, mergeHomeLayout } from '../utils/homeLayout';
-// ==========================================
-// 1. Extracted Inline Components
-// ==========================================
-
-
-const HowItWorks = ({ data }) => {
-  const steps = data?.howItWorks || [
-    { id: 1, step: '01', icon: 'Palette', title: 'Browse or Design', desc: "Explore our collection or upload your own design idea for a fully custom piece." },
-    { id: 2, step: '02', icon: 'MessageCircle', title: 'Discuss & Customize', desc: "We'll work with you on dimensions, colors, materials, and every little detail." },
-    { id: 3, step: '03', icon: 'Truck', title: 'We Build & Deliver', desc: 'Your custom furniture is handcrafted with care and delivered to your door.' },
-  ];
-
-  const renderIcon = (iconName) => {
-    return <DynamicIcon name={iconName} className="w-8 h-8 text-primary mx-auto" />;
-  };
-
-  return (
-    <section className="bg-bg-alt section-y">
-      <div className="site-container">
-        <SectionHeading title={data?.howItWorksTitle || "How It Works"} subtitle={data?.howItWorksSubtitle || "Getting your dream furniture is easier than you think"} />
-        <div className="flex overflow-x-auto gap-3 md:grid md:grid-cols-3 md:gap-5 pb-2 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden -mx-[var(--container-gutter)] px-[var(--container-gutter)] md:mx-0 md:px-0">
-          {steps.map((item) => (
-            <div key={item.step} className="relative bg-bg border border-border/50 rounded-2xl p-6 text-center shadow-md hover:shadow-lg hover:border-primary/30 transition-all duration-300 hover:-translate-y-1 flex-none w-[82vw] sm:w-[58vw] md:w-auto snap-center sm:snap-start">
-              <span className="absolute top-4 right-4 text-5xl font-extrabold text-text/5 font-heading pointer-events-none">{item.step}</span>
-              <div className="mb-4 bg-primary/10 w-16 h-16 mx-auto rounded-2xl flex items-center justify-center">
-                {renderIcon(item.icon)}
-              </div>
-              <h3 className="text-xl font-bold text-text mb-2 font-heading">{item.title}</h3>
-              <p className="text-text-light">{item.desc}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
+import {
+  DEFAULT_HOME_LAYOUT,
+  REMOVED_HOME_SECTION_IDS,
+  mergeHomeLayout,
+} from '../utils/homeLayout';
 
 const FeaturedCatalog = () => {
   const { products } = useProducts({ badge: 'featured', limit: 4, page: 1 });
@@ -93,37 +62,49 @@ const BestSellersSection = () => (
   />
 );
 
-const CTASection = ({ data }) => (
-  <section className="bg-primary section-y">
-    <div className="site-container text-center">
-      <div className="max-w-3xl mx-auto">
-        <h2 className="text-3xl md:text-4xl font-bold text-text-on-primary font-heading">{data?.ctaTitle || 'Have a Unique Idea?'}</h2>
-        <p className="mt-3 text-base sm:text-lg text-text-on-primary/80 max-w-2xl mx-auto">
-          {data?.ctaSubtitle || "Send us your design or reference picture, and we'll bring it to life with premium craftsmanship. Every piece is custom-made just for you."}
-        </p>
-        <div className="mt-6">
-          <Button href="/contact" variant="secondary" size="lg">{data?.ctaButton || 'Request Custom Build'}</Button>
+const WhatsAppStrip = () => {
+  const { settings } = useSettings();
+  const rawWhatsapp = settings?.settings?.whatsapp || settings?.settings?.phone || '';
+  const whatsappUrl = getWhatsAppUrl(
+    rawWhatsapp,
+    'Hello! I have a question about a product on HappyBunk.'
+  );
+
+  return (
+    <section className="bg-white section-y">
+      <div className="site-container">
+        <div className="bg-[#F0F9FF] rounded-[24px] p-6 md:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#E0F2FE]">
+          <div>
+            <h2 className="font-heading font-bold text-[#1E293B] text-xl sm:text-2xl">
+              Have a question about a product?
+            </h2>
+          </div>
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 bg-[#F59E0B] hover:bg-[#D97706] text-[#0F172A] font-bold text-sm sm:text-base px-6 py-3 rounded-full shadow-sm transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:ring-offset-2"
+          >
+            <MessageCircle className="w-4 h-4" aria-hidden="true" />
+            <span>Chat on WhatsApp</span>
+          </a>
         </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
-// ==========================================
-// 2. Dynamic Page Builder Engine
-// ==========================================
-
+// Dynamic Page Builder Engine
 const componentMap = {
   hero: HeroSection,
   categories: CategoriesShowcase,
   newArrivals: NewArrivalsSection,
-  howItWorks: HowItWorks,
   why: WhyChooseUs,
   featured: FeaturedCatalog,
   bestSellers: BestSellersSection,
   testimonials: Testimonials,
   faq: FAQSection,
-  cta: CTASection
+  whatsappStrip: WhatsAppStrip,
 };
 
 function HomePage() {
@@ -136,8 +117,8 @@ function HomePage() {
         const res = await fetch('/api/content/home');
         if (res.ok) {
           const data = await res.json();
-          setHomeData(data);
-          if (data.layout) {
+          if (data && Object.keys(data).length > 0) {
+            setHomeData(data);
             setLayout(mergeHomeLayout(data.layout));
           }
         }
@@ -155,23 +136,34 @@ function HomePage() {
         description="Premium handcrafted custom furniture for kids. Explore our range of durable, beautiful, and safe beds, desks, and storage."
       />
 
-      {/* 🚀 Dynamic Rendering Loop */}
       {layout
-        .filter(section => section.visible)
+        .filter((section) => section.visible && !REMOVED_HOME_SECTION_IDS.has(section.id))
         .map((section, idx) => {
           const SectionComponent = componentMap[section.id];
           if (!SectionComponent) return null;
 
           if (section.id === 'categories') {
-            return <SectionComponent key={`${section.id}-${idx}`} title={homeData?.categoriesTitle} subtitle={homeData?.categoriesSubtitle} />;
+            return (
+              <SectionComponent
+                key={`${section.id}-${idx}`}
+                title={homeData?.categoriesTitle}
+                subtitle={homeData?.categoriesSubtitle}
+              />
+            );
           }
           if (section.id === 'why') {
-            return <SectionComponent key={`${section.id}-${idx}`} title={homeData?.whyChooseUsTitle} subtitle={homeData?.whyChooseUsSubtitle} featuresData={homeData?.whyChooseUs} />;
+            return (
+              <SectionComponent
+                key={`${section.id}-${idx}`}
+                title={homeData?.whyChooseUsTitle}
+                subtitle={homeData?.whyChooseUsSubtitle}
+                featuresData={homeData?.whyChooseUs}
+              />
+            );
           }
 
           return <SectionComponent key={`${section.id}-${idx}`} data={homeData} />;
         })}
-
     </PageTransition>
   );
 }

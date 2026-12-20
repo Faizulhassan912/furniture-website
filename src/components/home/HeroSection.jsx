@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, ShoppingBag, MessageCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ShoppingBag } from 'lucide-react';
 import OptimizedImage from '../ui/OptimizedImage';
 
 const HERO_SLIDES = [
@@ -356,23 +356,6 @@ function HeroSection() {
                     >
                       <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                       {slide.shopLabel}
-                    </Link>
-
-                    <Link
-                      to="/contact"
-                      tabIndex={isActive ? 0 : -1}
-                      className={`inline-flex items-center justify-center gap-1.5 border-2 font-bold rounded-full backdrop-blur-sm shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 whitespace-nowrap cursor-pointer ${
-                        isFrosted
-                          ? 'text-xs sm:text-sm px-4 py-2 sm:px-5 sm:py-2.5'
-                          : 'text-xs sm:text-sm md:text-base px-4 py-2 sm:px-6 sm:py-3 md:px-7 md:py-3.5'
-                      } ${
-                        isLightDesktop
-                          ? 'border-[#0F172A] text-[#0F172A] bg-white/70 hover:bg-[#0F172A] hover:text-white md:border-[#0F172A] md:text-[#0F172A] md:bg-white/40 md:hover:bg-[#0F172A] md:hover:text-white'
-                          : 'border-[#0F172A] text-[#0F172A] bg-white/70 hover:bg-[#0F172A] hover:text-white md:border-white md:text-white md:bg-white/10 md:hover:bg-white md:hover:text-[#0F172A]'
-                      }`}
-                    >
-                      <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                      Custom Order
                     </Link>
                   </div>
                 </div>

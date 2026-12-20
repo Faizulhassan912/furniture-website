@@ -3,9 +3,6 @@ import {
   ShieldCheck,
   Gem,
   Palette,
-  Camera,
-  FileCheck2,
-  Truck,
 } from 'lucide-react';
 import Button from '../components/ui/Button';
 import SEO from '../components/SEO';
@@ -213,116 +210,16 @@ function AboutPage() {
         </div>
       </section>
 
-      {/* (d) How Custom Orders Work + Why Custom bullets */}
-      <section className="bg-white section-y">
-        <div className="site-container">
-          <div className="mb-6 md:mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#1E293B] font-heading">
-              How Custom Orders Work
-            </h2>
-            <div className="w-14 h-1 bg-[#F59E0B] rounded-full mt-2" aria-hidden="true" />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 card-grid-gap">
-            {[
-              {
-                icon: Camera,
-                step: '01',
-                title: 'Share your idea',
-                desc: 'Send a photo or sketch and the size on WhatsApp.',
-              },
-              {
-                icon: FileCheck2,
-                step: '02',
-                title: 'Confirm your design',
-                desc: 'We agree on the design and the quote.',
-              },
-              {
-                icon: Truck,
-                step: '03',
-                title: 'We build and deliver',
-                desc: 'Made to order and delivered.',
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.step}
-                  className="bg-[#F8FAFC] rounded-[24px] p-6 border border-[#E0F2FE]"
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-11 h-11 rounded-2xl bg-white border border-[#E0F2FE] text-[#0EA5E9] flex items-center justify-center shadow-sm">
-                      <Icon className="w-5 h-5" aria-hidden="true" />
-                    </div>
-                    <span className="font-heading font-extrabold text-sm text-[#0EA5E9]">
-                      Step {item.step}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-bold text-[#1E293B] font-heading mb-1.5">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                    {item.desc}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Why Custom? concise list */}
-          <div className="mt-8 bg-[#F0F9FF] border border-[#E0F2FE] rounded-[24px] p-6">
-            <h3 className="text-xl font-bold text-[#1E293B] font-heading mb-4">
-              Why Custom?
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                {
-                  title: 'Perfect Fit',
-                  desc: 'Furniture sized exactly for your room, not one-size-fits-all.',
-                },
-                {
-                  title: 'Your Design',
-                  desc: "Choose colors, materials, and optional child's name engraving.",
-                },
-                {
-                  title: 'Built to Last',
-                  desc: 'Solid construction that withstands years of active play.',
-                },
-                {
-                  title: 'Direct from Maker',
-                  desc: 'Work directly with the craftsmen building your piece.',
-                },
-              ].map((item) => (
-                <div key={item.title} className="flex items-start gap-2.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#0EA5E9] shrink-0 mt-1.5" />
-                  <div>
-                    <h4 className="font-semibold text-[#1E293B] text-sm sm:text-base">
-                      {item.title}
-                    </h4>
-                    <p className="text-slate-600 text-xs sm:text-sm mt-0.5 leading-relaxed">
-                      {item.desc}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* (e) Compact CTA Band */}
-      <section className="bg-primary py-10 md:py-12">
+      <section className="bg-primary py-8 md:py-10">
         <div className="site-container text-center">
           <div className="max-w-2xl mx-auto">
             <h2 className="text-2xl sm:text-3xl font-bold text-text-on-primary font-heading">
-              Ready to Create Something Special?
+              Explore our collection
             </h2>
-            <p className="mt-2.5 text-sm sm:text-base text-text-on-primary/85">
-              Let&apos;s design the perfect furniture for your little one.
-            </p>
             <div className="mt-5">
-              <Button href="/contact" variant="secondary" size="md">
-                Start Your Custom Order
+              <Button href="/collection" variant="secondary" size="md">
+                Shop Now
               </Button>
             </div>
           </div>

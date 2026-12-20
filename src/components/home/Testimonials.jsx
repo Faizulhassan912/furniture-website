@@ -1,103 +1,142 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Star } from 'lucide-react';
+import { useSettings } from '../../context/SettingsContext';
+import { cleanBrandAndContactText, formatWhatsAppDisplay } from '../../utils/contentCleanup';
 
 function Testimonials() {
-  const [testimonials, setTestimonials] = useState([]);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [loading, setLoading] = useState(false);
-  
-  const getInitialLimit = () => window.innerWidth < 768 ? 3 : 6;
-  const [limit, setLimit] = useState(getInitialLimit());
+  const { settings } = useSettings();
+  const whatsappDisplay = formatWhatsAppDisplay(settings?.settings?.whatsapp);
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const handleResize = () => setLimit(getInitialLimit());
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    const fetchReviews = async () => {
+      try {
+        setLoading(true);
+        const res = await fetch('/api/reviews?page=1&limit=12');
+        if (res.ok) {
+          const data = await res.json();
+          setReviews(Array.isArray(data.reviews) ? data.reviews : []);
+        }
+      } catch (err) {
+        console.error('Error fetching testimonials:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchReviews();
   }, []);
 
-  const fetchReviews = async (pageNum, currentReviews = []) => {
-    try {
-      setLoading(true);
-      const res = await fetch(`/api/reviews?page=${pageNum}&limit=${limit}`);
-      if (res.ok) {
-        const data = await res.json();
-        if (pageNum === 1) {
-          setTestimonials(data.reviews || []);
-        } else {
-          setTestimonials([...currentReviews, ...(data.reviews || [])]);
-        }
-        setTotalPages(data.totalPages || 1);
-      }
-    } catch (err) {
-      console.error('Error fetching testimonials:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const ratingSummary = useMemo(() => {
+    if (reviews.length < 3) return null;
+    const sum = reviews.reduce((acc, r) => acc + (Number(r.rating) || 0), 0);
+    return {
+      average: (sum / reviews.length).toFixed(1),
+      count: reviews.length,
+    };
+  }, [reviews]);
 
-  useEffect(() => {
-    setPage(1);
-    fetchReviews(1, []);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [limit]); // Re-fetch from page 1 if limit changes
+  const displayedReviews = useMemo(() => {
+    if (reviews.length === 0) return [];
+    const markedForHome = reviews.filter(
+      (r) => r.featured === true || r.showOnHome === true
+    );
+    const source = markedForHome.length > 0 ? markedForHome : reviews;
+    return source.slice(0, 3);
+  }, [reviews]);
 
-  const handleLoadMore = () => {
-    if (page < totalPages) {
-      const nextPage = page + 1;
-      setPage(nextPage);
-      fetchReviews(nextPage, testimonials);
-    }
-  };
-
-  if (testimonials.length === 0 && !loading) return null; // Don't show section if no reviews
+  if (!loading && displayedReviews.length === 0) return null;
 
   return (
-    <section className="section-y bg-bg-alt overflow-hidden">
+    <section className="section-y bg-[#F8FAFC]">
       <div className="site-container">
-        <div className="text-center max-w-3xl mx-auto mb-6 md:mb-8">
-          <h2 className="text-3xl md:text-4xl font-bold text-text mb-3">Loved by Parents & Kids</h2>
-          <p className="text-base sm:text-lg text-text-light">
-            Don't just take our word for it. Here is what our happy customers have to say about their custom furniture.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 card-grid-gap">
-          {testimonials.map((testimonial) => (
-            <div key={testimonial._id || testimonial.id} className="bg-bg-card p-5 sm:p-6 rounded-3xl shadow-sm border border-border/40 hover:shadow-lg transition-shadow duration-300 w-full flex flex-col">
-              <div className="flex gap-1 mb-4">
-                {[...Array(testimonial.rating)].map((_, i) => (
-                  <svg key={i} className="w-5 h-5 text-accent" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                  </svg>
-                ))}
-              </div>
-              <p className="text-text-light mb-5 italic leading-relaxed flex-1">
-                "{testimonial.comment || testimonial.text || testimonial.content}"
-              </p>
-              <div className="flex items-center gap-3.5 mt-auto">
-                <div className="w-11 h-11 bg-primary/10 rounded-full flex items-center justify-center text-primary font-bold text-lg uppercase shrink-0">
-                  {(testimonial.customer || testimonial.name || 'U').charAt(0)}
-                </div>
-                <div>
-                  <h3 className="font-bold text-text text-base">{testimonial.customer || testimonial.name}</h3>
-                  <p className="text-sm text-text-light">{testimonial.product ? `Bought: ${testimonial.product}` : 'Verified Buyer'}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {page < totalPages && (
-          <div className="mt-8 flex justify-center">
-            <button 
-              onClick={handleLoadMore}
-              disabled={loading}
-              className="px-8 py-3 bg-bg-card border-2 border-primary text-primary font-bold rounded-full hover:bg-primary hover:text-white transition-all duration-300 disabled:opacity-50"
-            >
-              {loading ? 'Loading...' : 'Load More Reviews'}
-            </button>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 md:mb-8">
+          <div>
+            <h2 className="font-heading font-bold text-[#1E293B] text-[clamp(1.5rem,2.4vw,2rem)] leading-tight">
+              Loved by Parents &amp; Kids
+            </h2>
           </div>
-        )}
+
+          <div className="flex flex-wrap items-center gap-4">
+            {ratingSummary && (
+              <div className="inline-flex items-center gap-2 text-sm text-slate-600">
+                <div className="flex items-center gap-0.5 text-[#F59E0B]" aria-hidden="true">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-current" />
+                  ))}
+                </div>
+                <span className="font-bold text-[#1E293B]">{ratingSummary.average}</span>
+                <span>({ratingSummary.count} reviews)</span>
+              </div>
+            )}
+
+            <Link
+              to="/testimonials"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0EA5E9] hover:text-[#0284C7] transition-colors group shrink-0"
+            >
+              <span>Read all reviews</span>
+              <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 card-grid-gap">
+          {loading
+            ? [1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  className="bg-white rounded-[20px] border border-[#E0F2FE] p-6 h-48 animate-pulse"
+                />
+              ))
+            : displayedReviews.map((review) => {
+                const author = cleanBrandAndContactText(
+                  review.customer || review.name || 'Happy Parent',
+                  whatsappDisplay
+                );
+                const comment = cleanBrandAndContactText(
+                  review.comment || review.text || review.content || '',
+                  whatsappDisplay
+                );
+                const stars = Math.max(1, Math.min(5, Number(review.rating) || 5));
+
+                return (
+                  <article
+                    key={review._id || review.id}
+                    className="bg-white rounded-[20px] border border-[#E0F2FE] p-6 flex flex-col"
+                  >
+                    <span
+                      className="font-heading text-5xl leading-none text-[#BAE6FD] select-none mb-2"
+                      aria-hidden="true"
+                    >
+                      &ldquo;
+                    </span>
+
+                    <div
+                      className="flex gap-0.5 mb-3 text-[#F59E0B]"
+                      aria-label={`Rated ${stars} out of 5`}
+                    >
+                      {[...Array(stars)].map((_, i) => (
+                        <Star key={i} className="w-4 h-4 fill-current" aria-hidden="true" />
+                      ))}
+                    </div>
+
+                    <p className="text-slate-600 text-sm sm:text-[15px] leading-relaxed line-clamp-3 mb-5 flex-1">
+                      {comment}
+                    </p>
+
+                    <div className="mt-auto pt-3 border-t border-[#E0F2FE]/70">
+                      <h3 className="font-heading font-bold text-[#1E293B] text-[15px] leading-snug">
+                        {author}
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {review.product ? `Bought: ${review.product}` : 'Verified Buyer'}
+                      </p>
+                    </div>
+                  </article>
+                );
+              })}
+        </div>
       </div>
     </section>
   );

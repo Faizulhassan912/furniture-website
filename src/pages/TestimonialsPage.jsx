@@ -193,12 +193,6 @@ function TestimonialsPage() {
               >
                 Shop Now
               </Link>
-              <Link
-                to="/contact"
-                className="inline-flex items-center justify-center border-2 border-white text-white hover:bg-white hover:text-[#1E293B] font-bold text-sm sm:text-base px-6 py-2.5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
-              >
-                Custom Order
-              </Link>
             </div>
           </div>
         </div>
