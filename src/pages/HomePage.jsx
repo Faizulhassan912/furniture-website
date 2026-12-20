@@ -67,27 +67,30 @@ const WhatsAppStrip = () => {
   const rawWhatsapp = settings?.settings?.whatsapp || settings?.settings?.phone || '';
   const whatsappUrl = getWhatsAppUrl(
     rawWhatsapp,
-    'Hello! I have a question about a product on HappyBunk.'
+    'Hello HappyBunk, I have a question about a product.'
   );
 
   return (
-    <section className="bg-white section-y">
-      <div className="site-container">
-        <div className="bg-[#F0F9FF] rounded-[24px] p-6 md:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#E0F2FE]">
-          <div>
-            <h2 className="font-heading font-bold text-[#1E293B] text-xl sm:text-2xl">
-              Have a question about a product?
-            </h2>
+    <section className="bg-primary section-y">
+      <div className="site-container text-center">
+        <div className="max-w-3xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-text-on-primary font-heading">
+            Have a question about a product?
+          </h2>
+          <p className="mt-3 text-base sm:text-lg text-text-on-primary/80 max-w-2xl mx-auto">
+            Chat with us on WhatsApp.
+          </p>
+          <div className="mt-6">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 bg-[#F59E0B] hover:bg-[#D97706] text-white font-semibold text-lg px-8 py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
+            >
+              <MessageCircle className="w-5 h-5" aria-hidden="true" />
+              <span>Chat on WhatsApp</span>
+            </a>
           </div>
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 bg-[#F59E0B] hover:bg-[#D97706] text-[#0F172A] font-bold text-sm sm:text-base px-6 py-3 rounded-full shadow-sm transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:ring-offset-2"
-          >
-            <MessageCircle className="w-4 h-4" aria-hidden="true" />
-            <span>Chat on WhatsApp</span>
-          </a>
         </div>
       </div>
     </section>

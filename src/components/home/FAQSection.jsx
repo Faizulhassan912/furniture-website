@@ -1,31 +1,33 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Plus, Minus } from 'lucide-react';
-import { useSettings } from '../../context/SettingsContext';
-import { cleanBrandAndContactText, formatWhatsAppDisplay } from '../../utils/contentCleanup';
+
+const HOME_FAQ_LIMIT = 6;
 
 const fallbackFaqs = [
   {
-    question: 'Do you deliver outside Lahore?',
-    answer: 'Yes, we offer delivery services across Pakistan. Please message us on WhatsApp with your city for delivery details.',
+    question: "How long does it take to deliver an order?",
+    answer: "Typically, it takes 2 to 3 weeks to manufacture and deliver your furniture, depending on the complexity of the design and our current order volume."
   },
   {
-    question: 'How long does it take to prepare an order?',
-    answer: 'Production time depends on the design and order volume. We confirm the timeline before you finalize your order.',
+    question: "Do you deliver out of city?",
+    answer: "Yes, we offer delivery services. Delivery charges vary based on your location and the size of the order. Please contact us on WhatsApp with your location for an exact quote."
   },
   {
-    question: 'Can I choose colors and dimensions?',
-    answer: 'Yes, you can ask our team about available colors, finishes, and sizing options before ordering.',
+    question: "What materials do you use?",
+    answer: "We use high-quality, sturdy wood and child-safe non-toxic finishes built for everyday family use."
   },
+  {
+    question: "How do I place an order?",
+    answer: "Browse our collection, add your favorite item to the cart, or send us a message on WhatsApp to confirm details and delivery."
+  }
 ];
 
 function FAQSection() {
-  const { settings } = useSettings();
-  const whatsappDisplay = formatWhatsAppDisplay(settings?.settings?.whatsapp);
-  const [openIndex, setOpenIndex] = useState(null);
+  const [openIndex, setOpenIndex] = useState(0);
   const [faqData, setFaqData] = useState({
-    mainTitle: 'Frequently Asked Questions',
     faqs: fallbackFaqs,
+    mainTitle: 'Frequently Asked Questions',
+    mainSubtitle: 'Everything you need to know about our furniture and delivery.'
   });
 
   useEffect(() => {
@@ -34,9 +36,7 @@ function FAQSection() {
         const res = await fetch('/api/content/faq');
         if (res.ok) {
           const data = await res.json();
-          if (data && Array.isArray(data.faqs) && data.faqs.length > 0) {
-            setFaqData(data);
-          }
+          if (data && data.faqs) setFaqData(data);
         }
       } catch (err) {
         console.error('Error fetching FAQs:', err);
@@ -45,68 +45,65 @@ function FAQSection() {
     fetchFaq();
   }, []);
 
-  const visibleFaqs = faqData.faqs.slice(0, 5);
+  const allFaqs = Array.isArray(faqData.faqs) ? faqData.faqs : [];
+  const visibleFaqs = allFaqs.slice(0, HOME_FAQ_LIMIT);
+  const hasMoreFaqs = allFaqs.length > HOME_FAQ_LIMIT;
 
   return (
-    <section className="section-y bg-white">
+    <section className="section-y bg-bg">
       <div className="site-container">
-        <div className="max-w-[820px]">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-            <h2 className="font-heading font-bold text-[#1E293B] text-[clamp(1.5rem,2.4vw,2rem)] leading-tight">
-              {faqData.mainTitle || 'Frequently Asked Questions'}
-            </h2>
-            <Link
-              to="/faq"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0EA5E9] hover:text-[#0284C7] transition-colors group shrink-0"
-            >
-              <span>View all FAQs</span>
-              <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-            </Link>
+        <div className="reading-width">
+          <div className="text-center mb-6 md:mb-8">
+            <h2 className="text-3xl md:text-4xl font-bold text-text mb-3">{faqData.mainTitle}</h2>
+            <p className="text-base sm:text-lg text-text-light">
+              {faqData.mainSubtitle}
+            </p>
           </div>
 
-          <div className="border-t border-[#E0F2FE]">
-            {visibleFaqs.map((faq, index) => {
-              const isOpen = openIndex === index;
-              const question = cleanBrandAndContactText(faq.question || '', whatsappDisplay);
-              const answer = cleanBrandAndContactText(faq.answer || '', whatsappDisplay);
-              const panelId = `home-faq-panel-${index}`;
-              const btnId = `home-faq-btn-${index}`;
-
-              return (
-                <div key={faq.id || index} className="border-b border-[#E0F2FE]">
-                  <button
-                    type="button"
-                    id={btnId}
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    onClick={() => setOpenIndex(isOpen ? null : index)}
-                    className="w-full py-4 text-left flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9] rounded"
-                  >
-                    <span className="text-[16px] font-semibold text-[#1E293B] leading-snug">
-                      {question}
-                    </span>
-                    <span className="text-[#0EA5E9] shrink-0" aria-hidden="true">
-                      {isOpen ? <Minus className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
-                    </span>
-                  </button>
-                  <div
-                    id={panelId}
-                    role="region"
-                    aria-labelledby={btnId}
-                    className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${
-                      isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-                    }`}
-                  >
-                    <div className="overflow-hidden">
-                      <p className="pb-4 text-sm sm:text-[15px] text-slate-600 leading-relaxed pr-8">
-                        {answer}
-                      </p>
-                    </div>
-                  </div>
+          <div className="space-y-3">
+            {visibleFaqs.map((faq, index) => (
+              <div
+                key={index}
+                className={`border border-border/50 rounded-2xl shadow-sm overflow-hidden transition-colors duration-300 ${
+                  openIndex === index ? 'bg-bg-alt border-primary/30' : 'bg-bg-card hover:border-primary/30'
+                }`}
+              >
+                <button
+                  className="w-full px-5 py-4 text-left flex justify-between items-center focus:outline-none cursor-pointer"
+                  onClick={() => setOpenIndex(openIndex === index ? -1 : index)}
+                  aria-expanded={openIndex === index}
+                  aria-label={`Toggle answer for: ${faq.question}`}
+                >
+                  <span className="font-bold text-text text-base sm:text-lg pr-3">{faq.question}</span>
+                  <span className={`text-primary shrink-0 transition-transform duration-300 ${openIndex === index ? 'rotate-180' : ''}`}>
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
+                </button>
+                <div
+                  className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                    openIndex === index ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+                  }`}
+                >
+                  <p className="px-5 pb-5 text-text-light leading-relaxed">
+                    {faq.answer}
+                  </p>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
+
+          {hasMoreFaqs && (
+            <div className="mt-8 flex justify-center">
+              <Link
+                to="/faq"
+                className="px-8 py-3 bg-bg-card border-2 border-primary text-primary font-bold rounded-full hover:bg-primary hover:text-white transition-all duration-300"
+              >
+                View all FAQs
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </section>
