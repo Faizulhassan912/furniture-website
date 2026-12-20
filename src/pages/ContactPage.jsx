@@ -1,63 +1,85 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import SectionHeading from '../components/ui/SectionHeading';
-import Button from '../components/ui/Button';
 import SEO from '../components/SEO';
 import PageTransition from '../components/layout/PageTransition';
+import PageHeader from '../components/ui/PageHeader';
 import { useSettings } from '../context/SettingsContext';
-import { Hand, Paperclip, Phone, MessageCircle, Mail, ClipboardList, MapPin, ArrowUpRight } from 'lucide-react';
+import {
+  Paperclip,
+  Phone,
+  MessageCircle,
+  Mail,
+  ClipboardList,
+  MapPin,
+  ArrowUpRight,
+  Clock,
+} from 'lucide-react';
 import AlertModal from '../components/ui/AlertModal';
 import { getDirectionsUrl, extractAndValidateMapsEmbed } from '../utils/location';
+import { formatWhatsAppDisplay, getWhatsAppUrl } from '../utils/contentCleanup';
 
 function ContactPage() {
   const [searchParams] = useSearchParams();
   const prefilledProduct = searchParams.get('product') || '';
   const [formData, setFormData] = useState({
-    name: '', phone: '', city: '', length: '', width: '', height: '',
-    color: '', material: '', childName: '', notes: '', contact_ref: ''
+    name: '',
+    phone: '',
+    city: '',
+    length: '',
+    width: '',
+    height: '',
+    color: '',
+    material: '',
+    childName: '',
+    notes: '',
+    contact_ref: '',
   });
-  const [alertModal, setAlertModal] = useState({ isOpen: false, title: '', message: '', type: 'info' });
+  const [alertModal, setAlertModal] = useState({
+    isOpen: false,
+    title: '',
+    message: '',
+    type: 'info',
+  });
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = 3;
 
   const handleNextStep = () => {
     if (currentStep === 1 && (!formData.name || !formData.phone || !formData.city)) {
-      setAlertModal({ isOpen: true, title: 'Missing Info', message: 'Please fill in your Name, Phone, and City.', type: 'error' });
+      setAlertModal({
+        isOpen: true,
+        title: 'Missing Info',
+        message: 'Please fill in your Name, Phone, and City.',
+        type: 'error',
+      });
       return;
     }
-    setCurrentStep(prev => Math.min(prev + 1, totalSteps));
+    setCurrentStep((prev) => Math.min(prev + 1, totalSteps));
   };
 
-  const handlePrevStep = () => setCurrentStep(prev => Math.max(prev - 1, 1));
+  const handlePrevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 1));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const { settings } = useSettings();
-  
+
   const siteSettings = settings?.settings || {};
-  const whatsappNumber = siteSettings.whatsapp || '+92 300 1234567';
+  const rawWhatsapp = siteSettings.whatsapp || siteSettings.phone || '';
+  const whatsappDisplay = formatWhatsAppDisplay(rawWhatsapp) || '+92 300 1234567';
+  const whatsappUrl = getWhatsAppUrl(
+    rawWhatsapp,
+    'Hello! I would like to discuss a custom kids furniture order.'
+  );
+  const rawPhone = siteSettings.phone || rawWhatsapp || '';
+  const phoneDisplay = formatWhatsAppDisplay(rawPhone) || whatsappDisplay;
+  const telHref = rawPhone ? `tel:${rawPhone.replace(/[^+\d]/g, '')}` : '';
   const emailAddress = siteSettings.email || 'info@sskids.com';
-  const phoneNumber = siteSettings.phone || whatsappNumber;
   const storeAddress = siteSettings.address || 'Lahore, Pakistan';
+  const businessHours =
+    typeof siteSettings.hours === 'string' && siteSettings.hours.trim()
+      ? siteSettings.hours.trim()
+      : '';
   const directionsUrl = getDirectionsUrl(siteSettings);
   const embedCheck = extractAndValidateMapsEmbed(siteSettings.mapsEmbed);
   const validEmbedUrl = embedCheck.valid ? embedCheck.value : '';
-
-  const [contactData, setContactData] = useState(null);
-
-  useEffect(() => {
-    const fetchContactData = async () => {
-      try {
-        const res = await fetch('/api/content/contact');
-        if (res.ok) {
-          const data = await res.json();
-          setContactData(data);
-        }
-      } catch (err) {
-        console.error('Error fetching contact content:', err);
-      }
-    };
-    fetchContactData();
-  }, []);
 
   const handleInputChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -66,12 +88,17 @@ function ContactPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name || !formData.phone || !formData.city) {
-      setAlertModal({ isOpen: true, title: 'Missing Info', message: 'Please fill in your Name, Phone, and City.', type: 'error' });
+      setAlertModal({
+        isOpen: true,
+        title: 'Missing Info',
+        message: 'Please fill in your Name, Phone, and City.',
+        type: 'error',
+      });
       setCurrentStep(1);
       return;
     }
     setIsSubmitting(true);
-    
+
     try {
       let fullMessage = `City: ${formData.city}\n`;
       if (prefilledProduct) fullMessage += `Inquiring about: ${prefilledProduct}\n`;
@@ -92,415 +119,501 @@ function ContactPage() {
           subject: prefilledProduct ? `Order Inquiry: ${prefilledProduct}` : 'Custom Order Inquiry',
           message: fullMessage,
           contact_ref: formData.contact_ref,
-        })
+        }),
       });
 
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setIsSubmitted(true);
-        setFormData({ name: '', phone: '', city: '', length: '', width: '', height: '', color: '', material: '', childName: '', notes: '', contact_ref: '' });
+        setFormData({
+          name: '',
+          phone: '',
+          city: '',
+          length: '',
+          width: '',
+          height: '',
+          color: '',
+          material: '',
+          childName: '',
+          notes: '',
+          contact_ref: '',
+        });
         setTimeout(() => setIsSubmitted(false), 5000);
       } else {
         setAlertModal({
           isOpen: true,
           title: res.status === 429 ? 'Too Many Requests' : 'Submission Error',
           message: data.message || 'Failed to send message, please try again.',
-          type: 'error'
+          type: 'error',
         });
       }
     } catch (error) {
       console.error(error);
-      setAlertModal({ isOpen: true, title: 'Error', message: 'An error occurred. Please contact us via WhatsApp directly.', type: 'error' });
+      setAlertModal({
+        isOpen: true,
+        title: 'Error',
+        message: 'An error occurred. Please contact us via WhatsApp directly.',
+        type: 'error',
+      });
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  useEffect(() => {
+    if (prefilledProduct) {
+      setCurrentStep(1);
+    }
+  }, [prefilledProduct]);
+
   const inputClasses =
-    'w-full px-4 py-3 rounded-xl border border-border bg-bg text-text placeholder:text-text-light/50 focus:border-border-focus focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200';
+    'w-full px-4 py-3 rounded-xl border border-[#E0F2FE] bg-[#F8FAFC] text-[#1E293B] placeholder:text-slate-400 focus:border-[#0EA5E9] focus:ring-2 focus:ring-[#0EA5E9]/20 outline-none transition-all duration-200';
 
   return (
     <PageTransition>
       <SEO title="Contact Us" description="Get in touch to order your custom kids furniture." />
-      {/* Innovative Split Header */}
-      <section className="bg-bg section-y border-b border-border overflow-hidden">
+
+      <PageHeader
+        breadcrumbLabel="Contact Us"
+        title="Let's Build Something Amazing"
+        titleHighlight="Amazing"
+        subtitle="Share your room dimensions, design reference, or questions and our Lahore workshop team will help you customize every detail."
+      />
+
+      {/* Contact Workspace + Direct Methods */}
+      <section className="bg-[#F8FAFC] section-y">
         <div className="site-container">
-          <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
-            {/* Left Content */}
-            <div className="w-full lg:w-1/2 text-center lg:text-left z-10">
-              <span className="inline-block px-5 py-2 rounded-full bg-primary/10 text-primary text-sm font-bold tracking-wider uppercase mb-6 shadow-sm border border-transparent">
-                {contactData?.heroBadge || 'Get In Touch'}
-              </span>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-text font-heading mb-6 drop-shadow-sm leading-tight">
-                {contactData?.heroTitle || "Let's Build Something"} <br/>
-                <span className="text-accent">{contactData?.heroAccent || 'Amazing'}</span>
-              </h1>
-              <p className="text-lg text-text-light leading-relaxed max-w-lg mx-auto lg:mx-0">
-                {contactData?.heroSubtitle || "Tell us about your dream furniture. Fill in the details below and our expert designers will get back to you within 24 hours."}
-              </p>
-            </div>
-            
-            {/* Right Content - Floating Glass Card */}
-            <div className="w-full lg:w-1/2 relative flex justify-center lg:justify-end">
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-accent/20 rounded-full blur-3xl -z-10"></div>
-              
-              <div className="bg-bg-card/80 backdrop-blur-xl border border-border/50 rounded-3xl p-8 shadow-xl w-full max-w-md transform hover:-translate-y-2 transition-transform duration-500">
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                    <Hand className="w-6 h-6 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-text text-xl">{contactData?.floatingTitle || "We're Online!"}</h3>
-                    <p className="text-text-light text-sm">{contactData?.floatingTime || "Response time: ~15 mins"}</p>
-                  </div>
-                </div>
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3 text-text">
-                    <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
-                    <span className="font-medium">{phoneNumber}</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-text">
-                    <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-                    <span className="font-medium">{emailAddress}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+          {/* Mobile Quick Actions First (WhatsApp & Call) */}
+          <div className="grid grid-cols-2 gap-3 mb-6 lg:hidden">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 bg-[#F59E0B] hover:bg-[#D97706] text-[#0F172A] font-bold text-sm py-3 px-4 rounded-2xl shadow-sm transition-colors"
+            >
+              <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Chat now</span>
+            </a>
+            <a
+              href={telHref || '#'}
+              className="flex items-center justify-center gap-2 bg-white border border-[#E0F2FE] text-[#1E293B] hover:border-[#0EA5E9] hover:text-[#0EA5E9] font-bold text-sm py-3 px-4 rounded-2xl shadow-sm transition-colors"
+            >
+              <Phone className="w-4 h-4 text-[#0EA5E9] shrink-0" aria-hidden="true" />
+              <span>Call us</span>
+            </a>
           </div>
-        </div>
-      </section>
 
-      {/* Form Section */}
-      <section className="bg-bg section-y">
-        <div className="site-container">
-          <div className="reading-width bg-bg-card rounded-3xl shadow-sm border border-border/50 p-5 sm:p-8">
-            {isSubmitted ? (
-              <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-12">
-                <div className="w-20 h-20 bg-primary/20 text-primary rounded-full flex items-center justify-center mb-4">
-                  <svg className="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <h3 className="text-3xl font-bold text-text">Request Sent!</h3>
-                <p className="text-text-light text-lg">
-                  Thank you for reaching out. We will get back to you shortly via WhatsApp or email.
-                </p>
-                <button 
-                  className="mt-6 border-2 border-primary text-primary px-8 py-3 rounded-full font-bold hover:bg-primary/5 transition-colors"
-                  onClick={() => setIsSubmitted(false)}
-                >
-                  Submit Another Request
-                </button>
-              </div>
-            ) : (
-              <form className="space-y-4 md:space-y-6" onSubmit={handleSubmit}>
-                {/* Off-screen honeypot field to filter automated bot submissions */}
-                <input
-                  type="text"
-                  name="contact_ref"
-                  value={formData.contact_ref}
-                  onChange={handleInputChange}
-                  autoComplete="off"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    left: '-9999px',
-                    width: '1px',
-                    height: '1px',
-                    opacity: 0,
-                    pointerEvents: 'none',
-                  }}
-                />
-                {/* Progress Bar with Glowing Edges */}
-                <div className="relative mb-16 max-w-md mx-auto px-2">
-                  {/* Background Edge */}
-                  <div className="absolute top-1/2 left-8 right-8 h-1.5 bg-border/60 -translate-y-1/2 rounded-full z-0"></div>
-                  
-                  {/* Glowing Light passing through edge */}
-                  <div className="absolute top-1/2 left-8 h-1.5 bg-primary -translate-y-1/2 transition-all duration-1000 ease-in-out rounded-full z-0 shadow-[0_0_20px_var(--theme-primary)]" style={{ width: `calc(${(currentStep - 1) * 50}% - ${currentStep === 1 ? 0 : 32}px)` }}></div>
-                  
-                  <div className="flex items-center justify-between relative z-10">
-                    {[1, 2, 3].map(step => (
-                      <div key={step} className={`w-14 h-14 rounded-full flex items-center justify-center font-bold text-xl transition-all duration-500 shadow-xl border-4 ${currentStep === step ? 'bg-primary text-white scale-125 border-primary shadow-[0_0_20px_var(--theme-primary)]' : currentStep > step ? 'bg-primary text-white border-primary scale-100' : 'bg-bg-card border-border text-text-light scale-100'}`}>
-                        {currentStep > step ? (
-                          <svg className="w-8 h-8 animate-fade-in text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path></svg>
-                        ) : (
-                          step
-                        )}
-                      </div>
-                    ))}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            {/* Left Column (Desktop 5/12): Contact Cards — Email & Address appear after form on mobile */}
+            <div className="order-2 lg:order-1 lg:col-span-5 space-y-4">
+              {/* Primary WhatsApp Card (desktop) */}
+              <div className="hidden lg:block bg-[#F0F9FF] rounded-[20px] border border-[#0EA5E9]/30 p-5 shadow-sm">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-11 h-11 rounded-full bg-[#0EA5E9] text-white flex items-center justify-center shrink-0">
+                    <MessageCircle className="w-5 h-5" aria-hidden="true" />
                   </div>
-                </div>
-
-                {/* ===== SECTION 1: Contact Info ===== */}
-                <div className={`transition-all duration-500 ${currentStep === 1 ? 'block animate-fade-in' : 'hidden'}`}>
-                  <h3 className="text-2xl font-bold text-text font-heading mb-6 text-center">Your Information</h3>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-text mb-1.5">
-                      Full Name <span className="text-accent">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      className={inputClasses}
-                      placeholder="Your full name"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-text mb-1.5">
-                      Contact Number <span className="text-accent">*</span>
-                    </label>
-                    <input
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      className={inputClasses}
-                      placeholder="+92 300 1234567"
-                    />
-                  </div>
-                </div>
-                <div className="mt-4">
-                  <label className="block text-sm font-medium text-text mb-1.5">
-                    Delivery City <span className="text-accent">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="city"
-                    value={formData.city}
-                    onChange={handleInputChange}
-                    className={inputClasses}
-                    placeholder="e.g. Lahore, Karachi, Islamabad"
-                  />
-                </div>
-                </div>
-
-                {/* ===== SECTION 2: Furniture Details ===== */}
-                <div className={`transition-all duration-500 ${currentStep === 2 ? 'block animate-fade-in' : 'hidden'}`}>
-                  <h3 className="text-2xl font-bold text-text font-heading mb-6 text-center">Furniture Details</h3>
-
-                {/* Pre-filled product notice */}
-                {prefilledProduct && (
-                  <div className="mb-5 p-4 bg-accent-light rounded-xl border border-accent/20">
-                    <p className="text-sm text-text">
-                      <ClipboardList className="inline-block w-4 h-4 mr-1 text-accent -mt-0.5" /> Inquiring about:{' '}
-                      <span className="font-bold">{prefilledProduct}</span>
+                  <div className="flex-1 min-w-0">
+                    <h2 className="font-heading font-bold text-[#1E293B] text-base">WhatsApp</h2>
+                    <p className="text-sm font-semibold text-[#0284C7] mt-0.5 break-words">
+                      {whatsappDisplay}
                     </p>
-                  </div>
-                )}
-
-                {/* Dimensions */}
-                <label className="block text-sm font-medium text-text mb-1.5">
-                  Dimensions (inches)
-                </label>
-                <div className="grid grid-cols-3 gap-4 mb-4">
-                  <div>
-                    <input
-                      type="number"
-                      name="length"
-                      value={formData.length}
-                      onChange={handleInputChange}
-                      className={inputClasses}
-                      placeholder="Length"
-                    />
-                  </div>
-                  <div>
-                    <input
-                      type="number"
-                      name="width"
-                      value={formData.width}
-                      onChange={handleInputChange}
-                      className={inputClasses}
-                      placeholder="Width"
-                    />
-                  </div>
-                  <div>
-                    <input
-                      type="number"
-                      name="height"
-                      value={formData.height}
-                      onChange={handleInputChange}
-                      className={inputClasses}
-                      placeholder="Height"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-text mb-1.5">
-                      Color Choice
-                    </label>
-                    <input
-                      type="text"
-                      name="color"
-                      value={formData.color}
-                      onChange={handleInputChange}
-                      className={inputClasses}
-                      placeholder="e.g. White, Sky Blue, Natural Wood"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-text mb-1.5">
-                      Wood / Material Type
-                    </label>
-                    <select 
-                      name="material"
-                      value={formData.material}
-                      onChange={handleInputChange}
-                      className={inputClasses}
+                    {businessHours && (
+                      <p className="text-xs text-slate-600 mt-1">{businessHours}</p>
+                    )}
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 inline-flex items-center gap-1.5 bg-[#F59E0B] hover:bg-[#D97706] text-[#0F172A] font-bold text-xs sm:text-sm px-4 py-2 rounded-full shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:ring-offset-2"
                     >
-                      <option value="">Select material</option>
-                      <option value="pine">Pine Wood</option>
-                      <option value="oak">Oak Wood</option>
-                      <option value="birch">Birch Plywood</option>
-                      <option value="mdf">MDF Board</option>
-                      <option value="plywood">Plywood</option>
-                      <option value="other">Other (specify in notes)</option>
-                    </select>
+                      <span>Chat now</span>
+                      <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                    </a>
                   </div>
                 </div>
+              </div>
 
-                <div className="mt-4">
-                  <label className="block text-sm font-medium text-text mb-1.5">
-                    Child's Name{' '}
-                    <span className="text-text-light font-normal">
-                      (for optional engraving)
-                    </span>
-                  </label>
+              {/* Call Card (desktop) */}
+              <div className="hidden lg:block bg-white rounded-[20px] border border-[#E0F2FE] p-5 shadow-sm">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-10 h-10 rounded-full bg-[#F0F9FF] border border-[#E0F2FE] text-[#0EA5E9] flex items-center justify-center shrink-0">
+                    <Phone className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="font-heading font-bold text-[#1E293B] text-base">Call</h2>
+                    <a
+                      href={telHref || '#'}
+                      className="text-sm font-semibold text-[#0284C7] hover:underline mt-0.5 inline-block break-words"
+                    >
+                      {phoneDisplay}
+                    </a>
+                    {businessHours && (
+                      <p className="text-xs text-slate-500 mt-1">{businessHours}</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Email Card */}
+              <div className="bg-white rounded-[20px] border border-[#E0F2FE] p-5 shadow-sm">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-10 h-10 rounded-full bg-[#F0F9FF] border border-[#E0F2FE] text-[#0EA5E9] flex items-center justify-center shrink-0">
+                    <Mail className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="font-heading font-bold text-[#1E293B] text-base">Email</h2>
+                    <a
+                      href={`mailto:${emailAddress}`}
+                      className="text-sm font-semibold text-[#0284C7] hover:underline mt-0.5 inline-block break-all"
+                    >
+                      {emailAddress}
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              {/* Address Card */}
+              <div className="bg-white rounded-[20px] border border-[#E0F2FE] p-5 shadow-sm">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-10 h-10 rounded-full bg-[#F0F9FF] border border-[#E0F2FE] text-[#0EA5E9] flex items-center justify-center shrink-0">
+                    <MapPin className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="font-heading font-bold text-[#1E293B] text-base">Workshop Address</h2>
+                    <p className="text-sm text-slate-600 mt-0.5 leading-relaxed">{storeAddress}</p>
+                    <a
+                      href={directionsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#0EA5E9] hover:text-[#0284C7] transition-colors"
+                    >
+                      <span>Get Directions</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column (Desktop 7/12): Multi-step Form Card */}
+            <div className="order-1 lg:order-2 lg:col-span-7 bg-white rounded-[24px] shadow-sm border border-[#E0F2FE] p-5 sm:p-8">
+              {isSubmitted ? (
+                <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-10">
+                  <div className="w-16 h-16 bg-primary/15 text-primary rounded-full flex items-center justify-center">
+                    <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-[#1E293B] font-heading">
+                    Request Sent!
+                  </h2>
+                  <p className="text-slate-600 text-base max-w-md">
+                    Thank you for reaching out. Our workshop team will review your details and reach out on WhatsApp or phone.
+                  </p>
+                  <button
+                    type="button"
+                    className="mt-4 border-2 border-[#0EA5E9] text-[#0EA5E9] px-7 py-2.5 rounded-full font-bold hover:bg-[#0EA5E9] hover:text-white transition-colors cursor-pointer"
+                    onClick={() => setIsSubmitted(false)}
+                  >
+                    Submit Another Request
+                  </button>
+                </div>
+              ) : (
+                <form className="space-y-4 md:space-y-5" onSubmit={handleSubmit}>
+                  {/* Off-screen honeypot field to filter automated bot submissions */}
                   <input
                     type="text"
-                    name="childName"
-                    value={formData.childName}
+                    name="contact_ref"
+                    value={formData.contact_ref}
                     onChange={handleInputChange}
-                    className={inputClasses}
-                    placeholder="Leave blank if not needed"
+                    autoComplete="off"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      left: '-9999px',
+                      width: '1px',
+                      height: '1px',
+                      opacity: 0,
+                      pointerEvents: 'none',
+                    }}
                   />
-                </div>
 
-                <div className="mt-4">
-                  <label className="block text-sm font-medium text-text mb-1.5">
-                    Special Requests / Notes
-                  </label>
-                  <textarea
-                    rows="4"
-                    name="notes"
-                    value={formData.notes}
-                    onChange={handleInputChange}
-                    className={`${inputClasses} resize-none`}
-                    placeholder="Any specific requirements, design preferences, questions, or reference links..."
-                  />
-                </div>
-                </div>
+                  {/* Step Indicator */}
+                  <div className="relative mb-8 max-w-md mx-auto px-2">
+                    <div className="absolute top-1/2 left-8 right-8 h-1.5 bg-slate-200 -translate-y-1/2 rounded-full z-0" />
+                    <div
+                      className="absolute top-1/2 left-8 h-1.5 bg-[#0EA5E9] -translate-y-1/2 transition-all duration-500 ease-in-out rounded-full z-0"
+                      style={{
+                        width: `calc(${(currentStep - 1) * 50}% - ${currentStep === 1 ? 0 : 32}px)`,
+                      }}
+                    />
 
-                {/* ===== SECTION 3: Image Upload ===== */}
-                <div className={`transition-all duration-500 ${currentStep === 3 ? 'block animate-fade-in' : 'hidden'}`}>
-                  <h3 className="text-2xl font-bold text-text font-heading mb-6 text-center">Reference Design</h3>
-                  
-                  <div className="border-2 border-dashed border-border rounded-2xl p-10 text-center hover:border-primary/40 transition-colors duration-300 cursor-pointer group bg-bg-card">
-                    <div className="mb-4 flex justify-center group-hover:scale-110 transition-transform duration-300">
-                      <Paperclip className="w-10 h-10 text-primary opacity-60" />
+                    <div className="flex items-center justify-between relative z-10">
+                      {[1, 2, 3].map((step) => (
+                        <div
+                          key={step}
+                          className={`w-11 h-11 rounded-full flex items-center justify-center font-bold text-base transition-all duration-300 border-2 ${
+                            currentStep === step
+                              ? 'bg-[#0EA5E9] text-white scale-110 border-[#0EA5E9] shadow-md'
+                              : currentStep > step
+                                ? 'bg-[#0EA5E9] text-white border-[#0EA5E9]'
+                                : 'bg-white border-slate-200 text-slate-500'
+                          }`}
+                        >
+                          {currentStep > step ? (
+                            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
+                            </svg>
+                          ) : (
+                            step
+                          )}
+                        </div>
+                      ))}
                     </div>
-                    <p className="font-medium text-text">
-                      Click to upload or drag & drop
-                    </p>
-                    <p className="text-sm text-text-light mt-1">
-                      PNG, JPG up to 10MB (max 5 files)
-                    </p>
                   </div>
-                </div>
 
-                {/* ===== WIZARD NAVIGATION ===== */}
-                <div className="flex items-center justify-between pt-8 mt-8 border-t border-border">
-                  {currentStep > 1 ? (
-                    <button type="button" onClick={handlePrevStep} className="px-6 py-3 rounded-full border border-border text-text font-bold hover:bg-bg-alt transition-colors">
-                      Back
-                    </button>
-                  ) : (
-                    <div></div>
-                  )}
-                  
-                  {currentStep < 3 ? (
-                    <button type="button" onClick={handleNextStep} className="px-8 py-3 rounded-full bg-primary text-white font-bold hover:bg-primary-dark transition-colors shadow-sm ml-auto">
-                      Next Step
-                    </button>
-                  ) : (
-                    <div className="flex flex-col items-end">
-                      <button type="submit" disabled={isSubmitting} className="px-8 py-3 rounded-full bg-accent text-white font-bold hover:opacity-90 transition-colors shadow-sm disabled:opacity-50 ml-auto">
-                        {isSubmitting ? 'Sending...' : 'Submit Request'}
-                      </button>
-                      <p className="text-xs text-text-light mt-3 hidden sm:block">
-                        We'll contact you within 24 hours.
+                  {/* Step 1: Contact Info */}
+                  <div className={currentStep === 1 ? 'block' : 'hidden'}>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#1E293B] font-heading mb-5 text-center">
+                      Your Information
+                    </h2>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label htmlFor="contact-name" className="block text-sm font-medium text-[#1E293B] mb-1.5">
+                          Full Name <span className="text-[#F59E0B]">*</span>
+                        </label>
+                        <input
+                          id="contact-name"
+                          type="text"
+                          name="name"
+                          value={formData.name}
+                          onChange={handleInputChange}
+                          className={inputClasses}
+                          placeholder="Your full name"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="contact-phone" className="block text-sm font-medium text-[#1E293B] mb-1.5">
+                          Contact Number <span className="text-[#F59E0B]">*</span>
+                        </label>
+                        <input
+                          id="contact-phone"
+                          type="tel"
+                          name="phone"
+                          value={formData.phone}
+                          onChange={handleInputChange}
+                          className={inputClasses}
+                          placeholder="e.g. +92 3XX XXXXXXX"
+                        />
+                      </div>
+                    </div>
+                    <div className="mt-4">
+                      <label htmlFor="contact-city" className="block text-sm font-medium text-[#1E293B] mb-1.5">
+                        Delivery City <span className="text-[#F59E0B]">*</span>
+                      </label>
+                      <input
+                        id="contact-city"
+                        type="text"
+                        name="city"
+                        value={formData.city}
+                        onChange={handleInputChange}
+                        className={inputClasses}
+                        placeholder="e.g. Lahore, Karachi, Islamabad"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Step 2: Furniture Details */}
+                  <div className={currentStep === 2 ? 'block' : 'hidden'}>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#1E293B] font-heading mb-5 text-center">
+                      Furniture Details
+                    </h2>
+
+                    {prefilledProduct && (
+                      <div className="mb-4 p-3.5 bg-[#F0F9FF] rounded-xl border border-[#E0F2FE]">
+                        <p className="text-sm text-[#1E293B]">
+                          <ClipboardList className="inline-block w-4 h-4 mr-1 text-[#0EA5E9] -mt-0.5" /> Inquiring about:{' '}
+                          <span className="font-bold">{prefilledProduct}</span>
+                        </p>
+                      </div>
+                    )}
+
+                    <label className="block text-sm font-medium text-[#1E293B] mb-1.5">
+                      Dimensions (inches)
+                    </label>
+                    <div className="grid grid-cols-3 gap-3 mb-4">
+                      <input
+                        type="number"
+                        name="length"
+                        value={formData.length}
+                        onChange={handleInputChange}
+                        className={inputClasses}
+                        placeholder="Length"
+                      />
+                      <input
+                        type="number"
+                        name="width"
+                        value={formData.width}
+                        onChange={handleInputChange}
+                        className={inputClasses}
+                        placeholder="Width"
+                      />
+                      <input
+                        type="number"
+                        name="height"
+                        value={formData.height}
+                        onChange={handleInputChange}
+                        className={inputClasses}
+                        placeholder="Height"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium text-[#1E293B] mb-1.5">
+                          Color Choice
+                        </label>
+                        <input
+                          type="text"
+                          name="color"
+                          value={formData.color}
+                          onChange={handleInputChange}
+                          className={inputClasses}
+                          placeholder="e.g. White, Sky Blue, Natural Wood"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-[#1E293B] mb-1.5">
+                          Wood / Material Type
+                        </label>
+                        <select
+                          name="material"
+                          value={formData.material}
+                          onChange={handleInputChange}
+                          className={inputClasses}
+                        >
+                          <option value="">Select material</option>
+                          <option value="pine">Pine Wood</option>
+                          <option value="oak">Oak Wood</option>
+                          <option value="birch">Birch Plywood</option>
+                          <option value="mdf">MDF Board</option>
+                          <option value="plywood">Plywood</option>
+                          <option value="other">Other (specify in notes)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="mt-4">
+                      <label className="block text-sm font-medium text-[#1E293B] mb-1.5">
+                        Child&apos;s Name{' '}
+                        <span className="text-slate-500 font-normal">(for optional engraving)</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="childName"
+                        value={formData.childName}
+                        onChange={handleInputChange}
+                        className={inputClasses}
+                        placeholder="Leave blank if not needed"
+                      />
+                    </div>
+
+                    <div className="mt-4">
+                      <label className="block text-sm font-medium text-[#1E293B] mb-1.5">
+                        Special Requests / Notes
+                      </label>
+                      <textarea
+                        rows="3"
+                        name="notes"
+                        value={formData.notes}
+                        onChange={handleInputChange}
+                        className={`${inputClasses} resize-none`}
+                        placeholder="Any specific requirements, design preferences, questions, or reference links..."
+                      />
+                    </div>
+                  </div>
+
+                  {/* Step 3: Reference Design */}
+                  <div className={currentStep === 3 ? 'block' : 'hidden'}>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#1E293B] font-heading mb-5 text-center">
+                      Reference Design
+                    </h2>
+
+                    <div className="border-2 border-dashed border-[#E0F2FE] rounded-2xl p-8 text-center hover:border-[#0EA5E9]/50 transition-colors duration-200 bg-[#F8FAFC]">
+                      <div className="mb-3 flex justify-center">
+                        <Paperclip className="w-9 h-9 text-[#0EA5E9] opacity-70" aria-hidden="true" />
+                      </div>
+                      <p className="font-medium text-[#1E293B]">
+                        Share design links in Notes or send photos directly on WhatsApp
+                      </p>
+                      <p className="text-sm text-slate-500 mt-1">
+                        Submit this request and we&apos;ll continue on WhatsApp if you have reference photos.
                       </p>
                     </div>
-                  )}
-                </div>
-              </form>
-            )}
+                  </div>
+
+                  {/* Wizard Navigation */}
+                  <div className="flex items-center justify-between pt-5 mt-5 border-t border-slate-100">
+                    {currentStep > 1 ? (
+                      <button
+                        type="button"
+                        onClick={handlePrevStep}
+                        className="px-6 py-2.5 rounded-full border border-[#E0F2FE] text-[#1E293B] font-bold hover:bg-[#F0F9FF] transition-colors cursor-pointer"
+                      >
+                        Back
+                      </button>
+                    ) : (
+                      <div />
+                    )}
+
+                    {currentStep < 3 ? (
+                      <button
+                        type="button"
+                        onClick={handleNextStep}
+                        className="px-7 py-2.5 rounded-full bg-[#0EA5E9] hover:bg-[#0284C7] text-white font-bold transition-colors shadow-sm ml-auto cursor-pointer"
+                      >
+                        Next Step
+                      </button>
+                    ) : (
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="px-7 py-2.5 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-[#0F172A] font-bold transition-colors shadow-sm disabled:opacity-50 ml-auto cursor-pointer"
+                      >
+                        {isSubmitting ? 'Sending...' : 'Submit Request'}
+                      </button>
+                    )}
+                  </div>
+                </form>
+              )}
+            </div>
           </div>
 
-          {/* Direct Contact Info */}
-          <div className="mt-8 flex overflow-x-auto card-grid-gap sm:grid sm:grid-cols-3 pb-2 pt-2 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden -mx-[var(--container-gutter)] px-[var(--container-gutter)] sm:mx-0 sm:px-0">
-            {[
-              {
-                icon: <Phone className="w-8 h-8 text-primary mx-auto mb-3" />,
-                title: 'Call Us',
-                detail: phoneNumber,
-                sub: 'Mon-Sat, 9am-7pm',
-              },
-              {
-                icon: <MessageCircle className="w-8 h-8 text-primary mx-auto mb-3" />,
-                title: 'WhatsApp',
-                detail: whatsappNumber,
-                sub: 'Quick response guaranteed',
-              },
-              {
-                icon: <Mail className="w-8 h-8 text-primary mx-auto mb-3" />,
-                title: 'Email',
-                detail: emailAddress,
-                sub: "We'll reply within 24hrs",
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="flex-none w-[80vw] sm:w-auto snap-center bg-bg-card rounded-2xl p-6 text-center shadow-sm border border-border/50 hover:shadow-md transition-all duration-300"
-              >
-                {item.icon}
-                <h4 className="font-bold text-text font-heading">
-                  {item.title}
-                </h4>
-                <p className="text-primary font-medium text-sm mt-1">
-                  {item.detail}
-                </p>
-                <p className="text-text-light text-xs mt-0.5">{item.sub}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Find Us Section */}
+          {/* Full-width Find Us Section */}
           <section aria-labelledby="find-us-heading" className="mt-10 md:mt-12">
-            <div className="mb-5 md:mb-6">
-              <h2 id="find-us-heading" className="text-2xl md:text-3xl font-bold text-text font-heading">
+            <div className="mb-5">
+              <h2 id="find-us-heading" className="text-2xl md:text-3xl font-bold text-[#1E293B] font-heading">
                 Find Us
               </h2>
-              <div className="w-14 h-1 bg-accent rounded-full mt-2" aria-hidden="true" />
+              <div className="w-14 h-1 bg-[#F59E0B] rounded-full mt-2" aria-hidden="true" />
             </div>
 
-            <div className={`grid grid-cols-1 ${validEmbedUrl ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]' : ''} gap-5 items-stretch`}>
-              <div className="bg-bg-card rounded-[20px] border border-[#E0F2FE] p-6 shadow-sm flex flex-col justify-between gap-5">
+            <div
+              className={`grid grid-cols-1 ${
+                validEmbedUrl ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]' : ''
+              } gap-5 items-stretch`}
+            >
+              <div className="bg-white rounded-[20px] border border-[#E0F2FE] p-6 shadow-sm flex flex-col justify-between gap-5">
                 <div className="space-y-4">
                   <div className="flex items-start gap-3">
                     <div className="w-10 h-10 rounded-full bg-[#F0F9FF] border border-[#E0F2FE] flex items-center justify-center shrink-0">
                       <MapPin className="w-5 h-5 text-[#0EA5E9]" aria-hidden="true" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-text-light">Address</p>
-                      <p className="text-sm sm:text-base font-medium text-text mt-0.5">{storeAddress}</p>
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Address</p>
+                      <p className="text-sm sm:text-base font-medium text-[#1E293B] mt-0.5">{storeAddress}</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
@@ -508,8 +621,8 @@ function ContactPage() {
                       <Phone className="w-5 h-5 text-[#0EA5E9]" aria-hidden="true" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-text-light">Phone</p>
-                      <p className="text-sm sm:text-base font-medium text-text mt-0.5">{phoneNumber}</p>
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Phone</p>
+                      <p className="text-sm sm:text-base font-medium text-[#1E293B] mt-0.5">{phoneDisplay}</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
@@ -517,10 +630,21 @@ function ContactPage() {
                       <Mail className="w-5 h-5 text-[#0EA5E9]" aria-hidden="true" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-text-light">Email</p>
-                      <p className="text-sm sm:text-base font-medium text-text mt-0.5">{emailAddress}</p>
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Email</p>
+                      <p className="text-sm sm:text-base font-medium text-[#1E293B] mt-0.5">{emailAddress}</p>
                     </div>
                   </div>
+                  {businessHours && (
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-full bg-[#F0F9FF] border border-[#E0F2FE] flex items-center justify-center shrink-0">
+                        <Clock className="w-5 h-5 text-[#0EA5E9]" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Hours</p>
+                        <p className="text-sm sm:text-base font-medium text-[#1E293B] mt-0.5">{businessHours}</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -543,7 +667,7 @@ function ContactPage() {
                     title="HappyBunk Kids Furniture Location Map"
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
-                    className="w-full h-[320px] md:h-[380px] border-0 block"
+                    className="w-full h-[360px] md:h-[420px] border-0 block"
                   />
                 </div>
               )}
@@ -551,7 +675,7 @@ function ContactPage() {
           </section>
         </div>
       </section>
-      
+
       <AlertModal
         isOpen={alertModal.isOpen}
         onClose={() => setAlertModal({ ...alertModal, isOpen: false })}

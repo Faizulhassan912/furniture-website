@@ -12,6 +12,7 @@ function SEO({
   type = 'website',
   image = '/images/hero/hero-1-bunk-bed.webp',
   noIndex = false,
+  faqItems = null,
 }) {
   const { settings } = useSettings();
   const { pathname } = useLocation();
@@ -48,6 +49,24 @@ function SEO({
       : {}),
     "priceRange": "PKR"
   };
+
+  const faqSchema =
+    Array.isArray(faqItems) && faqItems.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": faqItems
+            .filter((item) => item?.question && item?.answer)
+            .map((item) => ({
+              "@type": "Question",
+              "name": item.question,
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": item.answer,
+              },
+            })),
+        }
+      : null;
 
   return (
     <Helmet>
@@ -86,6 +105,11 @@ function SEO({
       {!noIndex && (
         <script type="application/ld+json">
           {JSON.stringify(schemaData)}
+        </script>
+      )}
+      {!noIndex && faqSchema && faqSchema.mainEntity.length > 0 && (
+        <script type="application/ld+json">
+          {JSON.stringify(faqSchema)}
         </script>
       )}
     </Helmet>

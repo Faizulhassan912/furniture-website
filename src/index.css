@@ -75,6 +75,57 @@
     margin-left: auto;
     margin-right: auto;
   }
+
+  /* Scoped typography for database-stored legal HTML (Privacy & Terms) */
+  .legal-content h2 {
+    font-family: var(--font-family-heading);
+    font-size: 1.25rem;
+    line-height: 1.35;
+    font-weight: 700;
+    color: #1e293b;
+    margin-top: 1.75rem;
+    margin-bottom: 0.625rem;
+  }
+
+  .legal-content > h2:first-child {
+    margin-top: 0;
+  }
+
+  .legal-content p,
+  .legal-content li {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: #334155;
+    margin-bottom: 1rem;
+  }
+
+  .legal-content ul,
+  .legal-content ol {
+    padding-left: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .legal-content ul {
+    list-style-type: disc;
+  }
+
+  .legal-content ol {
+    list-style-type: decimal;
+  }
+
+  .legal-content a {
+    color: #0ea5e9;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .legal-content a:hover {
+    color: #0284c7;
+  }
+
+  .legal-content strong {
+    color: #1e293b;
+  }
 }
 
 :root {
