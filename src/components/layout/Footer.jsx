@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, Mail, Heart } from 'lucide-react';
+import { MapPin, Phone, Mail, Heart, ArrowUpRight, ChevronDown } from 'lucide-react';
 import Logo from '../ui/Logo';
 import { useSettings } from '../../context/SettingsContext';
-import { ChevronDown } from 'lucide-react';
+import { getDirectionsUrl } from '../../utils/location';
 
 const quickLinks = [
   { to: '/', label: 'Home' },
@@ -17,6 +17,9 @@ function Footer() {
   const { settings } = useSettings();
   const siteSettings = settings?.settings || {};
   const [openSection, setOpenSection] = useState(null);
+
+  const directionsUrl = getDirectionsUrl(siteSettings);
+  const displayAddress = siteSettings.address || 'Lahore, Pakistan';
 
   const toggleSection = (section) => {
     setOpenSection(openSection === section ? null : section);
@@ -120,8 +123,26 @@ function Footer() {
             <div className={`overflow-hidden transition-all duration-300 ease-in-out md:!max-h-none md:!opacity-100 md:mt-0 ${openSection === 'contact' ? 'max-h-[300px] opacity-100 mt-4' : 'max-h-0 opacity-0'}`}>
               <ul className="space-y-3 text-sm text-text-light">
                 <li className="flex items-start gap-3 py-1 md:py-0">
-                  <MapPin className="w-5 h-5 text-primary shrink-0" />
-                  <span>{siteSettings.address || 'Lahore, Pakistan'}</span>
+                  <MapPin className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                  <div className="flex flex-col items-start gap-1">
+                    <a
+                      href={directionsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-primary transition-colors"
+                    >
+                      {displayAddress}
+                    </a>
+                    <a
+                      href={directionsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0EA5E9] hover:text-[#0284C7] transition-colors"
+                    >
+                      <span>Get Directions</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
                 </li>
                 <li className="flex items-start gap-3 py-1 md:py-0">
                   <Phone className="w-5 h-5 text-primary shrink-0" />

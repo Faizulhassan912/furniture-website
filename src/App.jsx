@@ -25,6 +25,7 @@ const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 
 // Lazy load floating non-critical widgets to free main thread during initial paint
 const WhatsAppButton = lazy(() => import('./components/ui/WhatsAppButton'));
+const LocationButton = lazy(() => import('./components/ui/LocationButton'));
 const CartSidebar = lazy(() => import('./components/cart/CartSidebar'));
 
 // Minimal loading spinner shown while a page chunk downloads
@@ -66,6 +67,7 @@ function App() {
         </Suspense>
         {!isAdminRoute && (
           <Suspense fallback={null}>
+            <LocationButton />
             <WhatsAppButton />
             <CartSidebar />
           </Suspense>

@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, Image as ImageIcon, Shield, Eye, EyeOff, User, KeyRound } from 'lucide-react';
+import { useSettings } from '../../../context/SettingsContext';
+import { validateMapsLink, extractAndValidateMapsEmbed } from '../../../utils/location';
 
 function SettingsTab() {
+  const { refreshSettings } = useSettings();
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('Settings saved successfully!');
   const [isError, setIsError] = useState(false);
@@ -39,9 +42,12 @@ function SettingsTab() {
     instagram: 'https://instagram.com',
     facebook: 'https://facebook.com',
     address: '123 Furniture Market, DHA Phase 5, Lahore, Pakistan',
+    mapsLink: '',
+    mapsEmbed: '',
     currency: 'Rs',
     hours: 'Mon - Sat: 9 AM - 8 PM'
   });
+  const [locationErrors, setLocationErrors] = useState({ mapsLink: '', mapsEmbed: '' });
 
   useEffect(() => {
     fetchSettings();
@@ -54,7 +60,14 @@ function SettingsTab() {
         const data = await res.json();
         if (data && Object.keys(data).length > 0) {
           if (data.logo) setLogo(data.logo);
-          if (data.settings) setSettings(data.settings);
+          if (data.settings) {
+            setSettings((prev) => ({
+              ...prev,
+              ...data.settings,
+              mapsLink: data.settings.mapsLink || '',
+              mapsEmbed: data.settings.mapsEmbed || '',
+            }));
+          }
         }
       }
     } catch (error) {
@@ -86,9 +99,29 @@ function SettingsTab() {
   };
 
   const handleSave = async () => {
+    const linkCheck = validateMapsLink(settings.mapsLink);
+    const embedCheck = extractAndValidateMapsEmbed(settings.mapsEmbed);
+
+    const nextErrors = {
+      mapsLink: linkCheck.valid ? '' : linkCheck.error,
+      mapsEmbed: embedCheck.valid ? '' : embedCheck.error,
+    };
+    setLocationErrors(nextErrors);
+
+    if (!linkCheck.valid || !embedCheck.valid) {
+      showNotification(nextErrors.mapsLink || nextErrors.mapsEmbed, true);
+      return;
+    }
+
+    const normalizedSettings = {
+      ...settings,
+      mapsLink: linkCheck.value,
+      mapsEmbed: embedCheck.value,
+    };
+
     try {
       const token = localStorage.getItem('adminToken');
-      const payload = { logo, settings };
+      const payload = { logo, settings: normalizedSettings };
       const res = await fetch('/api/content/settings', {
         method: 'PUT',
         headers: {
@@ -97,11 +130,17 @@ function SettingsTab() {
         },
         body: JSON.stringify({ data: payload })
       });
+      const resData = await res.json().catch(() => ({}));
       if (res.ok) {
+        setSettings(normalizedSettings);
+        refreshSettings?.();
         showNotification('Settings saved successfully!');
+      } else {
+        showNotification(resData.message || 'Error saving settings.', true);
       }
     } catch (error) {
       console.error('Error saving settings:', error);
+      showNotification('Connection error while saving settings.', true);
     }
   };
 
@@ -343,6 +382,65 @@ function SettingsTab() {
             <div>
               <label className="block text-sm font-bold text-text mb-1">Store Address</label>
               <textarea rows="2" value={settings.address} onChange={e => setSettings({...settings, address: e.target.value})} className="w-full px-4 py-2 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary transition-colors resize-none"></textarea>
+            </div>
+            <div>
+              <label htmlFor="settings-maps-link" className="block text-sm font-bold text-text mb-1">
+                Google Maps Link <span className="text-xs font-normal text-text-light">(optional)</span>
+              </label>
+              <input
+                id="settings-maps-link"
+                type="url"
+                value={settings.mapsLink || ''}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSettings({ ...settings, mapsLink: val });
+                  const check = validateMapsLink(val);
+                  setLocationErrors((prev) => ({
+                    ...prev,
+                    mapsLink: check.valid ? '' : check.error,
+                  }));
+                }}
+                placeholder="https://maps.app.goo.gl/... or https://www.google.com/maps/..."
+                className="w-full px-4 py-2 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary transition-colors"
+              />
+              {locationErrors.mapsLink ? (
+                <p className="text-xs text-red-600 mt-1">{locationErrors.mapsLink}</p>
+              ) : (
+                <p className="text-xs text-text-light mt-1">
+                  Share or directions URL from Google Maps (leave blank to search by store address).
+                </p>
+              )}
+            </div>
+            <div>
+              <label htmlFor="settings-maps-embed" className="block text-sm font-bold text-text mb-1">
+                Google Maps Embed <span className="text-xs font-normal text-text-light">(optional)</span>
+              </label>
+              <textarea
+                id="settings-maps-embed"
+                rows="2"
+                value={settings.mapsEmbed || ''}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  const check = extractAndValidateMapsEmbed(val);
+                  setSettings({
+                    ...settings,
+                    mapsEmbed: check.valid ? check.value : val,
+                  });
+                  setLocationErrors((prev) => ({
+                    ...prev,
+                    mapsEmbed: check.valid ? '' : check.error,
+                  }));
+                }}
+                placeholder="Paste <iframe ...> from Google Maps or https://www.google.com/maps/embed?..."
+                className="w-full px-4 py-2 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary transition-colors resize-none"
+              />
+              {locationErrors.mapsEmbed ? (
+                <p className="text-xs text-red-600 mt-1">{locationErrors.mapsEmbed}</p>
+              ) : (
+                <p className="text-xs text-text-light mt-1">
+                  You can paste the full Google Maps &lt;iframe&gt; code; only the embed URL will be saved.
+                </p>
+              )}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>

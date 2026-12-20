@@ -1,6 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import { useSettings } from '../context/SettingsContext';
+import { validateMapsLink, getDirectionsUrl } from '../utils/location';
 
 const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://happybunk.com').replace(/\/+$/, '');
 
@@ -20,6 +21,11 @@ function SEO({
     ? image
     : `${SITE_URL}${image?.startsWith('/') ? image : `/${image || 'images/hero/hero-1-bunk-bed.webp'}`}`;
 
+  const siteSettings = settings?.settings || {};
+  const dynamicPhone = typeof siteSettings.phone === 'string' ? siteSettings.phone.trim() : '';
+  const dynamicAddress = typeof siteSettings.address === 'string' ? siteSettings.address.trim() : '';
+  const mapsLinkCheck = validateMapsLink(siteSettings.mapsLink);
+
   const schemaData = {
     "@context": "https://schema.org",
     "@type": "FurnitureStore",
@@ -28,13 +34,18 @@ function SEO({
     "url": SITE_URL,
     "logo": `${SITE_URL}/icon-512x512.png`,
     "image": `${SITE_URL}/images/hero/hero-1-bunk-bed.webp`,
-    "telephone": "+923001234567",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Lahore",
-      "addressRegion": "Punjab",
-      "addressCountry": "PK"
-    },
+    ...(dynamicPhone ? { "telephone": dynamicPhone } : {}),
+    ...(dynamicAddress
+      ? {
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": dynamicAddress,
+          },
+        }
+      : {}),
+    ...(mapsLinkCheck.valid && mapsLinkCheck.value
+      ? { "hasMap": getDirectionsUrl(siteSettings) }
+      : {}),
     "priceRange": "PKR"
   };
 
@@ -50,11 +61,11 @@ function SEO({
       )}
 
       {/* Favicon */}
-      {settings?.settings?.favicon && (
-        <link rel="icon" href={settings.settings.favicon} />
+      {siteSettings.favicon && (
+        <link rel="icon" href={siteSettings.favicon} />
       )}
-      {settings?.settings?.favicon && (
-        <link rel="apple-touch-icon" href={settings.settings.favicon} />
+      {siteSettings.favicon && (
+        <link rel="apple-touch-icon" href={siteSettings.favicon} />
       )}
 
       {/* OpenGraph tags */}

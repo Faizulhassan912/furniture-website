@@ -88,7 +88,11 @@ function Header() {
 
   return (
     <>
-      <div ref={headerWrapperRef} className="fixed top-0 left-0 right-0 z-[60] flex flex-col">
+      <div
+        ref={headerWrapperRef}
+        data-mobile-menu-open={mobileMenuOpen ? 'true' : undefined}
+        className="fixed top-0 left-0 right-0 z-[60] flex flex-col"
+      >
         <header
           ref={navHeaderRef}
           className={`relative z-50 transition-all duration-300 shrink-0 ${isTransparent
