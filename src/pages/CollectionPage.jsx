@@ -262,6 +262,13 @@ function CollectionPage() {
     syncUrlParams({ category: nextCategory }, { replace: false });
   };
 
+  const handleSelectBadge = (nextBadge) => {
+    const normalized = nextBadge === activeBadge ? '' : nextBadge;
+    setPage(1);
+    setActiveBadge(normalized);
+    syncUrlParams({ badge: normalized }, { replace: false });
+  };
+
   const handleSortChange = (nextSort) => {
     setSortBy(nextSort);
     syncUrlParams({ sort: nextSort }, { replace: true });
@@ -417,6 +424,8 @@ function CollectionPage() {
             selectedParent={selectedParent}
             selectedSubCategory={selectedSubCategory}
             onSelectCategory={handleSelectCategory}
+            activeBadge={activeBadge}
+            onSelectBadge={handleSelectBadge}
             minPrice={minPrice}
             maxPrice={maxPrice}
             onMinPriceChange={handleMinPriceChange}

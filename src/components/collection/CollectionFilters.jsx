@@ -6,6 +6,7 @@ import {
   Banknote,
   Check,
 } from 'lucide-react';
+import { PRODUCT_BADGES } from '../../constants/productBadges';
 
 const SORT_OPTIONS = [
   { value: 'featured', label: 'Featured First' },
@@ -53,6 +54,8 @@ function CollectionFilters({
   selectedParent,
   selectedSubCategory,
   onSelectCategory,
+  activeBadge,
+  onSelectBadge,
   minPrice,
   maxPrice,
   onMinPriceChange,
@@ -593,6 +596,55 @@ function CollectionFilters({
               className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-white to-transparent md:hidden"
               aria-hidden="true"
             />
+          </div>
+
+          {/* Badge Filter Row: "Show" toggle chips between parent categories and sub-category strip */}
+          <div className="mt-2.5 flex items-center gap-2">
+            <span className="text-[12px] font-medium text-slate-500 shrink-0">
+              Show
+            </span>
+            <div className="relative flex-1 min-w-0">
+              <div
+                className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-8 md:pr-0 md:flex-wrap"
+                role="group"
+                aria-label="Filter by collection highlight"
+              >
+                <button
+                  type="button"
+                  aria-pressed={!activeBadge}
+                  onClick={() => onSelectBadge('')}
+                  className={`h-8 px-3 rounded-full text-[13px] font-semibold whitespace-nowrap shrink-0 border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:ring-offset-1 ${
+                    !activeBadge
+                      ? 'bg-[#0EA5E9] text-white border-[#0EA5E9]'
+                      : 'bg-white text-[#1E293B] border-[#E0F2FE] hover:border-[#0EA5E9] hover:text-[#0EA5E9]'
+                  }`}
+                >
+                  All
+                </button>
+                {PRODUCT_BADGES.map((badge) => {
+                  const isActive = activeBadge === badge.value;
+                  return (
+                    <button
+                      key={badge.value}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => onSelectBadge(badge.value)}
+                      className={`h-8 px-3 rounded-full text-[13px] font-semibold whitespace-nowrap shrink-0 border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:ring-offset-1 ${
+                        isActive
+                          ? `${badge.chipClass} border-transparent`
+                          : 'bg-white text-[#1E293B] border-[#E0F2FE] hover:border-[#0EA5E9] hover:text-[#0EA5E9]'
+                      }`}
+                    >
+                      {badge.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div
+                className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-white to-transparent md:hidden"
+                aria-hidden="true"
+              />
+            </div>
           </div>
 
           {/* Row 3: Contextual Sub-category Chips Strip (hidden for All or parents with 0/1 sub-categories) */}
