@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import express from 'express';
 import cors from 'cors';
+import compression from 'compression';
 import mongoose from 'mongoose';
 import {
   loadLocalEnv,
@@ -24,6 +25,9 @@ const app = express();
 
 // Hide framework signature
 app.disable('x-powered-by');
+
+// Gzip/Brotli response compression for HTML, CSS, JS, and JSON API responses
+app.use(compression());
 
 // Trust single reverse-proxy hop (Vercel / Heroku router) so req.ip & rate-limiting use real client IP
 app.set('trust proxy', 1);

@@ -119,7 +119,7 @@ function CategoryCard({ category }) {
             height={900}
             loading="lazy"
             decoding="async"
-            sizes="(max-width: 767px) 50vw, 33vw"
+            sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
             onError={handleImageError}
             className="w-full h-full object-cover transition-transform duration-[400ms] ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
@@ -131,15 +131,15 @@ function CategoryCard({ category }) {
         )}
       </div>
 
-      <div className="p-[14px] md:p-[18px] flex items-center justify-between gap-2 mt-auto">
-        <h3 className="font-heading font-bold text-[#1E293B] text-[1rem] md:text-[1.25rem] leading-tight">
+      <div className="p-3 md:p-3.5 flex items-center justify-between gap-2 mt-auto">
+        <h3 className="font-heading font-bold text-[#1E293B] text-[0.95rem] md:text-[1.05rem] leading-tight">
           {category.name}
         </h3>
         <span
-          className="w-8 h-8 rounded-full bg-[#F59E0B] text-[#0F172A] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+          className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-[#F59E0B] text-[#0F172A] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
           aria-hidden="true"
         >
-          <ArrowRight className="w-4 h-4" />
+          <ArrowRight className="w-3.5 h-3.5 md:w-4 md:h-4" />
         </span>
       </div>
     </Link>
@@ -199,29 +199,29 @@ function CategoriesShowcase({ title, subtitle }) {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 card-grid-gap">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 card-grid-gap">
           {categories.map((category) => (
             <CategoryCard key={category.name} category={category} />
           ))}
 
           {/* All Products Tile — always last */}
-          <div className="flex flex-col justify-between h-full rounded-[24px] p-4 sm:p-5 md:p-6 bg-gradient-to-br from-[#0EA5E9] to-[#38BDF8] text-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+          <div className="flex flex-col justify-between h-full rounded-[24px] p-4 md:p-5 bg-gradient-to-br from-[#0EA5E9] to-[#38BDF8] text-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:translate-y-0">
             <div>
-              <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/20 flex items-center justify-center mb-3 md:mb-4">
-                <LayoutGrid className="w-5 h-5 md:w-6 md:h-6 text-white" aria-hidden="true" />
+              <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-white/20 flex items-center justify-center mb-2.5 md:mb-3">
+                <LayoutGrid className="w-4 h-4 md:w-5 md:h-5 text-white" aria-hidden="true" />
               </div>
-              <h3 className="font-heading font-bold text-base sm:text-lg md:text-2xl leading-snug text-white">
+              <h3 className="font-heading font-bold text-base sm:text-lg md:text-xl leading-snug text-white">
                 All Products
               </h3>
-              <p className="mt-1.5 md:mt-2 text-xs sm:text-sm md:text-base text-white/95 leading-relaxed">
+              <p className="mt-1 md:mt-1.5 text-xs sm:text-sm text-white/95 leading-relaxed">
                 Browse every design in our collection.
               </p>
             </div>
 
-            <div className="mt-4 md:mt-6">
+            <div className="mt-3 md:mt-4">
               <Link
                 to="/collection"
-                className="inline-flex items-center justify-center bg-[#F59E0B] hover:bg-[#D97706] text-[#0F172A] font-bold text-xs sm:text-sm px-4 py-2 md:px-5 md:py-2.5 rounded-full shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0EA5E9]"
+                className="inline-flex items-center justify-center bg-[#F59E0B] hover:bg-[#D97706] text-[#0F172A] font-bold text-xs sm:text-sm px-4 py-2 rounded-full shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0EA5E9]"
               >
                 Shop Now
               </Link>
