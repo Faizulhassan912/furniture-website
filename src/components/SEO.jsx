@@ -10,7 +10,7 @@ function SEO({
   description,
   name = 'HappyBunk Kids Furniture',
   type = 'website',
-  image = '/images/hero/hero-1-bunk-bed.webp',
+  image = '/og-default.jpg',
   noIndex = false,
   faqItems = null,
 }) {

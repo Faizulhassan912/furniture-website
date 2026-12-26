@@ -11,9 +11,13 @@ import {
   sortProductBadges,
 } from '../../../constants/productBadges';
 
+const ADMIN_PAGE_SIZE = 20;
+
 function ProductsTab() {
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [visibleCount, setVisibleCount] = useState(ADMIN_PAGE_SIZE);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [imagePreviews, setImagePreviews] = useState([]);
@@ -21,7 +25,6 @@ function ProductsTab() {
   const [isLoadingAI, setIsLoadingAI] = useState(false);
 
   const [categories, setCategories] = useState([]);
-  const [colorInput, setColorInput] = useState('');
 
   const [formData, setFormData] = useState({
     name: '', slug: '', parentCategory: 'Beds', subCategory: '', description: '', image: '', files: [], material: '', ageGroup: '', price: '', featured: false, badges: [], finish: '', length: '', width: '', height: ''
@@ -350,6 +353,19 @@ function ProductsTab() {
   const [filterParentCategory, setFilterParentCategory] = useState('All');
   const [filterSubCategory, setFilterSubCategory] = useState('All');
 
+  // Reset pagination whenever filters change
+  useEffect(() => {
+    setVisibleCount(ADMIN_PAGE_SIZE);
+  }, [filterParentCategory, filterSubCategory, filterBadge]);
+
+  const handleLoadMore = () => {
+    setIsLoadingMore(true);
+    setTimeout(() => {
+      setVisibleCount((prev) => prev + ADMIN_PAGE_SIZE);
+      setIsLoadingMore(false);
+    }, 150);
+  };
+
   const filteredProducts = products.filter(p => {
      let matchParent = true;
      let matchSub = true;
@@ -375,6 +391,9 @@ function ProductsTab() {
      
      return matchParent && matchSub && matchBadge;
   });
+
+  const displayedProducts = filteredProducts.slice(0, visibleCount);
+  const hasMoreProducts = visibleCount < filteredProducts.length;
 
   // Counts computed across ALL loaded products in the catalog
   const badgeSummaryCounts = products.reduce(
@@ -485,7 +504,7 @@ function ProductsTab() {
             {/* Mobile Card View */}
             <div className="md:hidden divide-y divide-border">
               <AnimatePresence mode="popLayout">
-                {filteredProducts.map((product) => {
+                {displayedProducts.map((product) => {
                   const pBadges = resolveProductBadges(product);
                   const isQuickOpen = quickEditId === product._id;
                   return (
@@ -498,7 +517,7 @@ function ProductsTab() {
                       className="flex items-start gap-3 p-3 hover:bg-bg-alt/50 transition-colors"
                     >
                       {product.image ? (
-                        <img src={product.image} alt={product.name} className="w-14 h-14 object-cover rounded-xl border border-border shrink-0" />
+                        <img src={product.image} alt={product.name} loading="lazy" decoding="async" className="w-14 h-14 object-cover rounded-xl border border-border shrink-0" />
                       ) : (
                         <div className="w-14 h-14 bg-bg-alt rounded-xl border border-border flex items-center justify-center text-[10px] text-text-light shrink-0">No Img</div>
                       )}
@@ -608,11 +627,11 @@ function ProductsTab() {
                 </thead>
                 <tbody className="divide-y divide-border">
                 <AnimatePresence mode="popLayout">
-                  {filteredProducts.map((product, rowIdx) => {
+                  {displayedProducts.map((product, rowIdx) => {
                     const pBadges = resolveProductBadges(product);
                     const isQuickOpen = quickEditId === product._id;
                     const openUpward =
-                      filteredProducts.length > 3 && rowIdx >= filteredProducts.length - 2;
+                      displayedProducts.length > 3 && rowIdx >= displayedProducts.length - 2;
                     return (
                     <motion.tr 
                       layout
@@ -625,7 +644,7 @@ function ProductsTab() {
                     >
                       <td className="p-4">
                         {product.image ? (
-                          <img src={product.image} alt={product.name} className="w-16 h-12 object-cover rounded-lg border border-border" />
+                          <img src={product.image} alt={product.name} loading="lazy" decoding="async" className="w-16 h-12 object-cover rounded-lg border border-border" />
                         ) : (
                           <div className="w-16 h-12 bg-bg-alt rounded-lg border border-border flex items-center justify-center text-xs text-text-light">No Img</div>
                         )}
@@ -733,6 +752,28 @@ function ProductsTab() {
                 </tbody>
               </table>
             </div>
+
+            {filteredProducts.length > 0 && (
+              <div className="border-t border-border px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p className="text-xs sm:text-sm text-text-light">
+                  Showing <span className="font-bold text-text">{displayedProducts.length}</span> of{' '}
+                  <span className="font-bold text-text">{filteredProducts.length}</span> products
+                </p>
+                {hasMoreProducts && (
+                  <button
+                    type="button"
+                    onClick={handleLoadMore}
+                    disabled={isLoadingMore}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors shadow-sm cursor-pointer disabled:opacity-60"
+                  >
+                    {isLoadingMore && <Loader2 size={16} className="animate-spin" />}
+                    {isLoadingMore
+                      ? 'Loading...'
+                      : `Load More (${Math.min(ADMIN_PAGE_SIZE, filteredProducts.length - visibleCount)} more)`}
+                  </button>
+                )}
+              </div>
+            )}
           </>
         )}
       </div>

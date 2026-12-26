@@ -3,6 +3,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom';
 import Logo from '../ui/Logo';
 import { useCart } from '../../context/CartContext';
 import { useSettings } from '../../context/SettingsContext';
+import { getWhatsAppUrl } from '../../utils/contentCleanup';
 
 import { ShoppingCart, ChevronRight, MessageSquare, Circle } from 'lucide-react';
 import { iconMap } from '../ui/DynamicIcon';
@@ -261,14 +262,19 @@ function Header() {
                 })}
 
                 <div className="mt-4 pt-4 border-t border-border/50">
-                  <Link
-                    to="/contact"
+                  <a
+                    href={getWhatsAppUrl(
+                      settings?.settings?.whatsapp || settings?.settings?.phone || '',
+                      'Hello HappyBunk, I have a question about a product.'
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center justify-center w-full gap-2 bg-primary hover:bg-primary-dark text-white font-semibold py-4 rounded-xl transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
                   >
                     <MessageSquare className="w-5 h-5" />
-                    Get a Custom Quote
-                  </Link>
+                    Chat on WhatsApp
+                  </a>
                 </div>
               </div>
             </div>

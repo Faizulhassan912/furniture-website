@@ -6,7 +6,7 @@ import PageTransition from '../components/layout/PageTransition';
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../hooks/useProducts';
 import { useSettings } from '../context/SettingsContext';
-import { MessageSquareOff, ZoomIn, X, Frown, CheckCircle2 } from 'lucide-react';
+import { MessageSquareOff, ZoomIn, Frown, CheckCircle2 } from 'lucide-react';
 import OptimizedImage from '../components/ui/OptimizedImage';
 import ProductCard from '../components/ui/ProductCard';
 import AlertModal from '../components/ui/AlertModal';
@@ -37,7 +37,9 @@ function ProductDetailPage() {
           const data = await res.json();
           setCategories(data);
         }
-      } catch (e) { }
+      } catch {
+        // Ignore category fetch error on detail page
+      }
     };
     fetchCategories();
   }, []);
@@ -412,7 +414,7 @@ function ProductDetailPage() {
                         ? (product.dimensions?.height
                           ? `${product.dimensions.length}" × ${product.dimensions.width}" × ${product.dimensions.height}"`
                           : `${product.dimensions.length}" × ${product.dimensions.width}"`)
-                        : 'Custom Dimensions Available'}
+                        : 'Contact us for dimensions'}
                     </p>
                   </div>
                   <div className="bg-bg-alt rounded-xl sm:rounded-2xl p-3.5 sm:p-4 border border-border/40">

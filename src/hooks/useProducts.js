@@ -11,6 +11,7 @@ export function useProducts(filters = {}) {
 
   const fetchProducts = async () => {
     setLoading(true);
+    setError(null);
     try {
       // Build query string
       const params = new URLSearchParams();
@@ -50,16 +51,20 @@ export function useProducts(filters = {}) {
         setHasMore(false);
       }
     } catch (err) {
-      console.error('Error fetching products from API, using fallback data:', err);
+      console.error('Error fetching products from API:', err);
+      setError(err.message || 'Failed to load products');
     } finally {
       setLoading(false);
     }
   };
 
-  // Re-fetch when filters change (using stringify to deep compare easily)
+  const filtersKey = JSON.stringify(filters);
+
+  // Re-fetch when filters change
   useEffect(() => {
     fetchProducts();
-  }, [JSON.stringify(filters)]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filtersKey]);
 
   return { products, loading, error, total, hasMore, refetch: fetchProducts };
 }
