@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 
 const RATE_LIMIT_MESSAGE = {
   message: 'Too many attempts, please try again in a few minutes.',

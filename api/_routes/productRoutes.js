@@ -67,16 +67,19 @@ router.get('/', async (req, res) => {
 
     const conditions = [];
 
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
     // 1. Search by name or description
     if (search) {
-      const searchTerms = search.trim().split(/\s+/);
-      const regexes = searchTerms.map(t => new RegExp(t, 'i'));
+      const escapedSearch = escapeRegex(search.trim());
+      const searchTerms = search.trim().split(/\s+/).filter(Boolean);
+      const regexes = searchTerms.map((t) => new RegExp(escapeRegex(t), 'i'));
 
       conditions.push({
         $or: [
-          { name: { $regex: search, $options: 'i' } },
-          { description: { $regex: search, $options: 'i' } },
-          { category: { $regex: search, $options: 'i' } },
+          { name: { $regex: escapedSearch, $options: 'i' } },
+          { description: { $regex: escapedSearch, $options: 'i' } },
+          { category: { $regex: escapedSearch, $options: 'i' } },
           { tags: { $in: regexes } }
         ]
       });
@@ -222,7 +225,7 @@ router.post('/', protect, admin, upload.array('images', 5), async (req, res) => 
     res.status(201).json(createdProduct);
   } catch (error) {
     console.error("Error saving product:", error);
-    res.status(400).json({ message: 'Invalid product data', error: error.message, stack: error.stack });
+    res.status(400).json({ message: 'Invalid product data', error: error.message });
   }
 });
 
@@ -279,8 +282,14 @@ router.put('/:id', protect, admin, upload.array('images', 5), async (req, res) =
       if (material !== undefined) product.material = material;
       if (finish !== undefined) product.finish = finish;
       if (ageGroup !== undefined) product.ageGroup = ageGroup;
-      if (price !== undefined) product.price = Number(price);
-      if (stock !== undefined) product.stock = Number(stock);
+      if (price !== undefined) {
+        const parsedPrice = Number(price);
+        if (Number.isFinite(parsedPrice) && parsedPrice >= 0) product.price = parsedPrice;
+      }
+      if (stock !== undefined) {
+        const parsedStock = Number(stock);
+        if (Number.isFinite(parsedStock) && parsedStock >= 0) product.stock = parsedStock;
+      }
 
       if (badgeCheck.provided) {
         product.badges = badgeCheck.badges;

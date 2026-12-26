@@ -13,12 +13,14 @@ const ROOT_DIR = path.resolve(__dirname, '../..');
  * ONLY when running locally (Vercel relies strictly on its own environment variables).
  */
 export function loadLocalEnv() {
-  if (process.env.VERCEL) return;
+  if (process.env.VERCEL || process.env.DYNO) return;
 
-  try {
-    dns.setServers(['8.8.8.8', '8.8.4.4']);
-  } catch {
-    // Fail-safe: fall back to system DNS
+  if (process.env.NODE_ENV !== 'production') {
+    try {
+      dns.setServers(['8.8.8.8', '8.8.4.4']);
+    } catch {
+      // Fail-safe: fall back to system DNS
+    }
   }
 
   const envLocalPath = path.join(ROOT_DIR, '.env.local');

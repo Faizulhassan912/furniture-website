@@ -1,3 +1,6 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
@@ -6,29 +9,73 @@ import {
   assertSafeDatabaseForLocal,
 } from './_utils/dbGuard.js';
 
-// Load .env.local first (then .env) locally; Vercel uses its own env variables
+// Load .env.local first (then .env) locally; Vercel/Heroku use platform env variables
 loadLocalEnv();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, '..');
+const DIST_DIR = path.join(ROOT_DIR, 'dist');
+const INDEX_HTML = path.join(DIST_DIR, 'index.html');
+const IS_PROD = process.env.NODE_ENV === 'production';
 
 // 1. Initialize the Express application
 const app = express();
 
-// Trust Vercel's single reverse-proxy hop so req.ip & rate-limiting use the real client IP
+// Hide framework signature
+app.disable('x-powered-by');
+
+// Trust single reverse-proxy hop (Vercel / Heroku router) so req.ip & rate-limiting use real client IP
 app.set('trust proxy', 1);
 
+// Security headers (previously only in vercel.json)
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  if (IS_PROD) {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
+
 // 2. Add Middleware
-app.use(cors());
+const allowedOrigins = [process.env.SITE_URL, process.env.VITE_SITE_URL]
+  .filter(Boolean)
+  .map((u) => u.replace(/\/+$/, ''));
+
+app.use(
+  cors(
+    IS_PROD && allowedOrigins.length > 0
+      ? {
+          origin: (origin, callback) => {
+            // Allow same-origin / server-to-server requests with no Origin header
+            if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ''))) {
+              return callback(null, true);
+            }
+            return callback(null, false);
+          },
+        }
+      : undefined
+  )
+);
 app.use(express.json());
 
 // Database connection middleware for Serverless & Express
 app.use(async (req, res, next) => {
+  if (!req.path.startsWith('/api')) return next();
   if (mongoose.connection.readyState === 0) {
     try {
       const target = assertSafeDatabaseForLocal(process.env.MONGO_URI);
       await mongoose.connect(process.env.MONGO_URI);
       console.log(`Connected to MongoDB database: ${target.dbName} (host: ${target.host})`);
     } catch (err) {
-      console.error("Database connection error:", err.message);
-      return res.status(500).json({ message: "Database connection failed", error: err.message });
+      console.error('Database connection error:', err.message);
+      return res.status(500).json({
+        message: 'Database connection failed',
+        ...(IS_PROD ? {} : { error: err.message }),
+      });
     }
   }
   next();
@@ -55,20 +102,62 @@ app.use('/api/content', contentRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/ai', aiRoutes);
 
-app.get('/api/test', (req, res) => {
+app.get('/api/health', (req, res) => {
   res.json({
-    message: 'Hello from HappyBunk Kids Furniture API!',
-    status: 'success'
+    status: 'ok',
+    db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
   });
 });
 
-// Error handling middleware
-app.use((err, req, res, next) => {
-  console.error('Express Error:', err.message);
-  res.status(500).json({ message: err.message || 'Internal Server Error' });
+app.get('/api/test', (req, res) => {
+  res.json({
+    message: 'Hello from HappyBunk Kids Furniture API!',
+    status: 'success',
+  });
 });
 
+// Return JSON 404 for unknown /api routes instead of falling through to SPA HTML
+app.use('/api', (req, res) => {
+  res.status(404).json({ message: 'API route not found' });
+});
 
+// Serve built Vite frontend (dist/) when running as a single-dyno server (Heroku / local production)
+if (fs.existsSync(DIST_DIR)) {
+  app.use(
+    '/assets',
+    express.static(path.join(DIST_DIR, 'assets'), {
+      maxAge: '1y',
+      immutable: true,
+    })
+  );
+  app.use(
+    express.static(DIST_DIR, {
+      maxAge: '1h',
+      index: false,
+    })
+  );
+
+  // Express 5 compatible SPA fallback (no bare '*' path)
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api')) {
+      return next();
+    }
+    if (!fs.existsSync(INDEX_HTML)) {
+      return next();
+    }
+    res.setHeader('Cache-Control', 'no-cache');
+    return res.sendFile(INDEX_HTML);
+  });
+}
+
+// Error handling middleware (never leak stack traces in production)
+app.use((err, req, res, _next) => {
+  console.error('Express Error:', err.message);
+  const status = err.statusCode || err.status || 500;
+  res.status(status).json({
+    message: IS_PROD && status >= 500 ? 'Internal Server Error' : err.message || 'Internal Server Error',
+  });
+});
 
 // Only listen on port if NOT running on Vercel (Vercel manages HTTP serverless invocations)
 if (!process.env.VERCEL) {
@@ -83,9 +172,19 @@ if (!process.env.VERCEL) {
   }
 
   const PORT = process.env.PORT || 5000;
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT} (DB: ${startupDb.dbName})`);
   });
+
+  // Graceful shutdown for Heroku dyno cycling
+  const shutdown = () => {
+    server.close(async () => {
+      await mongoose.connection.close().catch(() => {});
+      process.exit(0);
+    });
+  };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
 
 export default app;

@@ -100,7 +100,10 @@ Provide ONLY the JSON response without markdown formatting like \`\`\`json.
     res.json(parsedData);
   } catch (error) {
     console.error('AI Generation Error:', error);
-    res.status(500).json({ message: 'Failed to generate description', error: error.toString(), stack: error.stack });
+    res.status(500).json({
+      message: 'Failed to generate description',
+      ...(process.env.NODE_ENV === 'production' ? {} : { error: error.message }),
+    });
   }
 });
 
