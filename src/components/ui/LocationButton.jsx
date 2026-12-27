@@ -5,7 +5,7 @@ import { useSettings } from '../../context/SettingsContext';
 import { useCart } from '../../context/CartContext';
 import { getDirectionsUrl } from '../../utils/location';
 
-export const LOCATION_BUTTON_HIDDEN_ROUTES = ['/portal', '/collection'];
+export const LOCATION_BUTTON_HIDDEN_ROUTES = ['/faizi-portal', '/collection'];
 
 function isHiddenRoute(pathname = '/') {
   return LOCATION_BUTTON_HIDDEN_ROUTES.some((route) => {

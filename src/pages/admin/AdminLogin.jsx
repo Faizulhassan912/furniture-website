@@ -84,7 +84,7 @@ function AdminLogin() {
 
       if (res.ok) {
         localStorage.setItem('adminToken', data.token);
-        navigate('/portal/dashboard');
+        navigate('/faizi-portal/dashboard');
       } else if (res.status === 401 && gatekeeperPassedAt && Date.now() - gatekeeperPassedAt >= 4.5 * 60 * 1000) {
         setHasPassedGatekeeper(false);
         setGatekeeperToken('');

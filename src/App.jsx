@@ -37,7 +37,7 @@ const PageLoader = () => (
 
 function App() {
   const location = useLocation();
-  const isAdminRoute = location.pathname.startsWith('/portal');
+  const isAdminRoute = location.pathname.startsWith('/faizi-portal');
 
   return (
     <SettingsProvider>
@@ -46,8 +46,8 @@ function App() {
           <AnimatePresence mode="wait">
             <Routes location={location} key={location.pathname}>
               {/* Admin Routes (No Header/Footer) */}
-              <Route path="/portal" element={<AdminLogin />} />
-              <Route path="/portal/dashboard" element={<AdminDashboard />} />
+              <Route path="/faizi-portal" element={<AdminLogin />} />
+              <Route path="/faizi-portal/dashboard" element={<AdminDashboard />} />
 
               {/* Public Routes with Header/Footer */}
               <Route element={<Layout />}>

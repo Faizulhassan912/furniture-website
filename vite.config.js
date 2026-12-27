@@ -26,8 +26,6 @@ function seoStaticFilesPlugin() {
       const robots = [
         'User-agent: *',
         'Allow: /',
-        'Disallow: /portal',
-        'Disallow: /portal/*',
         'Disallow: /api/*',
         '',
         `Sitemap: ${SITE_URL}/sitemap.xml`,
