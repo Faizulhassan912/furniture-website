@@ -71,6 +71,9 @@ const productSchema = new mongoose.Schema({
 });
 
 productSchema.index({ badges: 1, createdAt: -1 });
+productSchema.index({ category: 1, createdAt: -1 });
+productSchema.index({ price: 1 });
+productSchema.index({ randomSeed: -1 });
 
 const Product = mongoose.model('Product', productSchema);
 

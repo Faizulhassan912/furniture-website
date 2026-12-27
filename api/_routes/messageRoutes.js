@@ -68,15 +68,33 @@ router.post('/', messageLimiter, async (req, res) => {
   }
 });
 
-// @desc    Get all messages
+// @desc    Get all messages (supports optional ?page=&limit= pagination)
 // @route   GET /api/messages
 // @access  Private/Admin
 router.get('/', protect, admin, async (req, res) => {
   try {
+    if (req.query.page !== undefined) {
+      const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+      const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+      const skip = (page - 1) * limit;
+
+      const [total, messages] = await Promise.all([
+        Message.countDocuments({}),
+        Message.find({}).sort({ createdAt: -1 }).skip(skip).limit(limit),
+      ]);
+
+      return res.json({
+        messages,
+        total,
+        page,
+        totalPages: Math.ceil(total / limit),
+      });
+    }
+
     const messages = await Message.find({}).sort({ createdAt: -1 });
-    res.json(messages);
+    return res.json(messages);
   } catch (error) {
-    res.status(500).json({ message: 'Server Error', error: error.message });
+    return res.status(500).json({ message: 'Server Error', error: error.message });
   }
 });
 

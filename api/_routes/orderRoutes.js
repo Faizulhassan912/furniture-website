@@ -5,13 +5,31 @@ import { upload } from '../_config/cloudinary.js';
 
 const router = express.Router();
 
-// Get all orders (Admin only)
+// Get all orders (Admin only, supports optional ?page=&limit= pagination)
 router.get('/', protect, admin, async (req, res) => {
   try {
+    if (req.query.page !== undefined) {
+      const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+      const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+      const skip = (page - 1) * limit;
+
+      const [total, orders] = await Promise.all([
+        Order.countDocuments({}),
+        Order.find({}).sort({ createdAt: -1 }).skip(skip).limit(limit),
+      ]);
+
+      return res.json({
+        orders,
+        total,
+        page,
+        totalPages: Math.ceil(total / limit),
+      });
+    }
+
     const orders = await Order.find({}).sort({ createdAt: -1 });
-    res.json(orders);
+    return res.json(orders);
   } catch (error) {
-    res.status(500).json({ message: 'Server Error' });
+    return res.status(500).json({ message: 'Server Error' });
   }
 });
 
