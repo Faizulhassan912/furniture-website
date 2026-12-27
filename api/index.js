@@ -32,6 +32,34 @@ app.use(compression());
 // Trust single reverse-proxy hop (Vercel / Heroku router) so req.ip & rate-limiting use real client IP
 app.set('trust proxy', 1);
 
+// Canonical 301 redirect in production: http -> https, www -> apex, *.herokuapp.com -> SITE_URL
+let canonicalOrigin = '';
+let canonicalHost = '';
+const rawSiteUrl = process.env.SITE_URL || process.env.VITE_SITE_URL || '';
+if (IS_PROD && rawSiteUrl) {
+  try {
+    const parsedSite = new URL(rawSiteUrl);
+    canonicalOrigin = parsedSite.origin;
+    canonicalHost = parsedSite.host.toLowerCase();
+  } catch {
+    // Ignore invalid SITE_URL format
+  }
+}
+
+if (IS_PROD && canonicalOrigin && canonicalHost) {
+  app.use((req, res, next) => {
+    if (req.path === '/api/health' || (req.method !== 'GET' && req.method !== 'HEAD')) {
+      return next();
+    }
+    const proto = (req.headers['x-forwarded-proto'] || req.protocol || '').toLowerCase();
+    const host = (req.headers.host || '').toLowerCase();
+    if (proto === 'http' || (host && host !== canonicalHost)) {
+      return res.redirect(301, `${canonicalOrigin}${req.originalUrl}`);
+    }
+    return next();
+  });
+}
+
 // Security headers (previously only in vercel.json)
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
