@@ -41,6 +41,33 @@ const orderSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    city: {
+      type: String,
+      trim: true,
+    },
+    paymentMethod: {
+      type: String,
+      enum: ['JazzCash', 'EasyPaisa', 'Bank Transfer', ''],
+      default: '',
+    },
+    deliveryEstimate: {
+      type: String,
+      default: '',
+    },
+    notes: {
+      type: String,
+      default: '',
+    },
+    items: [
+      {
+        productId: String,
+        name: String,
+        slug: String,
+        price: Number,
+        quantity: Number,
+        image: String,
+      },
+    ],
     status: {
       type: String,
       enum: ['Processing', 'Shipped', 'Delivered', 'Cancelled'],
@@ -55,8 +82,20 @@ const orderSchema = new mongoose.Schema(
 // Pre-save hook to generate order number if not exists
 orderSchema.pre('validate', async function () {
   if (!this.orderNumber) {
-    const count = await mongoose.model('Order').countDocuments();
-    this.orderNumber = `ORD-${1000 + count + 1}`;
+    const lastOrder = await mongoose
+      .model('Order')
+      .findOne({}, { orderNumber: 1 })
+      .sort({ createdAt: -1 })
+      .lean();
+    let nextNum = 1001;
+    if (lastOrder?.orderNumber) {
+      const match = String(lastOrder.orderNumber).match(/(\d+)$/);
+      if (match) nextNum = Math.max(nextNum, parseInt(match[1], 10) + 1);
+    } else {
+      const count = await mongoose.model('Order').countDocuments();
+      nextNum = 1000 + count + 1;
+    }
+    this.orderNumber = `ORD-${nextNum}`;
   }
 });
 

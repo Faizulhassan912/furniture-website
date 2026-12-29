@@ -1,9 +1,165 @@
 import express from 'express';
 import Order from '../_models/Order.js';
+import Product from '../_models/Product.js';
 import { protect, admin } from '../_middleware/auth.js';
 import { upload } from '../_config/cloudinary.js';
+import { createPublicFormLimiter } from '../_middleware/rateLimiters.js';
+import {
+  isHoneypotTriggered,
+  hasHtmlTags,
+  isValidPhone,
+} from '../_utils/formValidation.js';
 
 const router = express.Router();
+const checkoutLimiter = createPublicFormLimiter();
+const ALLOWED_PAYMENT_METHODS = ['JazzCash', 'EasyPaisa', 'Bank Transfer'];
+
+// Public Checkout Endpoint (rate-limited, validated, server-side pricing)
+// POST /api/orders/checkout
+router.post('/checkout', checkoutLimiter, async (req, res) => {
+  try {
+    if (isHoneypotTriggered(req.body)) {
+      return res.status(201).json({
+        orderNumber: 'ORD-0000',
+        message: 'Order received.',
+      });
+    }
+
+    const customer = typeof req.body?.customer === 'string' ? req.body.customer.trim() : '';
+    const phone = typeof req.body?.phone === 'string' ? req.body.phone.trim() : '';
+    const city = typeof req.body?.city === 'string' ? req.body.city.trim() : '';
+    const address = typeof req.body?.address === 'string' ? req.body.address.trim() : '';
+    const paymentMethod =
+      typeof req.body?.paymentMethod === 'string' ? req.body.paymentMethod.trim() : '';
+    const notes = typeof req.body?.notes === 'string' ? req.body.notes.trim() : '';
+    const rawItems = Array.isArray(req.body?.items) ? req.body.items : [];
+
+    if (!customer || !phone || !city || !address) {
+      return res.status(400).json({
+        message: 'Please fill in your name, phone number, city, and delivery address.',
+      });
+    }
+    if (customer.length > 100 || city.length > 80 || address.length > 400 || notes.length > 500) {
+      return res.status(400).json({ message: 'One or more fields are too long.' });
+    }
+    if (!isValidPhone(phone)) {
+      return res.status(400).json({
+        message: 'Please enter a valid phone number (10 to 15 digits).',
+      });
+    }
+    if (!ALLOWED_PAYMENT_METHODS.includes(paymentMethod)) {
+      return res.status(400).json({
+        message: 'Please select a valid payment method (JazzCash, EasyPaisa, or Bank Transfer).',
+      });
+    }
+    if (
+      hasHtmlTags(customer) ||
+      hasHtmlTags(city) ||
+      hasHtmlTags(address) ||
+      hasHtmlTags(notes)
+    ) {
+      return res.status(400).json({ message: 'HTML tags are not allowed in form fields.' });
+    }
+    if (rawItems.length === 0 || rawItems.length > 20) {
+      return res.status(400).json({ message: 'Your cart must contain 1 to 20 items.' });
+    }
+
+    // Re-fetch real prices from database so client can never tamper with totals
+    const resolvedItems = [];
+    let totalAmount = 0;
+
+    for (const entry of rawItems) {
+      const productId = entry?.productId ? String(entry.productId) : '';
+      const qty = parseInt(entry?.quantity, 10);
+      if (!productId || !Number.isFinite(qty) || qty < 1 || qty > 20) {
+        return res.status(400).json({ message: 'Invalid item or quantity in cart.' });
+      }
+
+      let dbProduct = null;
+      if (productId.match(/^[a-fA-F0-9]{24}$/)) {
+        dbProduct = await Product.findById(productId).lean();
+      }
+      if (!dbProduct && entry?.slug) {
+        dbProduct = await Product.findOne({ slug: String(entry.slug) }).lean();
+      }
+      if (!dbProduct) {
+        return res.status(400).json({
+          message: 'One of the products in your cart is no longer available.',
+        });
+      }
+
+      const unitPrice = Number(dbProduct.price) > 0 ? Number(dbProduct.price) : 0;
+      totalAmount += unitPrice * qty;
+      resolvedItems.push({
+        productId: String(dbProduct._id),
+        name: dbProduct.name,
+        slug: dbProduct.slug,
+        price: unitPrice,
+        quantity: qty,
+        image: dbProduct.image || '',
+      });
+    }
+
+    const advance = Math.round(totalAmount * 0.5);
+    const remainingOnDelivery = totalAmount - advance;
+    const isLahore = city.toLowerCase() === 'lahore';
+    const deliveryEstimate = isLahore
+      ? 'Within 7 working days'
+      : 'Within 10 working days';
+
+    const productSummary = resolvedItems
+      .map((item) => `${item.quantity}x ${item.name}`)
+      .join(', ');
+
+    const detailsText = [
+      `Payment Method: ${paymentMethod} (50% Advance / 50% COD)`,
+      `Delivery Estimate: ${deliveryEstimate}`,
+      `City: ${city}`,
+      notes ? `Customer Note: ${notes}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const order = new Order({
+      customer,
+      phone,
+      city,
+      address: `${address}, ${city}`,
+      productType: 'Standard',
+      productName: productSummary.slice(0, 300),
+      customDesc: detailsText,
+      paymentMethod,
+      deliveryEstimate,
+      notes,
+      items: resolvedItems,
+      amount: totalAmount,
+      advance,
+      image: resolvedItems[0]?.image || '',
+      status: 'Processing',
+    });
+
+    const createdOrder = await order.save();
+
+    return res.status(201).json({
+      orderNumber: createdOrder.orderNumber,
+      customer: createdOrder.customer,
+      phone: createdOrder.phone,
+      city: createdOrder.city,
+      address,
+      paymentMethod: createdOrder.paymentMethod,
+      deliveryEstimate: createdOrder.deliveryEstimate,
+      amount: totalAmount,
+      advance,
+      remainingOnDelivery,
+      notes: createdOrder.notes,
+      items: resolvedItems,
+      createdAt: createdOrder.createdAt,
+    });
+  } catch (error) {
+    console.error('Checkout Error:', error.message);
+    return res.status(500).json({ message: 'Unable to place order right now. Please try again.' });
+  }
+});
 
 // Get all orders (Admin only, supports optional ?page=&limit= pagination)
 router.get('/', protect, admin, async (req, res) => {

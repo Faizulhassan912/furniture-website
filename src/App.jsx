@@ -19,6 +19,8 @@ const FAQPage = lazy(() => import('./pages/FAQPage'));
 const TestimonialsPage = lazy(() => import('./pages/TestimonialsPage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
 const TermsAndConditionsPage = lazy(() => import('./pages/TermsAndConditionsPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const OrderConfirmationPage = lazy(() => import('./pages/OrderConfirmationPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
@@ -60,6 +62,8 @@ function App() {
                 <Route path="testimonials" element={<TestimonialsPage />} />
                 <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
                 <Route path="terms" element={<TermsAndConditionsPage />} />
+                <Route path="checkout" element={<CheckoutPage />} />
+                <Route path="order-confirmation/:orderNumber" element={<OrderConfirmationPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Routes>

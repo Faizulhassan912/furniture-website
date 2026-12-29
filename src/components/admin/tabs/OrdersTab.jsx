@@ -86,9 +86,9 @@ function OrdersTab() {
       <div className="bg-bg-card p-4 md:p-6 rounded-3xl shadow-sm border border-border">
         <div className="mb-6 border-b border-border pb-4 flex justify-between items-start">
           <div>
-            <h2 className="text-lg md:text-xl font-bold text-text">Store Orders (Manual Tracking)</h2>
+            <h2 className="text-lg md:text-xl font-bold text-text">Store Orders</h2>
             <p className="text-text-light text-xs md:text-sm mt-1 max-w-2xl">
-              Since customers order via WhatsApp, use this section to manually keep track of your confirmed orders, customer details, and delivery statuses in one organized place.
+              Track website checkout orders (JazzCash / EasyPaisa / Bank Transfer, 50% advance + 50% COD) and manually confirmed WhatsApp orders in one place.
             </p>
           </div>
         </div>
