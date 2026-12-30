@@ -5,18 +5,27 @@ import {
   validateMapsLink,
   extractAndValidateMapsEmbed,
 } from '../_utils/locationValidation.js';
+import { getCache, setCache, invalidateCachePrefix } from '../_utils/apiCache.js';
+
+const CONTENT_CACHE_PREFIX = 'content:';
+const CONTENT_CACHE_TTL_MS = 120_000;
 
 const router = express.Router();
 
 // Get content by type (Public)
 router.get('/:type', async (req, res) => {
   try {
-    const content = await Content.findOne({ type: req.params.type });
-    if (content) {
-      res.json(content.data);
-    } else {
-      res.json({}); // Return empty object if not found so frontend doesn't break
+    const cacheKey = `${CONTENT_CACHE_PREFIX}${req.params.type}`;
+    const cached = getCache(cacheKey);
+    if (cached !== undefined) {
+      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      return res.json(cached);
     }
+    const content = await Content.findOne({ type: req.params.type }).select('data').lean();
+    const result = content ? content.data : {};
+    setCache(cacheKey, result, CONTENT_CACHE_TTL_MS);
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    res.json(result);
   } catch (error) {
     res.status(500).json({ message: 'Server Error' });
   }
@@ -67,6 +76,7 @@ router.put('/:type', protect, admin, async (req, res) => {
       await content.save();
     }
 
+    invalidateCachePrefix(`${CONTENT_CACHE_PREFIX}${type}`);
     res.json(content);
   } catch (error) {
     res.status(400).json({ message: 'Error saving content' });

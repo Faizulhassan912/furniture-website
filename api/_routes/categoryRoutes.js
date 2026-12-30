@@ -2,13 +2,24 @@ import express from 'express';
 import Category from '../_models/Category.js';
 import { protect, admin } from '../_middleware/auth.js';
 import { upload } from '../_config/cloudinary.js';
+import { getCache, setCache, invalidateCachePrefix } from '../_utils/apiCache.js';
+
+const CATEGORY_CACHE_KEY = 'categories:all';
+const CATEGORY_CACHE_TTL_MS = 120_000;
 
 const router = express.Router();
 
 // Get all categories (Public)
 router.get('/', async (req, res) => {
   try {
-    const categories = await Category.find({});
+    const cached = getCache(CATEGORY_CACHE_KEY);
+    if (cached !== undefined) {
+      res.set('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
+      return res.json(cached);
+    }
+    const categories = await Category.find({}).select('-__v').lean();
+    setCache(CATEGORY_CACHE_KEY, categories, CATEGORY_CACHE_TTL_MS);
+    res.set('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
     res.json(categories);
   } catch (error) {
     res.status(500).json({ message: 'Server Error' });
@@ -34,6 +45,7 @@ router.post('/', protect, admin, upload.single('image'), async (req, res) => {
     });
 
     const createdCategory = await category.save();
+    invalidateCachePrefix('categories:');
     res.status(201).json(createdCategory);
   } catch (error) {
     res.status(400).json({ message: 'Error creating category', error: error.message });
@@ -46,6 +58,7 @@ router.delete('/:id', protect, admin, async (req, res) => {
     const category = await Category.findById(req.params.id);
     if (category) {
       await category.deleteOne();
+      invalidateCachePrefix('categories:');
       res.json({ message: 'Category removed' });
     } else {
       res.status(404).json({ message: 'Category not found' });
@@ -72,6 +85,7 @@ router.put('/:id', protect, admin, upload.single('image'), async (req, res) => {
       }
 
       const updatedCategory = await category.save();
+      invalidateCachePrefix('categories:');
       res.json(updatedCategory);
     } else {
       res.status(404).json({ message: 'Category not found' });

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { MessageCircle } from 'lucide-react';
 import SectionHeading from '../components/ui/SectionHeading';
 import SEO from '../components/SEO';
@@ -11,9 +11,13 @@ import { getWhatsAppUrl } from '../utils/contentCleanup';
 import HeroSection from '../components/home/HeroSection';
 import CategoriesShowcase from '../components/home/CategoriesShowcase';
 import BadgeShowcaseSection from '../components/home/BadgeShowcaseSection';
-import WhyChooseUs from '../components/home/WhyChooseUs';
-import Testimonials from '../components/home/Testimonials';
-import FAQSection from '../components/home/FAQSection';
+
+const WhyChooseUs = lazy(() => import('../components/home/WhyChooseUs'));
+const Testimonials = lazy(() => import('../components/home/Testimonials'));
+const FAQSection = lazy(() => import('../components/home/FAQSection'));
+
+const LAZY_SECTION_IDS = new Set(['why', 'testimonials', 'faq']);
+const SectionFallback = () => <div className="min-h-[240px]" aria-hidden="true" />;
 
 import ProductCard from '../components/ui/ProductCard';
 import {
@@ -145,27 +149,28 @@ function HomePage() {
           const SectionComponent = componentMap[section.id];
           if (!SectionComponent) return null;
 
-          if (section.id === 'categories') {
-            return (
-              <SectionComponent
-                key={`${section.id}-${idx}`}
-                title={homeData?.categoriesTitle}
-                subtitle={homeData?.categoriesSubtitle}
-              />
-            );
-          }
-          if (section.id === 'why') {
-            return (
-              <SectionComponent
-                key={`${section.id}-${idx}`}
-                title={homeData?.whyChooseUsTitle}
-                subtitle={homeData?.whyChooseUsSubtitle}
-                featuresData={homeData?.whyChooseUs}
-              />
-            );
-          }
+          const content = section.id === 'categories' ? (
+            <SectionComponent
+              key={`${section.id}-${idx}`}
+              title={homeData?.categoriesTitle}
+              subtitle={homeData?.categoriesSubtitle}
+            />
+          ) : section.id === 'why' ? (
+            <SectionComponent
+              key={`${section.id}-${idx}`}
+              title={homeData?.whyChooseUsTitle}
+              subtitle={homeData?.whyChooseUsSubtitle}
+              featuresData={homeData?.whyChooseUs}
+            />
+          ) : (
+            <SectionComponent key={`${section.id}-${idx}`} data={homeData} />
+          );
 
-          return <SectionComponent key={`${section.id}-${idx}`} data={homeData} />;
+          return LAZY_SECTION_IDS.has(section.id) ? (
+            <Suspense key={`${section.id}-${idx}`} fallback={<SectionFallback />}>
+              {content}
+            </Suspense>
+          ) : content;
         })}
     </PageTransition>
   );

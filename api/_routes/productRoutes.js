@@ -8,6 +8,10 @@ import {
   MAX_PRODUCT_BADGES,
   normalizeBadgeList,
 } from '../_constants/productBadges.js';
+import { getCache, setCache, invalidateCachePrefix } from '../_utils/apiCache.js';
+
+const PRODUCT_CACHE_PREFIX = 'products:';
+const PRODUCT_CACHE_TTL_MS = 60_000;
 
 const router = express.Router();
 
@@ -88,7 +92,7 @@ const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     // 2. Filter by category
     if (category && category !== 'All') {
       // Check if it's a parent category
-      const subCategories = await Category.find({ parent: category });
+      const subCategories = await Category.find({ parent: category }).select('name').lean();
       if (subCategories.length > 0) {
         // It's a parent category, so match either the parent name itself or any of its subcategories
         const catNames = subCategories.map(c => c.name);
@@ -132,26 +136,37 @@ const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       (typeof sort === 'string' && ALLOWED_SORTS[sort]) ||
       (validBadge ? { createdAt: -1, _id: -1 } : { randomSeed: -1 });
 
+    const cacheKey = `${PRODUCT_CACHE_PREFIX}${req.originalUrl}`;
+    const cached = getCache(cacheKey);
+    if (cached !== undefined) {
+      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      return res.json(cached);
+    }
+
     // If page is provided, we do pagination. Otherwise, return all matching products.
     if (page) {
       const pageNum = parseInt(page) || 1;
       const limitNum = parseInt(limit) || 24;
       const skip = (pageNum - 1) * limitNum;
 
-      const total = await Product.countDocuments(query);
-      const products = await Product.find(query)
-        .sort(sortOption)
-        .skip(skip)
-        .limit(limitNum);
+      const [total, products] = await Promise.all([
+        Product.countDocuments(query),
+        Product.find(query).select('-__v').sort(sortOption).skip(skip).limit(limitNum).lean(),
+      ]);
 
-      return res.json({
+      const payload = {
         products,
         total,
         page: pageNum,
-        totalPages: Math.ceil(total / limitNum)
-      });
+        totalPages: Math.ceil(total / limitNum),
+      };
+      setCache(cacheKey, payload, PRODUCT_CACHE_TTL_MS);
+      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      return res.json(payload);
     } else {
-      const products = await Product.find(query).sort(sortOption);
+      const products = await Product.find(query).select('-__v').sort(sortOption).lean();
+      setCache(cacheKey, products, PRODUCT_CACHE_TTL_MS);
+      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
       res.json(products);
     }
   } catch (error) {
@@ -164,8 +179,16 @@ const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // @access  Public
 router.get('/:slug', async (req, res) => {
   try {
-    const product = await Product.findOne({ slug: req.params.slug });
+    const cacheKey = `${PRODUCT_CACHE_PREFIX}slug:${req.params.slug}`;
+    const cached = getCache(cacheKey);
+    if (cached !== undefined) {
+      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      return res.json(cached);
+    }
+    const product = await Product.findOne({ slug: req.params.slug }).select('-__v').lean();
     if (product) {
+      setCache(cacheKey, product, PRODUCT_CACHE_TTL_MS);
+      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
       res.json(product);
     } else {
       res.status(404).json({ message: 'Product not found' });
@@ -222,6 +245,7 @@ router.post('/', protect, admin, upload.array('images', 5), async (req, res) => 
     });
 
     const createdProduct = await product.save();
+    invalidateCachePrefix(PRODUCT_CACHE_PREFIX);
     res.status(201).json(createdProduct);
   } catch (error) {
     console.error("Error saving product:", error);
@@ -238,6 +262,7 @@ router.delete('/:id', protect, admin, async (req, res) => {
 
     if (product) {
       await Product.findByIdAndDelete(req.params.id);
+      invalidateCachePrefix(PRODUCT_CACHE_PREFIX);
       res.json({ message: 'Product removed' });
     } else {
       res.status(404).json({ message: 'Product not found' });
@@ -312,6 +337,7 @@ router.put('/:id', protect, admin, upload.array('images', 5), async (req, res) =
       }
 
       const updatedProduct = await product.save();
+      invalidateCachePrefix(PRODUCT_CACHE_PREFIX);
       res.json(updatedProduct);
     } else {
       res.status(404).json({ message: 'Product not found' });
