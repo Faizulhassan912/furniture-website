@@ -227,6 +227,12 @@ if (fs.existsSync(DIST_DIR)) {
     })
   );
   app.use(
+    '/images',
+    express.static(path.join(DIST_DIR, 'images'), {
+      maxAge: '30d',
+    })
+  );
+  app.use(
     express.static(DIST_DIR, {
       maxAge: '1h',
       index: false,

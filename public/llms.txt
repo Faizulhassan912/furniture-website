@@ -1,0 +1,27 @@
+# HappyBunk Kids Furniture
+
+> Handcrafted kids bedroom furniture store based in Lahore, Pakistan. Safe rounded edges, child-safe finishes, and nationwide delivery across Pakistan.
+
+## Store Highlights
+- Location: Lahore, Pakistan
+- Delivery Time: Within 7 working days in Lahore; within 10 working days across all other cities in Pakistan
+- Payment Options: 50% advance via JazzCash, EasyPaisa, or Bank Transfer, and 50% Cash on Delivery (COD)
+- Currency: PKR (Rs)
+
+## Main Pages
+- [Home](https://happybunk.com/): Featured collections, categories, customer reviews, and FAQs
+- [Shop Collection](https://happybunk.com/collection): Browse all kids furniture with category, highlight, and price filters
+- [About Us](https://happybunk.com/about): Our story, craftsmanship, and safety standards
+- [Contact Us](https://happybunk.com/contact): Inquiry form, workshop location map, and WhatsApp support
+- [FAQs](https://happybunk.com/faq): Answers about materials, delivery timelines, and ordering
+- [Testimonials](https://happybunk.com/testimonials): Verified parent reviews
+
+## Product Categories
+- [Bunk Beds](https://happybunk.com/collection?category=Bunk%20Beds): Space-saving kids bunk beds and themed racing/staircase bunk beds
+- [Car Beds](https://happybunk.com/collection?category=Car%20Beds): Race car themed kids beds
+- [Babycots](https://happybunk.com/collection?category=Babycots): Safe wooden baby cots and cribs with storage drawers
+- [Study Tables](https://happybunk.com/collection?category=Study%20Table): Kids study desks with bookshelves and matching chairs
+- [Wardrobes](https://happybunk.com/collection?category=Wardrobe): Kids 2-door and 3-door almirahs and wardrobes
+
+## Sitemap
+- [XML Sitemap](https://happybunk.com/sitemap.xml): Full index of public pages and all product URLs
