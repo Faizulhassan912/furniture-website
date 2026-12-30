@@ -11,58 +11,15 @@ import ProductReviewsSection from '../components/product/ProductReviewsSection';
 import RelatedProductsSlider from '../components/product/RelatedProductsSlider';
 import ProductLightbox from '../components/product/ProductLightbox';
 import { useCart } from '../context/CartContext';
-import { useProducts } from '../hooks/useProducts';
 import { useSettings } from '../context/SettingsContext';
 
 const getPrefix = (name) => name?.split(' ').slice(0, 2).join(' ').toLowerCase();
 
-function getRelatedProducts(products, product, categories) {
-  if (!products || !product) return [];
-  const currentCat = categories.find((c) => c.name === product.category);
-  const parentName =
-    currentCat?.parent === 'None' || !currentCat?.parent ? currentCat?.name : currentCat?.parent;
-  const relatedCatNames = categories
-    .filter((c) => c.name === parentName || c.parent === parentName)
-    .map((c) => c.name);
-  const others = products.filter((p) => (p._id || p.id) !== (product._id || product.id));
-  const sameParentDiffSub = others.filter(
-    (p) => relatedCatNames.includes(p.category) && p.category !== product.category
-  );
-
-  const related = [];
-  const seenSubs = new Set();
-  for (const p of sameParentDiffSub) {
-    if (!seenSubs.has(p.category)) {
-      seenSubs.add(p.category);
-      related.push(p);
-    }
-  }
-  for (const p of sameParentDiffSub) {
-    if (related.length >= 12) break;
-    if (!related.some((r) => (r._id || r.id) === (p._id || p.id))) related.push(p);
-  }
-  if (related.length < 4) {
-    for (const p of others.filter((x) => x.category === product.category)) {
-      if (related.length >= 12) break;
-      if (!related.some((r) => (r._id || r.id) === (p._id || p.id))) related.push(p);
-    }
-  }
-  if (related.length < 4) {
-    for (const p of others) {
-      if (related.length >= 12) break;
-      if (!related.some((r) => (r._id || r.id) === (p._id || p.id))) related.push(p);
-    }
-  }
-  return related;
-}
-
 function ProductDetailPage() {
   const { slug } = useParams();
-  const { products, loading } = useProducts();
-  const product = products
-    ? products.find((p) => p.slug === slug || String(p._id || p.id) === slug)
-    : null;
-  const [categories, setCategories] = useState([]);
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [relatedPool, setRelatedPool] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [zoomedImage, setZoomedImage] = useState(null);
@@ -72,42 +29,62 @@ function ProductDetailPage() {
 
   const whatsappNumber = settings?.settings?.whatsapp?.replace(/\D/g, '') || '923000000000';
 
+  // Fetch ONLY the requested single product (fast cached /api/products/:slug)
   useEffect(() => {
-    fetch('/api/categories')
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setCategories(Array.isArray(data) ? data : []))
-      .catch(() => {});
-  }, []);
+    let active = true;
+    setLoading(true);
+    setProduct(null);
+    fetch(`/api/products/${encodeURIComponent(slug)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active) return;
+        setProduct(data && (data._id || data.id) ? data : null);
+      })
+      .catch(() => {
+        if (active) setProduct(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [slug]);
+
+  // Fetch lightweight related products & reviews in the background after product loads
+  useEffect(() => {
+    if (!product?.category) return;
+    let active = true;
+    const catParam = encodeURIComponent(product.category);
+    Promise.all([
+      fetch(`/api/products?category=${catParam}&limit=12&page=1`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch('/api/reviews?all=false&limit=50').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]).then(([prodData, revData]) => {
+      if (!active) return;
+      const list = Array.isArray(prodData?.products) ? prodData.products : Array.isArray(prodData) ? prodData : [];
+      setRelatedPool(list);
+      const revList = Array.isArray(revData) ? revData : revData?.reviews || [];
+      setReviews(revList.filter((r) => r.product === product.name));
+    });
+    return () => { active = false; };
+  }, [product?.category, product?.name]);
 
   const galleryImages = useMemo(() => {
     if (product?.images?.length > 1) return product.images;
-    const sameCat = (products || []).filter(
+    const sameCat = relatedPool.filter(
       (p) =>
         p.category === product?.category &&
         (p._id || p.id) !== (product?._id || product?.id) &&
         getPrefix(p.name) === getPrefix(product?.name)
     );
     return [...(product?.image ? [product.image] : []), ...sameCat.map((p) => p.image).filter(Boolean)].slice(0, 4);
-  }, [product, products]);
+  }, [product, relatedPool]);
 
-  const [selectedImage, setSelectedImage] = useState(galleryImages[0] || product?.image);
+  const [selectedImage, setSelectedImage] = useState('');
 
   useEffect(() => {
     if (galleryImages.length > 0 && !galleryImages.includes(selectedImage)) {
       setSelectedImage(galleryImages[0]);
     }
   }, [galleryImages, selectedImage]);
-
-  useEffect(() => {
-    if (!product?.name) return;
-    fetch('/api/reviews?all=false')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        const list = Array.isArray(data) ? data : data?.reviews || [];
-        setReviews(list.filter((r) => r.product === product.name));
-      })
-      .catch((err) => console.error('Error fetching reviews:', err));
-  }, [product?.name]);
 
   useEffect(() => {
     if (galleryImages.length <= 1) return;
@@ -134,14 +111,14 @@ function ProductDetailPage() {
         <div className="max-w-xl mx-auto px-4 text-center">
           <div className="flex justify-center mb-4"><Frown className="w-16 h-16 text-text-light/50" /></div>
           <h1 className="text-3xl font-bold text-text font-heading">Product Not Found</h1>
-          <p className="mt-4 text-text-light">The product you're looking for doesn't exist or has been removed.</p>
+          <p className="mt-4 text-text-light">The product you&apos;re looking for doesn&apos;t exist or has been removed.</p>
           <div className="mt-6"><Button href="/collection" variant="primary">Back to Collection</Button></div>
         </div>
       </section>
     );
   }
 
-  const relatedList = getRelatedProducts(products, product, categories);
+  const relatedList = relatedPool.filter((p) => (p._id || p.id) !== (product._id || product.id)).slice(0, 12);
   const reviewCount = reviews.length;
   const ratingValue = reviewCount > 0 ? reviews.reduce((s, r) => s + (Number(r.rating) || 5), 0) / reviewCount : 0;
 
@@ -151,7 +128,16 @@ function ProductDetailPage() {
         title={product.name}
         description={product.description}
         image={product.image || '/og-default.jpg'}
-        productSchema={{ name: product.name, description: product.description, images: galleryImages, price: product.price, category: product.category, stock: product.stock, reviewCount, ratingValue }}
+        productSchema={{
+          name: product.name,
+          description: product.description,
+          images: galleryImages,
+          price: product.price,
+          category: product.category,
+          stock: product.stock,
+          reviewCount,
+          ratingValue,
+        }}
       />
       <section className="bg-bg section-y">
         <div className="site-container">
@@ -167,7 +153,7 @@ function ProductDetailPage() {
             <ProductGallery
               productName={product.name}
               galleryImages={galleryImages}
-              selectedImage={selectedImage}
+              selectedImage={selectedImage || product.image}
               onSelectImage={setSelectedImage}
               onOpenLightbox={(img) => { setZoomedImage(img); setIsLightboxOpen(true); }}
             />
