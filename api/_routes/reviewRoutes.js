@@ -32,7 +32,7 @@ router.get('/', requireAdminForAll, async (req, res) => {
       const cacheKey = `${REVIEW_CACHE_PREFIX}${page}:${limit}`;
       const cached = getCache(cacheKey);
       if (cached !== undefined) {
-        res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+        res.set('Cache-Control', 'public, max-age=0, must-revalidate');
         return res.json(cached);
       }
       const [total, reviews] = await Promise.all([
@@ -41,7 +41,7 @@ router.get('/', requireAdminForAll, async (req, res) => {
       ]);
       const payload = { reviews, page, limit, totalPages: Math.ceil(total / limit), total };
       setCache(cacheKey, payload, REVIEW_CACHE_TTL_MS);
-      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      res.set('Cache-Control', 'public, max-age=0, must-revalidate');
       return res.json(payload);
     }
 

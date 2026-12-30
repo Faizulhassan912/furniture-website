@@ -101,7 +101,7 @@ function HeroSection({ data }) {
       aria-roledescription="carousel" aria-label="Featured Kids Furniture"
       onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}
-      className="relative z-0 w-full overflow-hidden bg-[#F0F9FF] md:bg-[#0F172A] select-none md:h-[min(56.25vw,100svh)] md:min-h-[520px] md:max-h-[900px]"
+      className="relative z-0 w-full overflow-hidden bg-[#F0F9FF] select-none md:h-[min(56.25vw,100svh)] md:min-h-[520px] md:max-h-[900px]"
     >
       <div className="grid w-full md:h-full">
         {slides.map((slide, index) => {

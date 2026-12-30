@@ -13,7 +13,7 @@ router.get('/', async (_req, res) => {
   try {
     const cached = getCache(HOME_BUNDLE_CACHE_KEY);
     if (cached !== undefined) {
-      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      res.set('Cache-Control', 'public, max-age=0, must-revalidate');
       return res.json(cached);
     }
 
@@ -55,7 +55,7 @@ router.get('/', async (_req, res) => {
     };
 
     setCache(HOME_BUNDLE_CACHE_KEY, bundle, HOME_BUNDLE_TTL_MS);
-    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    res.set('Cache-Control', 'public, max-age=0, must-revalidate');
     return res.json(bundle);
   } catch (error) {
     console.error('Home bundle error:', error.message);

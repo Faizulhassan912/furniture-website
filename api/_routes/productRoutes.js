@@ -32,7 +32,7 @@ router.get('/', async (req, res) => {
     const cacheKey = `${PRODUCT_CACHE_PREFIX}${req.originalUrl}`;
     const cached = getCache(cacheKey);
     if (cached !== undefined) {
-      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      res.set('Cache-Control', 'public, max-age=0, must-revalidate');
       return res.json(cached);
     }
 
@@ -46,13 +46,13 @@ router.get('/', async (req, res) => {
       ]);
       const payload = { products, total, page: pageNum, totalPages: Math.ceil(total / limitNum) };
       setCache(cacheKey, payload, PRODUCT_CACHE_TTL_MS);
-      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      res.set('Cache-Control', 'public, max-age=0, must-revalidate');
       return res.json(payload);
     }
 
     const products = await Product.find(query).select('-__v').sort(sortOption).lean();
     setCache(cacheKey, products, PRODUCT_CACHE_TTL_MS);
-    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    res.set('Cache-Control', 'public, max-age=0, must-revalidate');
     return res.json(products);
   } catch (error) {
     return res.status(500).json({ message: 'Server Error', error: error.message });
@@ -65,13 +65,13 @@ router.get('/:slug', async (req, res) => {
     const cacheKey = `${PRODUCT_CACHE_PREFIX}slug:${req.params.slug}`;
     const cached = getCache(cacheKey);
     if (cached !== undefined) {
-      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      res.set('Cache-Control', 'public, max-age=0, must-revalidate');
       return res.json(cached);
     }
     const product = await Product.findOne({ slug: req.params.slug }).select('-__v').lean();
     if (!product) return res.status(404).json({ message: 'Product not found' });
     setCache(cacheKey, product, PRODUCT_CACHE_TTL_MS);
-    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    res.set('Cache-Control', 'public, max-age=0, must-revalidate');
     return res.json(product);
   } catch (error) {
     return res.status(500).json({ message: 'Server Error', error: error.message });

@@ -14,12 +14,12 @@ router.get('/', async (req, res) => {
   try {
     const cached = getCache(CATEGORY_CACHE_KEY);
     if (cached !== undefined) {
-      res.set('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
+      res.set('Cache-Control', 'public, max-age=0, must-revalidate');
       return res.json(cached);
     }
     const categories = await Category.find({}).select('-__v').lean();
     setCache(CATEGORY_CACHE_KEY, categories, CATEGORY_CACHE_TTL_MS);
-    res.set('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
+    res.set('Cache-Control', 'public, max-age=0, must-revalidate');
     res.json(categories);
   } catch (error) {
     res.status(500).json({ message: 'Server Error' });

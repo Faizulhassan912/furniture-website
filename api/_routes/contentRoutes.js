@@ -18,13 +18,13 @@ router.get('/:type', async (req, res) => {
     const cacheKey = `${CONTENT_CACHE_PREFIX}${req.params.type}`;
     const cached = getCache(cacheKey);
     if (cached !== undefined) {
-      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      res.set('Cache-Control', 'public, max-age=0, must-revalidate');
       return res.json(cached);
     }
     const content = await Content.findOne({ type: req.params.type }).select('data').lean();
     const result = content ? content.data : {};
     setCache(cacheKey, result, CONTENT_CACHE_TTL_MS);
-    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    res.set('Cache-Control', 'public, max-age=0, must-revalidate');
     res.json(result);
   } catch (error) {
     res.status(500).json({ message: 'Server Error' });
