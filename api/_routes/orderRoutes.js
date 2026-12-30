@@ -1,6 +1,7 @@
 import express from 'express';
 import Order from '../_models/Order.js';
 import Product from '../_models/Product.js';
+import Content from '../_models/Content.js';
 import { protect, admin } from '../_middleware/auth.js';
 import { upload } from '../_config/cloudinary.js';
 import { createPublicFormLimiter } from '../_middleware/rateLimiters.js';
@@ -100,19 +101,29 @@ router.post('/checkout', checkoutLimiter, async (req, res) => {
       });
     }
 
-    const advance = Math.round(totalAmount * 0.5);
+    const settingsDoc = await Content.findOne({ type: 'settings' }).lean();
+    const s = settingsDoc?.data?.settings || {};
+    const lahoreDays = Math.max(1, parseInt(s.lahoreDeliveryDays, 10) || 7);
+    const pakistanDays = Math.max(1, parseInt(s.pakistanDeliveryDays, 10) || 10);
+    const advancePct = Math.min(
+      100,
+      Math.max(0, Number.isFinite(Number(s.advancePercent)) ? Number(s.advancePercent) : 50)
+    );
+    const remainingPct = 100 - advancePct;
+
+    const advance = Math.round(totalAmount * (advancePct / 100));
     const remainingOnDelivery = totalAmount - advance;
     const isLahore = city.toLowerCase() === 'lahore';
     const deliveryEstimate = isLahore
-      ? 'Within 7 working days'
-      : 'Within 10 working days';
+      ? `Within ${lahoreDays} working days`
+      : `Within ${pakistanDays} working days`;
 
     const productSummary = resolvedItems
       .map((item) => `${item.quantity}x ${item.name}`)
       .join(', ');
 
     const detailsText = [
-      `Payment Method: ${paymentMethod} (50% Advance / 50% COD)`,
+      `Payment Method: ${paymentMethod} (${advancePct}% Advance / ${remainingPct}% COD)`,
       `Delivery Estimate: ${deliveryEstimate}`,
       `City: ${city}`,
       notes ? `Customer Note: ${notes}` : '',

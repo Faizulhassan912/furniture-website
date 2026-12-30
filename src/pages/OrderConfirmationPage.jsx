@@ -27,12 +27,24 @@ function OrderConfirmationPage() {
     }
   }, [location.state]);
 
-  const rawWhatsapp = settings?.settings?.whatsapp || settings?.settings?.phone || '';
+  const siteSettings = settings?.settings || {};
+  const rawWhatsapp = siteSettings.whatsapp || siteSettings.phone || '';
+  const lahoreDays = Math.max(1, parseInt(siteSettings.lahoreDeliveryDays, 10) || 7);
+  const pakistanDays = Math.max(1, parseInt(siteSettings.pakistanDeliveryDays, 10) || 10);
   const deliveryEstimate =
     order?.deliveryEstimate ||
     (order?.city?.trim().toLowerCase() === 'lahore'
-      ? 'Within 7 working days'
-      : 'Within 10 working days');
+      ? `Within ${lahoreDays} working days`
+      : `Within ${pakistanDays} working days`);
+
+  const paymentAccountDetails =
+    order?.paymentMethod === 'JazzCash'
+      ? siteSettings.jazzcashAccount
+      : order?.paymentMethod === 'EasyPaisa'
+        ? siteSettings.easypaisaAccount
+        : order?.paymentMethod === 'Bank Transfer'
+          ? siteSettings.bankAccount
+          : '';
 
   const whatsappMessage = order
     ? [
@@ -91,7 +103,7 @@ function OrderConfirmationPage() {
                   <span className="text-[#0284C7]">{deliveryEstimate}</span>
                 </p>
                 <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                  Lahore orders arrive within <strong>7 working days</strong>; all other cities across Pakistan arrive within <strong>10 working days</strong> after advance confirmation.
+                  Lahore orders arrive within <strong>{lahoreDays} working days</strong>; all other cities across Pakistan arrive within <strong>{pakistanDays} working days</strong> after advance confirmation.
                 </p>
               </div>
             </div>
@@ -123,6 +135,12 @@ function OrderConfirmationPage() {
                       ).toLocaleString()}
                     </span>
                   </div>
+                  {paymentAccountDetails && (
+                    <div className="mt-2 pt-2 border-t border-[#E0F2FE] text-xs sm:text-sm text-[#0369A1]">
+                      <strong>{order.paymentMethod} Account:</strong>{' '}
+                      <span className="text-[#1E293B] font-semibold">{paymentAccountDetails}</span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Items & Customer */}

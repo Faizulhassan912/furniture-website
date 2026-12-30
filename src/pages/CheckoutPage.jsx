@@ -15,6 +15,7 @@ import PageHeader from '../components/ui/PageHeader';
 import PageTransition from '../components/layout/PageTransition';
 import SEO from '../components/SEO';
 import { useCart } from '../context/CartContext';
+import { useSettings } from '../context/SettingsContext';
 import { optimizeCloudinaryUrl } from '../utils/imageOptimizer';
 
 const PAYMENT_METHODS = [
@@ -45,6 +46,15 @@ const QUICK_CITIES = ['Lahore', 'Karachi', 'Islamabad', 'Rawalpindi', 'Faisalaba
 
 function CheckoutPage() {
   const { cartItems, clearCart } = useCart();
+  const { settings } = useSettings();
+  const siteSettings = settings?.settings || {};
+  const lahoreDays = Math.max(1, parseInt(siteSettings.lahoreDeliveryDays, 10) || 7);
+  const pakistanDays = Math.max(1, parseInt(siteSettings.pakistanDeliveryDays, 10) || 10);
+  const advancePct = Math.min(
+    100,
+    Math.max(0, Number.isFinite(Number(siteSettings.advancePercent)) ? Number(siteSettings.advancePercent) : 50)
+  );
+  const remainingPct = 100 - advancePct;
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -63,13 +73,20 @@ function CheckoutPage() {
     (sum, item) => sum + (Number(item.price) || 0) * (item.quantity || 1),
     0
   );
-  const advanceAmount = Math.round(subtotal * 0.5);
+  const advanceAmount = Math.round(subtotal * (advancePct / 100));
   const remainingAmount = subtotal - advanceAmount;
 
   const isLahore = formData.city.trim().toLowerCase() === 'lahore';
   const deliveryEstimate = isLahore
-    ? 'Within 7 working days'
-    : 'Within 10 working days';
+    ? `Within ${lahoreDays} working days`
+    : `Within ${pakistanDays} working days`;
+
+  const selectedAccountDetails =
+    formData.paymentMethod === 'JazzCash'
+      ? siteSettings.jazzcashAccount
+      : formData.paymentMethod === 'EasyPaisa'
+        ? siteSettings.easypaisaAccount
+        : siteSettings.bankAccount;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -221,8 +238,8 @@ function CheckoutPage() {
                     </p>
                     <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
                       {isLahore
-                        ? 'Lahore orders are delivered within 7 working days. Other Pakistan cities take up to 10 working days.'
-                        : 'Outside Lahore orders are delivered all over Pakistan within 10 working days (Lahore: 7 working days).'}
+                        ? `Lahore orders are delivered within ${lahoreDays} working days. Other Pakistan cities take up to ${pakistanDays} working days.`
+                        : `Outside Lahore orders are delivered all over Pakistan within ${pakistanDays} working days (Lahore: ${lahoreDays} working days).`}
                     </p>
                   </div>
                 </div>
@@ -286,7 +303,7 @@ function CheckoutPage() {
                             }`}
                           >
                             {cityOption}
-                            {cityOption === 'Lahore' ? ' (7 days)' : ''}
+                            {cityOption === 'Lahore' ? ` (${lahoreDays} days)` : ''}
                           </button>
                         );
                       })}
@@ -394,7 +411,18 @@ function CheckoutPage() {
                   <div className="bg-[#F8FAFC] border border-[#E0F2FE] rounded-xl p-3.5 text-xs sm:text-sm text-slate-600 flex items-start gap-2.5">
                     <ShieldCheck className="w-4 h-4 text-[#0EA5E9] shrink-0 mt-0.5" aria-hidden="true" />
                     <p>
-                      After placing your order, we will share our <strong>{formData.paymentMethod}</strong> account details on WhatsApp so you can send the 50% advance safely.
+                      {selectedAccountDetails ? (
+                        <>
+                          <strong>{formData.paymentMethod} Account:</strong>{' '}
+                          <span className="text-[#1E293B] font-semibold">{selectedAccountDetails}</span>
+                          <br />
+                          Send the {advancePct}% advance and share the receipt on WhatsApp after placing your order.
+                        </>
+                      ) : (
+                        <>
+                          After placing your order, we will share our <strong>{formData.paymentMethod}</strong> account details on WhatsApp so you can send the {advancePct}% advance safely.
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -448,14 +476,14 @@ function CheckoutPage() {
                     </div>
                     <div className="flex justify-between items-center bg-[#F0F9FF] rounded-xl px-3.5 py-2.5 border border-[#BAE6FD]">
                       <span className="font-semibold text-[#0369A1]">
-                        50% Advance ({formData.paymentMethod})
+                        {advancePct}% Advance ({formData.paymentMethod})
                       </span>
                       <span className="font-bold text-[#0284C7] text-base">
                         Rs {advanceAmount.toLocaleString()}
                       </span>
                     </div>
                     <div className="flex justify-between text-slate-600 px-1">
-                      <span>50% Cash on Delivery</span>
+                      <span>{remainingPct}% Cash on Delivery</span>
                       <span className="font-semibold text-[#1E293B]">
                         Rs {remainingAmount.toLocaleString()}
                       </span>

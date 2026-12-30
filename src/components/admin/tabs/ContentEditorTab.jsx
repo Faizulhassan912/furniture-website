@@ -479,8 +479,29 @@ function ContentEditorTab() {
 
                     {section.id === 'whatsappStrip' && (
                       <AccordionSection id="whatsappStrip" title={section.name}>
-                        <div className="bg-bg-alt/50 p-4 rounded-xl border border-border text-center">
-                          <p className="text-sm text-text-light">Closing WhatsApp strip uses your WhatsApp number from Settings.</p>
+                        <div className="space-y-3">
+                          <input
+                            type="text"
+                            placeholder="Heading (e.g. Have a question about a product?)"
+                            value={homeData.whatsappStripTitle ?? 'Have a question about a product?'}
+                            onChange={e => setHomeData({ ...homeData, whatsappStripTitle: e.target.value })}
+                            className="w-full px-4 py-2 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary font-bold"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Short subtitle (e.g. Chat with us on WhatsApp.)"
+                            value={homeData.whatsappStripSubtitle ?? 'Chat with us on WhatsApp.'}
+                            onChange={e => setHomeData({ ...homeData, whatsappStripSubtitle: e.target.value })}
+                            className="w-full px-4 py-2 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Button text (e.g. Chat on WhatsApp)"
+                            value={homeData.whatsappStripButton ?? 'Chat on WhatsApp'}
+                            onChange={e => setHomeData({ ...homeData, whatsappStripButton: e.target.value })}
+                            className="w-full px-4 py-2 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary"
+                          />
+                          <p className="text-xs text-text-light">Uses your WhatsApp number from Settings automatically.</p>
                         </div>
                       </AccordionSection>
                     )}

@@ -62,7 +62,7 @@ const BestSellersSection = () => (
   />
 );
 
-const WhatsAppStrip = () => {
+const WhatsAppStrip = ({ data }) => {
   const { settings } = useSettings();
   const rawWhatsapp = settings?.settings?.whatsapp || settings?.settings?.phone || '';
   const whatsappUrl = getWhatsAppUrl(
@@ -75,10 +75,10 @@ const WhatsAppStrip = () => {
       <div className="site-container text-center">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-3xl md:text-4xl font-bold text-text-on-primary font-heading">
-            Have a question about a product?
+            {data?.whatsappStripTitle || 'Have a question about a product?'}
           </h2>
           <p className="mt-3 text-base sm:text-lg text-text-on-primary/80 max-w-2xl mx-auto">
-            Chat with us on WhatsApp.
+            {data?.whatsappStripSubtitle || 'Chat with us on WhatsApp.'}
           </p>
           <div className="mt-6">
             <a
@@ -88,7 +88,7 @@ const WhatsAppStrip = () => {
               className="inline-flex items-center justify-center gap-2 bg-[#F59E0B] hover:bg-[#D97706] text-white font-semibold text-lg px-8 py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
             >
               <MessageCircle className="w-5 h-5" aria-hidden="true" />
-              <span>Chat on WhatsApp</span>
+              <span>{data?.whatsappStripButton || 'Chat on WhatsApp'}</span>
             </a>
           </div>
         </div>
