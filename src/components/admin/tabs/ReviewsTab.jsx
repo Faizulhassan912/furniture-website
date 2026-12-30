@@ -35,11 +35,21 @@ function ReviewsTab() {
     setConfirmModal({ isOpen: false, id: null });
     try {
       const token = localStorage.getItem('adminToken');
-      await fetch(`/api/reviews/${id}`, {
+      const res = await fetch(`/api/reviews/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
-      setReviews(reviews.filter(r => r._id !== id));
+      if (res.ok) {
+        setReviews(reviews.filter(r => r._id !== id));
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setAlertModal({
+          isOpen: true,
+          title: 'Error',
+          message: data.message || 'Failed to delete review',
+          type: 'error',
+        });
+      }
     } catch (error) {
       console.error('Error deleting review:', error);
       setAlertModal({ isOpen: true, title: 'Error', message: 'An error occurred while deleting', type: 'error' });

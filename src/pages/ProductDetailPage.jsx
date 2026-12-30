@@ -87,22 +87,40 @@ function ProductDetailPage() {
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [zoomedImage, setZoomedImage] = useState(null);
 
-  const handleShare = async () => {
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: product.name,
-          text: `Check out this amazing custom furniture: ${product.name}`,
-          url: window.location.href,
-        });
-      } else {
-        await navigator.clipboard.writeText(window.location.href);
-        setAlertModal({ isOpen: true, title: 'Success', message: 'Link copied to clipboard!', type: 'success' });
-      }
-    } catch (error) {
-      console.error('Error sharing:', error);
-    }
+  const currentLightboxIndex = Math.max(0, galleryImages.indexOf(zoomedImage));
+  const showPrevLightboxImage = () => {
+    if (galleryImages.length <= 1) return;
+    const prevIdx = (currentLightboxIndex - 1 + galleryImages.length) % galleryImages.length;
+    setZoomedImage(galleryImages[prevIdx]);
   };
+  const showNextLightboxImage = () => {
+    if (galleryImages.length <= 1) return;
+    const nextIdx = (currentLightboxIndex + 1) % galleryImages.length;
+    setZoomedImage(galleryImages[nextIdx]);
+  };
+
+  useEffect(() => {
+    if (!isLightboxOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsLightboxOpen(false);
+      } else if (e.key === 'ArrowLeft' && galleryImages.length > 1) {
+        setZoomedImage((prev) => {
+          const idx = galleryImages.indexOf(prev);
+          const nextIdx = (idx <= 0 ? galleryImages.length - 1 : idx - 1);
+          return galleryImages[nextIdx];
+        });
+      } else if (e.key === 'ArrowRight' && galleryImages.length > 1) {
+        setZoomedImage((prev) => {
+          const idx = galleryImages.indexOf(prev);
+          const nextIdx = idx === -1 ? 0 : (idx + 1) % galleryImages.length;
+          return galleryImages[nextIdx];
+        });
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isLightboxOpen, galleryImages]);
 
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
@@ -482,18 +500,8 @@ function ProductDetailPage() {
                   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
                     <path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z" />
                   </svg>
-                  <span>Order Now</span>
+                  <span>Order on WhatsApp</span>
                 </a>
-                <button
-                  onClick={handleShare}
-                  className="flex-1 sm:flex-none w-full sm:w-auto sm:min-w-[120px] bg-bg-card border-2 border-border text-text px-6 py-4 rounded-xl font-bold hover:bg-bg-alt hover:border-primary hover:text-primary transition-all text-center shadow-sm flex items-center justify-center gap-2 cursor-pointer"
-                  title="Share this product"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                  </svg>
-                  <span>Share</span>
-                </button>
               </div>
             </div>
           </div>
@@ -693,31 +701,103 @@ function ProductDetailPage() {
       {/* Full Screen Image Lightbox */}
       {isLightboxOpen && (
         <div
-          className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center animate-in fade-in duration-300"
+          className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-sm flex flex-col justify-between p-4 sm:p-6 animate-in fade-in duration-300"
           onClick={() => setIsLightboxOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Product image gallery"
         >
-          <button
-            onClick={() => setIsLightboxOpen(false)}
-            className="absolute top-6 right-6 w-12 h-12 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-colors cursor-pointer"
-            aria-label="Close Lightbox"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+          {/* Top Bar */}
+          <div className="flex items-center justify-between w-full max-w-7xl mx-auto shrink-0 z-10">
+            <span className="text-white/80 text-sm font-semibold px-3 py-1 rounded-full bg-white/10">
+              {galleryImages.length > 0 ? `${currentLightboxIndex + 1} / ${galleryImages.length}` : ''}
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsLightboxOpen(false)}
+              className="w-11 h-11 bg-white/10 hover:bg-white/25 text-white rounded-full flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Close Lightbox"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          {/* Main Image Area with Prev/Next Arrows */}
           <div
-            className="w-full h-full max-w-7xl max-h-[90vh] p-4 sm:p-12 flex items-center justify-center"
-            onClick={(e) => e.stopPropagation()} // prevent click from closing when clicking image
+            className="relative flex-1 w-full max-w-7xl mx-auto flex items-center justify-center min-h-0 my-3"
+            onClick={(e) => e.stopPropagation()}
           >
+            {galleryImages.length > 1 && (
+              <button
+                type="button"
+                onClick={showPrevLightboxImage}
+                aria-label="Previous image"
+                className="absolute left-1 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+            )}
+
             <OptimizedImage
               src={zoomedImage}
-              alt="Zoomed Product"
-              className="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl animate-[fadeIn_0.3s_ease-out]"
+              alt={`${product.name} - view ${currentLightboxIndex + 1}`}
+              className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl animate-[fadeIn_0.25s_ease-out]"
               onClick={(e) => e.stopPropagation()}
               width={1200}
               sizes="(max-width: 1280px) 100vw, 1200px"
             />
+
+            {galleryImages.length > 1 && (
+              <button
+                type="button"
+                onClick={showNextLightboxImage}
+                aria-label="Next image"
+                className="absolute right-1 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            )}
           </div>
+
+          {/* Bottom Thumbnail Strip */}
+          {galleryImages.length > 1 && (
+            <div
+              className="w-full max-w-4xl mx-auto shrink-0 flex items-center justify-center gap-2.5 overflow-x-auto py-2 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {galleryImages.map((img, idx) => {
+                const isActive = img === zoomedImage;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setZoomedImage(img)}
+                    aria-label={`View image ${idx + 1}`}
+                    aria-current={isActive ? 'true' : undefined}
+                    className={`w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer bg-white ${
+                      isActive
+                        ? 'border-[#0EA5E9] ring-2 ring-[#0EA5E9]/50 scale-105 opacity-100'
+                        : 'border-white/25 opacity-60 hover:opacity-100 hover:border-white/60'
+                    }`}
+                  >
+                    <OptimizedImage
+                      src={img}
+                      alt={`${product.name} thumbnail ${idx + 1}`}
+                      width={120}
+                      sizes="64px"
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
