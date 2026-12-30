@@ -293,12 +293,28 @@ function ProductDetailPage() {
     }
   }
 
+  const reviewCount = reviews.length;
+  const ratingValue =
+    reviewCount > 0
+      ? reviews.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / reviewCount
+      : 0;
+
   return (
     <PageTransition>
       <SEO
         title={product.name}
         description={product.description}
-        image={product.image || '/images/hero/hero-1-bunk-bed.webp'}
+        image={product.image || '/og-default.jpg'}
+        productSchema={{
+          name: product.name,
+          description: product.description,
+          images: galleryImages,
+          price: product.price,
+          category: product.category,
+          stock: product.stock,
+          reviewCount,
+          ratingValue,
+        }}
       />
       <section className="bg-bg section-y">
         <div className="site-container">
