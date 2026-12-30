@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 
-function Testimonials() {
-  const [testimonials, setTestimonials] = useState([]);
+function Testimonials({ initialReviews }) {
+  const hasBundle = Array.isArray(initialReviews);
+  const [testimonials, setTestimonials] = useState(() => (hasBundle ? initialReviews : []));
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  const [totalPages, setTotalPages] = useState(hasBundle && initialReviews.length >= 6 ? 2 : 1);
   const [loading, setLoading] = useState(false);
 
   const getInitialLimit = () => (window.innerWidth < 768 ? 3 : 6);
@@ -14,6 +15,13 @@ function Testimonials() {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  useEffect(() => {
+    if (Array.isArray(initialReviews)) {
+      setTestimonials(initialReviews.slice(0, limit));
+      setTotalPages(initialReviews.length >= limit ? 2 : 1);
+    }
+  }, [initialReviews, limit]);
 
   const fetchReviews = async (pageNum, currentReviews = []) => {
     try {
@@ -36,10 +44,11 @@ function Testimonials() {
   };
 
   useEffect(() => {
+    if (hasBundle) return;
     setPage(1);
     fetchReviews(1, []);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [limit]);
+  }, [limit, hasBundle]);
 
   const handleLoadMore = () => {
     if (page < totalPages) {

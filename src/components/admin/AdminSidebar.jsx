@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingCart, MessageSquare, Package, FolderTree, Star, PenTool, Settings, LogOut, X } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 
@@ -58,16 +57,6 @@ function AdminSidebar({ activeTab, setActiveTab, isOpen, onClose }) {
                 : 'text-text hover:bg-bg-alt hover:text-primary'
             }`}
           >
-            {/* Background highlight animation */}
-            {activeTab === tab.id && (
-              <motion.div 
-                layoutId="activeTabBg" 
-                className="absolute inset-0 bg-primary/10 rounded-xl"
-                initial={false}
-                transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              />
-            )}
-            
             <div className="flex items-center gap-3 relative z-10">
               <tab.icon size={20} className={activeTab === tab.id ? 'text-primary' : 'text-text-light group-hover:text-primary'} />
               <span>{tab.label}</span>
@@ -96,46 +85,32 @@ function AdminSidebar({ activeTab, setActiveTab, isOpen, onClose }) {
       </aside>
 
       {/* Logout Confirmation Modal - Rendered outside aside to prevent transform cropping */}
-      <AnimatePresence>
-        {showLogoutModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-              onClick={() => setShowLogoutModal(false)}
-            />
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-bg-card p-6 rounded-2xl shadow-xl w-full max-w-sm border border-border z-10"
-            >
-              <h3 className="text-xl font-bold text-text mb-2">Confirm Logout</h3>
-              <p className="text-text-light mb-6">Are you sure you want to log out of the admin panel?</p>
-              
-              <div className="flex items-center gap-3 justify-end">
-                <button
-                  onClick={() => setShowLogoutModal(false)}
-                  className="px-4 py-2 font-bold text-text hover:bg-bg-alt rounded-lg transition-colors cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={() => {
-                    localStorage.removeItem('adminToken');
-                    window.location.href = '/'; // Redirect to customer panel on logout
-                  }}
-                  className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-colors cursor-pointer"
-                >
-                  Yes, Logout
-                </button>
-              </div>
-            </motion.div>
+      {showLogoutModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-fade-in" onClick={() => setShowLogoutModal(false)} />
+          <div className="relative bg-bg-card p-6 rounded-2xl shadow-xl w-full max-w-sm border border-border z-10 animate-modal-in">
+            <h3 className="text-xl font-bold text-text mb-2">Confirm Logout</h3>
+            <p className="text-text-light mb-6">Are you sure you want to log out of the admin panel?</p>
+            <div className="flex items-center gap-3 justify-end">
+              <button
+                onClick={() => setShowLogoutModal(false)}
+                className="px-4 py-2 font-bold text-text hover:bg-bg-alt rounded-lg transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  localStorage.removeItem('adminToken');
+                  window.location.href = '/';
+                }}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-colors cursor-pointer"
+              >
+                Yes, Logout
+              </button>
+            </div>
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </>
   );
 }

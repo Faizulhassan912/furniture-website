@@ -77,6 +77,7 @@ router.put('/:type', protect, admin, async (req, res) => {
     }
 
     invalidateCachePrefix(`${CONTENT_CACHE_PREFIX}${type}`);
+    invalidateCachePrefix('home:');
     res.json(content);
   } catch (error) {
     res.status(400).json({ message: 'Error saving content' });

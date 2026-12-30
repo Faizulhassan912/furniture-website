@@ -22,15 +22,24 @@ const fallbackFaqs = [
   }
 ];
 
-function FAQSection() {
+function FAQSection({ initialFaqData }) {
+  const hasBundle = Boolean(initialFaqData && Array.isArray(initialFaqData.faqs) && initialFaqData.faqs.length > 0);
   const [openIndex, setOpenIndex] = useState(0);
-  const [faqData, setFaqData] = useState({
-    faqs: fallbackFaqs,
-    mainTitle: 'Frequently Asked Questions',
-    mainSubtitle: 'Everything you need to know about our furniture and delivery.'
-  });
+  const [faqData, setFaqData] = useState(() =>
+    hasBundle
+      ? initialFaqData
+      : {
+          faqs: fallbackFaqs,
+          mainTitle: 'Frequently Asked Questions',
+          mainSubtitle: 'Everything you need to know about our furniture and delivery.',
+        }
+  );
 
   useEffect(() => {
+    if (initialFaqData && Array.isArray(initialFaqData.faqs) && initialFaqData.faqs.length > 0) {
+      setFaqData(initialFaqData);
+      return;
+    }
     const fetchFaq = async () => {
       try {
         const res = await fetch('/api/content/faq');
@@ -43,7 +52,7 @@ function FAQSection() {
       }
     };
     fetchFaq();
-  }, []);
+  }, [initialFaqData]);
 
   const allFaqs = Array.isArray(faqData.faqs) ? faqData.faqs : [];
   const visibleFaqs = allFaqs.slice(0, HOME_FAQ_LIMIT);

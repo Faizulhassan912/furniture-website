@@ -1,22 +1,18 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import ConfirmModal from '../../ui/ConfirmModal';
 import AlertModal from '../../ui/AlertModal';
 import ProductToolbar from './products/ProductToolbar';
 import ProductTable from './products/ProductTable';
 import ProductFormModal from './products/ProductFormModal';
-import {
-  ADMIN_PAGE_SIZE,
-  EMPTY_FORM,
-  toggleBadgeList,
-  buildProductFormData,
-} from './products/productFormUtils';
+import { ADMIN_PAGE_SIZE, EMPTY_FORM, toggleBadgeList, buildProductFormData } from './products/productFormUtils';
 import { resolveProductBadges } from '../../../constants/productBadges';
 
 function ProductsTab() {
   const [products, setProducts] = useState([]);
+  const [totalProducts, setTotalProducts] = useState(0);
   const [categories, setCategories] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [visibleCount, setVisibleCount] = useState(ADMIN_PAGE_SIZE);
+  const [page, setPage] = useState(1);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
@@ -36,16 +32,36 @@ function ProductsTab() {
   const badgeToastTimerRef = useRef(null);
 
   useEffect(() => {
-    Promise.all([fetch('/api/products'), fetch('/api/categories')])
-      .then(async ([prodRes, catRes]) => {
-        const [prodData, catData] = await Promise.all([prodRes.json(), catRes.json()]);
-        setProducts(Array.isArray(prodData) ? prodData : []);
-        setCategories(Array.isArray(catData) ? catData : []);
-      })
-      .catch((error) => console.error('Error fetching data:', error))
-      .finally(() => setIsLoading(false));
+    fetch('/api/categories')
+      .then((res) => res.json())
+      .then((catData) => setCategories(Array.isArray(catData) ? catData : []))
+      .catch((error) => console.error('Error fetching categories:', error));
     return () => { if (badgeToastTimerRef.current) clearTimeout(badgeToastTimerRef.current); };
   }, []);
+
+  const fetchProductPage = useCallback(async (pageNum, append = false) => {
+    if (append) setIsLoadingMore(true);
+    else setIsLoading(true);
+    try {
+      const qs = new URLSearchParams({ page: String(pageNum), limit: String(ADMIN_PAGE_SIZE), sort: 'newest' });
+      const activeCat = filterSubCategory !== 'All' ? filterSubCategory : filterParentCategory;
+      if (activeCat && activeCat !== 'All') qs.set('category', activeCat);
+      if (filterBadge !== 'all' && filterBadge !== 'none') qs.set('badge', filterBadge);
+      const res = await fetch(`/api/products?${qs.toString()}`);
+      const data = await res.json();
+      const list = Array.isArray(data?.products) ? data.products : Array.isArray(data) ? data : [];
+      const filteredList = filterBadge === 'none' ? list.filter((p) => resolveProductBadges(p).length === 0) : list;
+      setProducts((prev) => (append ? [...prev, ...filteredList] : filteredList));
+      setTotalProducts(typeof data?.total === 'number' ? data.total : filteredList.length);
+    } catch (error) {
+      console.error('Error fetching products:', error);
+    } finally {
+      setIsLoading(false);
+      setIsLoadingMore(false);
+    }
+  }, [filterParentCategory, filterSubCategory, filterBadge]);
+
+  useEffect(() => { setPage(1); fetchProductPage(1, false); }, [fetchProductPage]);
 
   useEffect(() => {
     if (!quickEditId) return;
@@ -55,8 +71,6 @@ function ProductsTab() {
     document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
   }, [quickEditId]);
-
-  useEffect(() => { setVisibleCount(ADMIN_PAGE_SIZE); }, [filterParentCategory, filterSubCategory, filterBadge]);
 
   const showAlert = (title, message, type = 'error') => setAlertModal({ isOpen: true, title, message, type });
   const showBadgeFeedback = (type, text) => {
@@ -70,10 +84,9 @@ function ProductsTab() {
     setConfirmModal({ isOpen: false, id: null });
     try {
       const res = await fetch(`/api/products/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${localStorage.getItem('adminToken')}` },
+        method: 'DELETE', headers: { Authorization: `Bearer ${localStorage.getItem('adminToken')}` },
       });
-      if (res.ok) setProducts((prev) => prev.filter((p) => p._id !== id));
+      if (res.ok) { setProducts((prev) => prev.filter((p) => p._id !== id)); setTotalProducts((t) => Math.max(0, t - 1)); }
       else showAlert('Error', 'Failed to delete product');
     } catch { showAlert('Error', 'An error occurred while deleting'); }
   };
@@ -135,7 +148,8 @@ function ProductsTab() {
       });
       const data = await res.json();
       if (res.ok) {
-        setProducts((prev) => (editingProduct ? prev.map((p) => (p._id === data._id ? data : p)) : [data, ...prev]));
+        if (editingProduct) setProducts((prev) => prev.map((p) => (p._id === data._id ? data : p)));
+        else { setProducts((prev) => [data, ...prev]); setTotalProducts((t) => t + 1); }
         setIsModalOpen(false);
       } else showAlert('Error', data.message || 'Error saving product');
     } catch { showAlert('Error', 'An error occurred while saving.'); } finally { setIsSaving(false); }
@@ -164,15 +178,6 @@ function ProductsTab() {
     } catch { showAlert('Error', 'Failed to connect to AI service.'); } finally { setIsLoadingAI(false); }
   };
 
-  const filteredProducts = products.filter((p) => {
-    const catObj = categories.find((c) => c.name === p.category);
-    const pCat = catObj && catObj.parent !== 'None' ? catObj.parent : catObj?.name || p.category;
-    const pBadges = resolveProductBadges(p);
-    return (filterParentCategory === 'All' || pCat === filterParentCategory)
-      && (filterSubCategory === 'All' || p.category === filterSubCategory)
-      && (filterBadge === 'all' || (filterBadge === 'none' ? pBadges.length === 0 : pBadges.includes(filterBadge)));
-  });
-
   const badgeSummaryCounts = products.reduce((acc, p) => {
     resolveProductBadges(p).forEach((b) => { if (acc[b] !== undefined) acc[b] += 1; });
     return acc;
@@ -182,15 +187,15 @@ function ProductsTab() {
   return (
     <div className="space-y-6">
       <ProductToolbar
-        filteredCount={filteredProducts.length} badgeSummaryCounts={badgeSummaryCounts} categories={categories}
+        filteredCount={totalProducts} badgeSummaryCounts={badgeSummaryCounts} categories={categories}
         filterParentCategory={filterParentCategory} onParentCategoryChange={(v) => { setFilterParentCategory(v); setFilterSubCategory('All'); }}
         filterSubCategory={filterSubCategory} onSubCategoryChange={setFilterSubCategory} filterBadge={filterBadge} onBadgeChange={setFilterBadge}
         overflowBadges={overflowBadges} badgeToast={badgeToast} onAddProduct={openAddModal}
       />
       <ProductTable
-        isLoading={isLoading} displayedProducts={filteredProducts.slice(0, visibleCount)} filteredCount={filteredProducts.length}
-        pageSize={ADMIN_PAGE_SIZE} hasMoreProducts={visibleCount < filteredProducts.length} isLoadingMore={isLoadingMore}
-        onLoadMore={() => { setIsLoadingMore(true); setTimeout(() => { setVisibleCount((p) => p + ADMIN_PAGE_SIZE); setIsLoadingMore(false); }, 150); }}
+        isLoading={isLoading} displayedProducts={products} filteredCount={totalProducts}
+        pageSize={ADMIN_PAGE_SIZE} hasMoreProducts={products.length < totalProducts} isLoadingMore={isLoadingMore}
+        onLoadMore={() => { const next = page + 1; setPage(next); fetchProductPage(next, true); }}
         quickEditId={quickEditId} setQuickEditId={setQuickEditId} quickPopoverRef={quickPopoverRef}
         savingBadgeId={savingBadgeId} onQuickBadgeToggle={handleQuickBadgeToggle} onEdit={openEditModal} onDelete={(id) => setConfirmModal({ isOpen: true, id })}
       />

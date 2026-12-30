@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle } from 'lucide-react';
 import { useSettings } from '../../../context/SettingsContext';
 import { validateMapsLink, extractAndValidateMapsEmbed } from '../../../utils/location';
@@ -128,18 +127,13 @@ function SettingsTab() {
 
   return (
     <div className="space-y-6 relative">
-      <AnimatePresence>
-        {showToast && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className={`absolute top-0 right-0 z-50 ${isError ? 'bg-red-500' : 'bg-green-500'} text-white px-6 py-3 rounded-xl font-bold shadow-lg flex items-center gap-2`}
-          >
-            {!isError && <CheckCircle size={20} />} {toastMessage}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {showToast && (
+        <div
+          className={`absolute top-0 right-0 z-50 animate-modal-in ${isError ? 'bg-red-500' : 'bg-green-500'} text-white px-6 py-3 rounded-xl font-bold shadow-lg flex items-center gap-2`}
+        >
+          {!isError && <CheckCircle size={20} />} {toastMessage}
+        </div>
+      )}
 
       <div className="bg-bg-card p-4 md:p-6 rounded-2xl md:rounded-3xl shadow-sm border border-border">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 md:mb-6 pb-4 border-b border-border gap-4">

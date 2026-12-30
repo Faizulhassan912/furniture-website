@@ -3,6 +3,10 @@ import Review from '../_models/Review.js';
 import { protect, admin } from '../_middleware/auth.js';
 import { createPublicFormLimiter } from '../_middleware/rateLimiters.js';
 import { isHoneypotTriggered, hasHtmlTags } from '../_utils/formValidation.js';
+import { getCache, setCache, invalidateCachePrefix } from '../_utils/apiCache.js';
+
+const REVIEW_CACHE_PREFIX = 'reviews:';
+const REVIEW_CACHE_TTL_MS = 60_000;
 
 const router = express.Router();
 const reviewLimiter = createPublicFormLimiter();
@@ -18,26 +22,35 @@ const requireAdminForAll = (req, res, next) => {
 // Get all reviews (Admin gets all via ?all=true, public gets only approved)
 router.get('/', requireAdminForAll, async (req, res) => {
   try {
-    const filter = req.query.all === 'true' ? {} : { status: 'Approved' };
-
+    const isAdminQuery = req.query.all === 'true';
+    const filter = isAdminQuery ? {} : { status: 'Approved' };
     const page = parseInt(req.query.page, 10) || 1;
     const limit = Math.min(parseInt(req.query.limit, 10) || 10, 100);
     const startIndex = (page - 1) * limit;
 
-    const total = await Review.countDocuments(filter);
+    if (!isAdminQuery) {
+      const cacheKey = `${REVIEW_CACHE_PREFIX}${page}:${limit}`;
+      const cached = getCache(cacheKey);
+      if (cached !== undefined) {
+        res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+        return res.json(cached);
+      }
+      const [total, reviews] = await Promise.all([
+        Review.countDocuments(filter),
+        Review.find(filter).select('-__v').sort({ createdAt: -1 }).skip(startIndex).limit(limit).lean(),
+      ]);
+      const payload = { reviews, page, limit, totalPages: Math.ceil(total / limit), total };
+      setCache(cacheKey, payload, REVIEW_CACHE_TTL_MS);
+      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      return res.json(payload);
+    }
 
-    const reviews = await Review.find(filter)
-      .sort({ createdAt: -1 })
-      .skip(startIndex)
-      .limit(limit);
+    const [total, reviews] = await Promise.all([
+      Review.countDocuments(filter),
+      Review.find(filter).select('-__v').sort({ createdAt: -1 }).skip(startIndex).limit(limit).lean(),
+    ]);
 
-    res.json({
-      reviews,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-      total,
-    });
+    res.json({ reviews, page, limit, totalPages: Math.ceil(total / limit), total });
   } catch (error) {
     res.status(500).json({ message: 'Server Error' });
   }
@@ -105,6 +118,8 @@ router.put('/:id', protect, admin, async (req, res) => {
       if (req.body.showOnHome !== undefined) review.showOnHome = req.body.showOnHome;
 
       const updatedReview = await review.save();
+      invalidateCachePrefix(REVIEW_CACHE_PREFIX);
+      invalidateCachePrefix('home:');
       res.json(updatedReview);
     } else {
       res.status(404).json({ message: 'Review not found' });
@@ -120,6 +135,8 @@ router.delete('/:id', protect, admin, async (req, res) => {
     const review = await Review.findById(req.params.id);
     if (review) {
       await review.deleteOne();
+      invalidateCachePrefix(REVIEW_CACHE_PREFIX);
+      invalidateCachePrefix('home:');
       res.json({ message: 'Review removed' });
     } else {
       res.status(404).json({ message: 'Review not found' });

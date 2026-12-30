@@ -1,92 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, LayoutGrid, BedDouble } from 'lucide-react';
-import { optimizeCloudinaryUrl, getCloudinarySrcSet } from '../../utils/imageOptimizer';
-
-// Set to `false` so images uploaded via Admin Panel -> Categories take priority
-// (local optimized WebPs remain as automatic fallback if a DB image is empty or broken).
-const USE_LOCAL_CATEGORY_IMAGES = false;
-
-const CORE_CATEGORY_CONFIG = [
-  {
-    key: 'bunk-beds',
-    order: 0,
-    matcher: /bunk\s*beds?/i,
-    localImage: '/images/categories/bunk-beds.webp',
-    alt: 'Kids bunk bed in a bright room',
-    fallbackName: 'Bunk Beds',
-  },
-  {
-    key: 'car-beds',
-    order: 1,
-    matcher: /car\s*beds?/i,
-    localImage: '/images/categories/car-beds.webp',
-    alt: 'Kids race car bed in a bright room',
-    fallbackName: 'Car Beds',
-  },
-  {
-    key: 'babycots',
-    order: 2,
-    matcher: /baby\s*cots?|cribs?/i,
-    localImage: '/images/categories/babycots.webp',
-    alt: 'Convertible kids babycot with drawers in a bright room',
-    fallbackName: 'Babycots',
-  },
-  {
-    key: 'study-tables',
-    order: 3,
-    matcher: /study\s*(tables?|desks?)/i,
-    localImage: '/images/categories/study-tables.webp',
-    alt: 'Kids study table with shelves and chairs in a bright room',
-    fallbackName: 'Study Table',
-  },
-  {
-    key: 'wardrobes',
-    order: 4,
-    matcher: /wardrobes?|almirahs?|almary/i,
-    localImage: '/images/categories/wardrobes.webp',
-    alt: 'Colorful kids wardrobe in a sunlit room',
-    fallbackName: 'Wardrobe',
-  },
-];
-
-function getCoreConfig(name = '') {
-  return CORE_CATEGORY_CONFIG.find((cfg) => cfg.matcher.test(name.trim())) || null;
-}
-
-function isBrokenKnownPath(url = '') {
-  if (!url || typeof url !== 'string') return true;
-  const trimmed = url.trim();
-  if (!trimmed) return true;
-  if (trimmed.includes('/images/placeholder.jpg') || trimmed.includes('/images/placeholder.svg')) return true;
-  return /\/images\/(bunk-bed|car-bed|baby-cot|almary|single-bed)-[12]\.(jpg|webp)/i.test(trimmed);
-}
-
-function buildCategoryCardData(cat) {
-  const core = getCoreConfig(cat.name);
-  const rawDbImage = !isBrokenKnownPath(cat.image) ? optimizeCloudinaryUrl(cat.image, 800) : '';
-  const dbSrcSet = !isBrokenKnownPath(cat.image) ? getCloudinarySrcSet(cat.image, [400, 600, 800]) : undefined;
-  const localImage = core?.localImage || '';
-  const localSrcSet = localImage
-    ? `${localImage.replace(/\.webp$/, '-600.webp')} 600w, ${localImage} 1200w`
-    : undefined;
-
-  const candidates = [];
-  if (USE_LOCAL_CATEGORY_IMAGES) {
-    if (localImage) candidates.push({ src: localImage, srcSet: localSrcSet });
-    if (rawDbImage) candidates.push({ src: rawDbImage, srcSet: dbSrcSet });
-  } else {
-    if (rawDbImage) candidates.push({ src: rawDbImage, srcSet: dbSrcSet });
-    if (localImage) candidates.push({ src: localImage, srcSet: localSrcSet });
-  }
-
-  return {
-    name: cat.name,
-    order: core ? core.order : 100,
-    alt: core ? core.alt : `${cat.name} kids furniture in a bright room`,
-    candidates,
-  };
-}
+import { FALLBACK_CATEGORIES, buildCategoryCardData } from './categoryConfig';
 
 function CategoryCard({ category }) {
   const [candidateIdx, setCandidateIdx] = useState(0);
@@ -98,10 +13,6 @@ function CategoryCard({ category }) {
 
   const activeCandidate = category.candidates[candidateIdx] || null;
   const currentSrc = activeCandidate?.src || '';
-
-  const handleImageError = () => {
-    setCandidateIdx((prev) => prev + 1);
-  };
 
   return (
     <Link
@@ -120,7 +31,7 @@ function CategoryCard({ category }) {
             loading="lazy"
             decoding="async"
             sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
-            onError={handleImageError}
+            onError={() => setCandidateIdx((prev) => prev + 1)}
             className="w-full h-full object-cover transition-transform duration-[400ms] ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
@@ -130,15 +41,9 @@ function CategoryCard({ category }) {
           </div>
         )}
       </div>
-
       <div className="p-3 md:p-3.5 flex items-center justify-between gap-2 mt-auto">
-        <h3 className="font-heading font-bold text-[#1E293B] text-[0.95rem] md:text-[1.05rem] leading-tight">
-          {category.name}
-        </h3>
-        <span
-          className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-[#F59E0B] text-[#0F172A] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-          aria-hidden="true"
-        >
+        <h3 className="font-heading font-bold text-[#1E293B] text-[0.95rem] md:text-[1.05rem] leading-tight">{category.name}</h3>
+        <span className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-[#F59E0B] text-[#0F172A] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" aria-hidden="true">
           <ArrowRight className="w-3.5 h-3.5 md:w-4 md:h-4" />
         </span>
       </div>
@@ -146,78 +51,68 @@ function CategoryCard({ category }) {
   );
 }
 
-const FALLBACK_CATEGORIES = CORE_CATEGORY_CONFIG.map((cfg) => ({
-  name: cfg.fallbackName,
-  image: cfg.localImage,
-}));
+function CategoriesShowcase({ title, subtitle, initialCategories }) {
+  const mapActiveParents = (list) =>
+    list
+      .filter((c) => c.status === 'Active' && (c.parent === 'None' || !c.parent))
+      .map(buildCategoryCardData)
+      .sort((a, b) => a.order - b.order);
 
-function CategoriesShowcase({ title, subtitle }) {
-  const [categories, setCategories] = useState(() =>
-    FALLBACK_CATEGORIES.map(buildCategoryCardData)
-  );
+  const [categories, setCategories] = useState(() => {
+    if (Array.isArray(initialCategories) && initialCategories.length > 0) {
+      return mapActiveParents(initialCategories);
+    }
+    return null;
+  });
 
   useEffect(() => {
+    if (Array.isArray(initialCategories) && initialCategories.length > 0) {
+      setCategories(mapActiveParents(initialCategories));
+      return;
+    }
     let isMounted = true;
-    const fetchCategories = async () => {
-      try {
-        const res = await fetch('/api/categories');
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!Array.isArray(data) || !isMounted) return;
-
-        const activeParents = data.filter(
-          (c) => c.status === 'Active' && (c.parent === 'None' || !c.parent)
-        );
-        if (activeParents.length === 0) return;
-
-        const mapped = activeParents
-          .map(buildCategoryCardData)
-          .sort((a, b) => a.order - b.order);
-
-        setCategories(mapped);
-      } catch (error) {
-        console.error('Error fetching categories:', error);
-      }
-    };
-    fetchCategories();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+    fetch('/api/categories')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!isMounted) return;
+        const mapped = Array.isArray(data) ? mapActiveParents(data) : [];
+        setCategories(mapped.length > 0 ? mapped : FALLBACK_CATEGORIES.map(buildCategoryCardData));
+      })
+      .catch(() => {
+        if (isMounted) setCategories(FALLBACK_CATEGORIES.map(buildCategoryCardData));
+      });
+    return () => { isMounted = false; };
+  }, [initialCategories]);
 
   return (
     <section className="section-y bg-gradient-to-b from-white to-[#F0F9FF]">
       <div className="site-container">
         <div className="text-center max-w-3xl mx-auto mb-6 md:mb-8">
-          <h2 className="text-3xl sm:text-4xl font-bold text-[#1E293B] font-heading">
-            {title || 'Explore by Category'}
-          </h2>
+          <h2 className="text-3xl sm:text-4xl font-bold text-[#1E293B] font-heading">{title || 'Explore by Category'}</h2>
           <div className="w-16 h-1 bg-[#F59E0B] rounded-full mx-auto mt-3" aria-hidden="true" />
           <p className="mt-3 text-base sm:text-lg text-[#475569]">
-            {subtitle ||
-              "From magical car beds to functional study desks, find the perfect piece for every corner of your child's room."}
+            {subtitle || "From magical car beds to functional study desks, find the perfect piece for every corner of your child's room."}
           </p>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 card-grid-gap">
-          {categories.map((category) => (
-            <CategoryCard key={category.name} category={category} />
-          ))}
+          {categories === null
+            ? [1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="bg-white rounded-[24px] overflow-hidden border border-[#E0F2FE] animate-pulse">
+                  <div className="aspect-[4/3] w-full bg-[#E0F2FE]/60" />
+                  <div className="p-3.5 h-12" />
+                </div>
+              ))
+            : categories.map((category) => <CategoryCard key={category.name} category={category} />)}
 
-          {/* All Products Tile — always last */}
           <div className="flex flex-col justify-between h-full rounded-[24px] p-4 md:p-5 bg-gradient-to-br from-[#0EA5E9] to-[#38BDF8] text-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:translate-y-0">
             <div>
               <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-white/20 flex items-center justify-center mb-2.5 md:mb-3">
                 <LayoutGrid className="w-4 h-4 md:w-5 md:h-5 text-white" aria-hidden="true" />
               </div>
-              <h3 className="font-heading font-bold text-base sm:text-lg md:text-xl leading-snug text-white">
-                All Products
-              </h3>
-              <p className="mt-1 md:mt-1.5 text-xs sm:text-sm text-white/95 leading-relaxed">
-                Browse every design in our collection.
-              </p>
+              <h3 className="font-heading font-bold text-base sm:text-lg md:text-xl leading-snug text-white">All Products</h3>
+              <p className="mt-1 md:mt-1.5 text-xs sm:text-sm text-white/95 leading-relaxed">Browse every design in our collection.</p>
             </div>
-
             <div className="mt-3 md:mt-4">
               <Link
                 to="/collection"

@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
 import Layout from './components/layout/Layout';
 import { SettingsProvider } from './context/SettingsContext';
 import { CartProvider } from './context/CartContext';
@@ -45,8 +44,7 @@ function App() {
     <SettingsProvider>
       <CartProvider>
         <Suspense fallback={<PageLoader />}>
-          <AnimatePresence mode="wait">
-            <Routes location={location} key={location.pathname}>
+          <Routes location={location} key={location.pathname}>
               {/* Admin Routes (No Header/Footer) */}
               <Route path="/faizi-portal" element={<AdminLogin />} />
               <Route path="/faizi-portal/dashboard" element={<AdminDashboard />} />
@@ -66,8 +64,7 @@ function App() {
                 <Route path="order-confirmation/:orderNumber" element={<OrderConfirmationPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
-            </Routes>
-          </AnimatePresence>
+          </Routes>
         </Suspense>
         {!isAdminRoute && (
           <Suspense fallback={null}>

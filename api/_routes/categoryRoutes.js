@@ -46,6 +46,7 @@ router.post('/', protect, admin, upload.single('image'), async (req, res) => {
 
     const createdCategory = await category.save();
     invalidateCachePrefix('categories:');
+    invalidateCachePrefix('home:');
     res.status(201).json(createdCategory);
   } catch (error) {
     res.status(400).json({ message: 'Error creating category', error: error.message });
@@ -59,6 +60,7 @@ router.delete('/:id', protect, admin, async (req, res) => {
     if (category) {
       await category.deleteOne();
       invalidateCachePrefix('categories:');
+      invalidateCachePrefix('home:');
       res.json({ message: 'Category removed' });
     } else {
       res.status(404).json({ message: 'Category not found' });
@@ -86,6 +88,7 @@ router.put('/:id', protect, admin, upload.single('image'), async (req, res) => {
 
       const updatedCategory = await category.save();
       invalidateCachePrefix('categories:');
+      invalidateCachePrefix('home:');
       res.json(updatedCategory);
     } else {
       res.status(404).json({ message: 'Category not found' });

@@ -1,9 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import {
-  ShieldCheck,
-  Gem,
-  Palette,
-} from 'lucide-react';
+import { ShieldCheck, Gem, Palette } from 'lucide-react';
 import Button from '../components/ui/Button';
 import SEO from '../components/SEO';
 import PageTransition from '../components/layout/PageTransition';
@@ -16,6 +12,11 @@ import {
 } from '../utils/contentCleanup';
 
 const FALLBACK_STORY_IMAGE = '/images/categories/bunk-beds.webp';
+const VALUES = [
+  { icon: ShieldCheck, title: 'Safety First', desc: 'Non-toxic finishes, rounded edges, and sturdy joints in every piece we craft.' },
+  { icon: Gem, title: 'Premium Quality', desc: 'Selected materials built to handle years of everyday play, study, and sleep.' },
+  { icon: Palette, title: 'Custom Designs', desc: "Tailored dimensions, colors, and layouts built to match your child's room." },
+];
 
 function AboutPage() {
   const [aboutData, setAboutData] = useState(null);
@@ -23,136 +24,67 @@ function AboutPage() {
   const whatsappDisplay = formatWhatsAppDisplay(settings?.settings?.whatsapp);
 
   useEffect(() => {
-    const fetchAbout = async () => {
-      try {
-        const res = await fetch('/api/content/about');
-        if (res.ok) {
-          const data = await res.json();
-          setAboutData(data);
-        }
-      } catch (err) {
-        console.error('Error fetching about data:', err);
-      }
-    };
-    fetchAbout();
+    fetch('/api/content/about')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => { if (data) setAboutData(data); })
+      .catch((err) => console.error('Error fetching about data:', err));
   }, []);
 
   const candidates = useMemo(() => {
     const list = [];
-    const primary = aboutData?.image1;
-    if (primary && !isKnownBrokenLocalContentImage(primary)) {
-      list.push(primary);
-    }
+    if (aboutData?.image1 && !isKnownBrokenLocalContentImage(aboutData.image1)) list.push(aboutData.image1);
     list.push(FALLBACK_STORY_IMAGE);
     return list;
   }, [aboutData]);
 
   const [imgIndex, setImgIndex] = useState(0);
-  useEffect(() => {
-    setImgIndex(0);
-  }, [candidates]);
-
+  useEffect(() => { setImgIndex(0); }, [candidates]);
   const activeImage = candidates[imgIndex] || '';
-  const showStoryImage = Boolean(activeImage);
 
   const headerSubtitle = cleanBrandAndContactText(
-    aboutData?.subtitle ||
-      'We believe every child deserves a space that sparks joy, creativity, and safe comfort.',
+    aboutData?.subtitle || 'We believe every child deserves a space that sparks joy, creativity, and safe comfort.',
     whatsappDisplay
   );
-
-  const storyText = aboutData?.story
-    ? cleanBrandAndContactText(aboutData.story, whatsappDisplay)
-    : '';
-
-  const statsList = Array.isArray(aboutData?.stats)
-    ? aboutData.stats.filter((s) => s && (s.value || s.number) && s.label)
-    : [];
+  const storyText = aboutData?.story ? cleanBrandAndContactText(aboutData.story, whatsappDisplay) : '';
+  const statsList = Array.isArray(aboutData?.stats) ? aboutData.stats.filter((s) => s && (s.value || s.number) && s.label) : [];
 
   return (
     <PageTransition>
-      <SEO
-        title="About Us"
-        description="Learn about HappyBunk Kids Furniture and our mission to create magical, safe spaces."
-      />
+      <SEO title="About Us" description="Learn about HappyBunk Kids Furniture and our mission to create magical, safe spaces." />
+      <PageHeader breadcrumbLabel="About Us" title="Crafting Joy For Little Dreamers" titleHighlight="Little Dreamers" subtitle={headerSubtitle} />
 
-      <PageHeader
-        breadcrumbLabel="About Us"
-        title="Crafting Joy For Little Dreamers"
-        titleHighlight="Little Dreamers"
-        subtitle={headerSubtitle}
-      />
-
-      {/* (a) Our Story */}
       <section className="bg-white section-y">
         <div className="site-container">
-          <div
-            className={
-              showStoryImage
-                ? 'grid grid-cols-1 lg:grid-cols-12 gap-8 items-center'
-                : 'max-w-[820px]'
-            }
-          >
-            <div className={showStoryImage ? 'lg:col-span-7 max-w-[820px]' : ''}>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#1E293B] font-heading mb-4">
-                Our Story
-              </h2>
+          <div className={activeImage ? 'grid grid-cols-1 lg:grid-cols-12 gap-8 items-center' : 'max-w-[820px]'}>
+            <div className={activeImage ? 'lg:col-span-7 max-w-[820px]' : ''}>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#1E293B] font-heading mb-4">Our Story</h2>
               <div className="space-y-4 text-slate-600 text-base leading-relaxed whitespace-pre-line">
                 {storyText ? (
                   <p>{storyText}</p>
                 ) : (
                   <>
-                    <p>
-                      HappyBunk Kids Furniture was born from a simple idea: children&apos;s
-                      furniture should be as imaginative as the kids who use it. Parents wanted
-                      unique, safe, and durable pieces that fit their rooms instead of generic
-                      off-the-shelf items.
-                    </p>
-                    <p>
-                      Every piece we create is built to order with sturdy wood construction,
-                      rounded edges, and child-safe finishes designed to grow with your child.
-                    </p>
-                    <p>
-                      From racing bunk beds to custom study desks and wardrobes, our craftsmen in
-                      Lahore bring each family&apos;s vision to life with care and precision.
-                    </p>
+                    <p>HappyBunk Kids Furniture was born from a simple idea: children&apos;s furniture should be as imaginative as the kids who use it. Parents wanted unique, safe, and durable pieces that fit their rooms instead of generic off-the-shelf items.</p>
+                    <p>Every piece we create is built to order with sturdy wood construction, rounded edges, and child-safe finishes designed to grow with your child.</p>
+                    <p>From racing bunk beds to custom study desks and wardrobes, our craftsmen in Lahore bring each family&apos;s vision to life with care and precision.</p>
                   </>
                 )}
               </div>
             </div>
-
-            {showStoryImage && (
+            {activeImage && (
               <div className="lg:col-span-5">
                 <div className="aspect-[4/3] w-full rounded-[24px] overflow-hidden border border-[#E0F2FE] bg-[#F8FAFC] shadow-sm">
-                  <img
-                    src={activeImage}
-                    alt="HappyBunk custom kids furniture showcase"
-                    width={1200}
-                    height={900}
-                    loading="eager"
-                    decoding="async"
-                    onError={() => setImgIndex((prev) => prev + 1)}
-                    className="w-full h-full object-cover"
-                  />
+                  <img src={activeImage} alt="HappyBunk custom kids furniture showcase" width={1200} height={900} loading="eager" decoding="async" onError={() => setImgIndex((prev) => prev + 1)} className="w-full h-full object-cover" />
                 </div>
               </div>
             )}
           </div>
 
-          {/* (b) Compact stats strip — rendered ONLY when real stats exist in About content */}
           {statsList.length > 0 && (
             <div className="mt-8 pt-6 border-t border-[#E0F2FE] grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
               {statsList.map((stat, idx) => (
-                <div
-                  key={`${stat.label}-${idx}`}
-                  className="bg-[#F0F9FF] border border-[#E0F2FE] rounded-2xl px-4 py-3.5"
-                >
-                  <p className="font-heading font-bold text-2xl sm:text-3xl text-[#0EA5E9]">
-                    {stat.value ?? stat.number}
-                  </p>
-                  <p className="text-xs sm:text-sm font-medium text-slate-600 mt-0.5">
-                    {cleanBrandAndContactText(stat.label, whatsappDisplay)}
-                  </p>
+                <div key={`${stat.label}-${idx}`} className="bg-[#F0F9FF] border border-[#E0F2FE] rounded-2xl px-4 py-3.5">
+                  <p className="font-heading font-bold text-2xl sm:text-3xl text-[#0EA5E9]">{stat.value ?? stat.number}</p>
+                  <p className="text-xs sm:text-sm font-medium text-slate-600 mt-0.5">{cleanBrandAndContactText(stat.label, whatsappDisplay)}</p>
                 </div>
               ))}
             </div>
@@ -160,49 +92,22 @@ function AboutPage() {
         </div>
       </section>
 
-      {/* (c) What We Stand For */}
       <section className="bg-[#F8FAFC] section-y border-y border-[#E0F2FE]">
         <div className="site-container">
           <div className="mb-6 md:mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#1E293B] font-heading">
-              What We Stand For
-            </h2>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#1E293B] font-heading">What We Stand For</h2>
             <div className="w-14 h-1 bg-[#F59E0B] rounded-full mt-2" aria-hidden="true" />
           </div>
-
           <div className="grid grid-cols-1 md:grid-cols-3 card-grid-gap">
-            {[
-              {
-                icon: ShieldCheck,
-                title: 'Safety First',
-                desc: 'Non-toxic finishes, rounded edges, and sturdy joints in every piece we craft.',
-              },
-              {
-                icon: Gem,
-                title: 'Premium Quality',
-                desc: 'Selected materials built to handle years of everyday play, study, and sleep.',
-              },
-              {
-                icon: Palette,
-                title: 'Custom Designs',
-                desc: 'Tailored dimensions, colors, and layouts built to match your child’s room.',
-              },
-            ].map((item) => {
+            {VALUES.map((item) => {
               const Icon = item.icon;
               return (
-                <div
-                  key={item.title}
-                  className="bg-white rounded-[24px] p-6 border border-[#E0F2FE] shadow-sm"
-                >
+                <div key={item.title} className="bg-white rounded-[24px] p-6 border border-[#E0F2FE] shadow-sm">
                   <div className="w-12 h-12 rounded-2xl bg-[#F0F9FF] border border-[#E0F2FE] text-[#0EA5E9] flex items-center justify-center mb-4">
                     <Icon className="w-6 h-6" aria-hidden="true" />
                   </div>
-                  <h3 className="text-lg sm:text-xl font-bold text-[#1E293B] font-heading mb-2">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                    {item.desc}
-                  </p>
+                  <h3 className="text-lg sm:text-xl font-bold text-[#1E293B] font-heading mb-2">{item.title}</h3>
+                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed">{item.desc}</p>
                 </div>
               );
             })}
@@ -210,17 +115,12 @@ function AboutPage() {
         </div>
       </section>
 
-      {/* (e) Compact CTA Band */}
       <section className="bg-primary py-8 md:py-10">
         <div className="site-container text-center">
           <div className="max-w-2xl mx-auto">
-            <h2 className="text-2xl sm:text-3xl font-bold text-text-on-primary font-heading">
-              Explore our collection
-            </h2>
+            <h2 className="text-2xl sm:text-3xl font-bold text-text-on-primary font-heading">Explore our collection</h2>
             <div className="mt-5">
-              <Button href="/collection" variant="secondary" size="md">
-                Shop Now
-              </Button>
+              <Button href="/collection" variant="secondary" size="md">Shop Now</Button>
             </div>
           </div>
         </div>

@@ -5,15 +5,25 @@ import ProductCard from '../ui/ProductCard';
 import SkeletonCard from '../ui/SkeletonCard';
 import { useCart } from '../../context/CartContext';
 
-function BadgeShowcaseSection({ badge, title, subtitle, bgClass = 'bg-white' }) {
+function BadgeShowcaseSection({ badge, title, subtitle, bgClass = 'bg-white', initialProducts }) {
   const { addToCart } = useCart();
+  const hasBundle = Array.isArray(initialProducts);
   const sentinelRef = useRef(null);
   const [hasEntered, setHasEntered] = useState(
-    () => typeof window === 'undefined' || typeof IntersectionObserver === 'undefined'
+    () => hasBundle || typeof window === 'undefined' || typeof IntersectionObserver === 'undefined'
   );
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState(() => (hasBundle ? initialProducts.slice(0, 8) : []));
+  const [loading, setLoading] = useState(!hasBundle);
   const [hasFailed, setHasFailed] = useState(false);
+
+  // Update when bundle arrives after mount
+  useEffect(() => {
+    if (Array.isArray(initialProducts)) {
+      setProducts(initialProducts.slice(0, 8));
+      setLoading(false);
+      setHasEntered(true);
+    }
+  }, [initialProducts]);
 
   // Trigger fetch only when section approaches viewport
   useEffect(() => {
@@ -35,9 +45,9 @@ function BadgeShowcaseSection({ badge, title, subtitle, bgClass = 'bg-white' }) 
     return () => observer.disconnect();
   }, [hasEntered]);
 
-  // Fetch up to 8 newest products matching the badge
+  // Fetch up to 8 newest products matching the badge (skipped when provided by /api/home-bundle)
   useEffect(() => {
-    if (!hasEntered || !badge) return;
+    if (hasBundle || !hasEntered || !badge) return;
     const controller = new AbortController();
 
     const loadProducts = async () => {
@@ -76,7 +86,7 @@ function BadgeShowcaseSection({ badge, title, subtitle, bgClass = 'bg-white' }) 
 
     loadProducts();
     return () => controller.abort();
-  }, [hasEntered, badge]);
+  }, [hasBundle, hasEntered, badge]);
 
   // Before approaching viewport, keep lightweight sentinel without heading/empty gap
   if (!hasEntered) {

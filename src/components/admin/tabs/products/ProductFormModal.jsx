@@ -1,4 +1,3 @@
-import { motion, AnimatePresence } from 'framer-motion';
 import { X, UploadCloud, Loader2, Check } from 'lucide-react';
 import { PRODUCT_BADGES, MAX_PRODUCT_BADGES } from '../../../../constants/productBadges';
 
@@ -11,15 +10,12 @@ function ProductFormModal({
 }) {
   const setField = (key) => (e) => setFormData({ ...formData, [key]: e.target.value });
 
+  if (!isOpen) return null;
+
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
-            className="bg-bg-card w-full max-w-3xl rounded-3xl shadow-2xl relative z-10 border border-border flex flex-col max-h-[90vh]"
-          >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div onClick={onClose} className="absolute inset-0 bg-black/40 backdrop-blur-sm animate-fade-in" />
+      <div className="bg-bg-card w-full max-w-3xl rounded-3xl shadow-2xl relative z-10 border border-border flex flex-col max-h-[90vh] animate-modal-in">
             <div className="p-4 md:p-6 border-b border-border flex justify-between items-center">
               <h3 className="text-lg md:text-xl font-bold text-text">{editingProduct ? 'Edit Product' : 'Add New Product'}</h3>
               <button type="button" onClick={onClose} className="text-text-light hover:text-red-500 cursor-pointer p-1 rounded-lg hover:bg-red-50 transition-colors">
@@ -146,10 +142,8 @@ function ProductFormModal({
                 </button>
               </div>
             </form>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+      </div>
+    </div>
   );
 }
 

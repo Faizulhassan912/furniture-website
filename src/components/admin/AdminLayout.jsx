@@ -1,5 +1,4 @@
 import AdminSidebar from './AdminSidebar';
-import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect, useRef } from 'react';
 import { User, Menu, Settings, LogOut, ChevronDown } from 'lucide-react';
 
@@ -62,55 +61,39 @@ function AdminLayout({ activeTab, setActiveTab, children }) {
                 <ChevronDown size={16} className={`hidden md:block text-text-light transition-transform duration-200 ${isUserDropdownOpen ? 'rotate-180' : ''}`} />
               </button>
 
-              <AnimatePresence>
-                {isUserDropdownOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.95 }}
-                    transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-full mt-2 w-52 bg-bg-card border border-border rounded-xl shadow-xl overflow-hidden z-50"
-                  >
-                    <div className="p-3 border-b border-border">
-                      <p className="text-sm font-bold text-text">Admin User</p>
-                      <p className="text-xs text-text-light">Super Admin</p>
-                    </div>
-                    <div className="p-1">
-                      <button
-                        onClick={() => { setActiveTab('settings'); setIsUserDropdownOpen(false); }}
-                        className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-text hover:bg-bg-alt rounded-lg transition-colors cursor-pointer"
-                      >
-                        <Settings size={16} className="text-text-light" />
-                        Settings
-                      </button>
-                      <button
-                        onClick={handleLogout}
-                        className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                      >
-                        <LogOut size={16} />
-                        Logout
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {isUserDropdownOpen && (
+                <div className="absolute right-0 top-full mt-2 w-52 bg-bg-card border border-border rounded-xl shadow-xl overflow-hidden z-50 animate-modal-in">
+                  <div className="p-3 border-b border-border">
+                    <p className="text-sm font-bold text-text">Admin User</p>
+                    <p className="text-xs text-text-light">Super Admin</p>
+                  </div>
+                  <div className="p-1">
+                    <button
+                      onClick={() => { setActiveTab('settings'); setIsUserDropdownOpen(false); }}
+                      className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-text hover:bg-bg-alt rounded-lg transition-colors cursor-pointer"
+                    >
+                      <Settings size={16} className="text-text-light" />
+                      Settings
+                    </button>
+                    <button
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                    >
+                      <LogOut size={16} />
+                      Logout
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </header>
 
         {/* Dynamic Page Content */}
         <main className="p-4 md:p-8">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
+          <div key={activeTab} className="animate-page-in">
+            {children}
+          </div>
         </main>
       </div>
     </div>

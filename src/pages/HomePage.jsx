@@ -3,14 +3,14 @@ import { MessageCircle } from 'lucide-react';
 import SectionHeading from '../components/ui/SectionHeading';
 import SEO from '../components/SEO';
 import PageTransition from '../components/layout/PageTransition';
-import { useProducts } from '../hooks/useProducts';
 import { useCart } from '../context/CartContext';
 import { useSettings } from '../context/SettingsContext';
 import { getWhatsAppUrl } from '../utils/contentCleanup';
-
 import HeroSection from '../components/home/HeroSection';
 import CategoriesShowcase from '../components/home/CategoriesShowcase';
 import BadgeShowcaseSection from '../components/home/BadgeShowcaseSection';
+import ProductCard from '../components/ui/ProductCard';
+import { DEFAULT_HOME_LAYOUT, REMOVED_HOME_SECTION_IDS, mergeHomeLayout } from '../utils/homeLayout';
 
 const WhyChooseUs = lazy(() => import('../components/home/WhyChooseUs'));
 const Testimonials = lazy(() => import('../components/home/Testimonials'));
@@ -19,28 +19,17 @@ const FAQSection = lazy(() => import('../components/home/FAQSection'));
 const LAZY_SECTION_IDS = new Set(['why', 'testimonials', 'faq']);
 const SectionFallback = () => <div className="min-h-[240px]" aria-hidden="true" />;
 
-import ProductCard from '../components/ui/ProductCard';
-import {
-  DEFAULT_HOME_LAYOUT,
-  REMOVED_HOME_SECTION_IDS,
-  mergeHomeLayout,
-} from '../utils/homeLayout';
-
-const FeaturedCatalog = () => {
-  const { products } = useProducts({ badge: 'featured', limit: 4, page: 1 });
+const FeaturedCatalog = ({ bundle }) => {
   const { addToCart } = useCart();
-  const featuredProducts = Array.isArray(products) ? products.slice(0, 4) : [];
+  const featuredProducts = Array.isArray(bundle?.featured) ? bundle.featured.slice(0, 4) : [];
+  if (featuredProducts.length === 0) return null;
   return (
     <section className="bg-bg section-y">
       <div className="site-container">
         <SectionHeading title="Featured Designs" subtitle="Some of our most loved creations" />
         <div className="card-grid">
           {featuredProducts.map((product) => (
-            <ProductCard
-              key={product._id || product.id}
-              product={product}
-              onAddToCart={addToCart}
-            />
+            <ProductCard key={product._id || product.id} product={product} onAddToCart={addToCart} />
           ))}
         </div>
       </div>
@@ -48,32 +37,10 @@ const FeaturedCatalog = () => {
   );
 };
 
-const NewArrivalsSection = () => (
-  <BadgeShowcaseSection
-    badge="new-arrival"
-    title="New Arrivals"
-    subtitle="Fresh designs, just added to our collection"
-    bgClass="bg-white"
-  />
-);
-
-const BestSellersSection = () => (
-  <BadgeShowcaseSection
-    badge="best-seller"
-    title="Best Sellers"
-    subtitle="The designs families love the most"
-    bgClass="bg-[#F0F9FF]"
-  />
-);
-
 const WhatsAppStrip = ({ data }) => {
   const { settings } = useSettings();
   const rawWhatsapp = settings?.settings?.whatsapp || settings?.settings?.phone || '';
-  const whatsappUrl = getWhatsAppUrl(
-    rawWhatsapp,
-    'Hello HappyBunk, I have a question about a product.'
-  );
-
+  const whatsappUrl = getWhatsAppUrl(rawWhatsapp, 'Hello HappyBunk, I have a question about a product.');
   return (
     <section className="bg-primary section-y">
       <div className="site-container text-center">
@@ -101,40 +68,82 @@ const WhatsAppStrip = ({ data }) => {
   );
 };
 
-// Dynamic Page Builder Engine
-const componentMap = {
-  hero: HeroSection,
-  categories: CategoriesShowcase,
-  newArrivals: NewArrivalsSection,
-  why: WhyChooseUs,
-  featured: FeaturedCatalog,
-  bestSellers: BestSellersSection,
-  testimonials: Testimonials,
-  faq: FAQSection,
-  whatsappStrip: WhatsAppStrip,
-};
-
 function HomePage() {
-  const [homeData, setHomeData] = useState(null);
+  const [bundle, setBundle] = useState(null);
   const [layout, setLayout] = useState(DEFAULT_HOME_LAYOUT);
 
   useEffect(() => {
-    const fetchHomeData = async () => {
-      try {
-        const res = await fetch('/api/content/home');
-        if (res.ok) {
-          const data = await res.json();
-          if (data && Object.keys(data).length > 0) {
-            setHomeData(data);
-            setLayout(mergeHomeLayout(data.layout));
-          }
+    fetch('/api/home-bundle')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setBundle(data);
+        if (data.home && Object.keys(data.home).length > 0) {
+          setLayout(mergeHomeLayout(data.home.layout));
         }
-      } catch (err) {
-        console.error('Error fetching home data:', err);
-      }
-    };
-    fetchHomeData();
+      })
+      .catch((err) => console.error('Error fetching home bundle:', err));
   }, []);
+
+  const homeData = bundle?.home || null;
+
+  const renderSection = (section, idx) => {
+    const key = `${section.id}-${idx}`;
+    switch (section.id) {
+      case 'hero':
+        return <HeroSection key={key} data={homeData} />;
+      case 'categories':
+        return (
+          <CategoriesShowcase
+            key={key}
+            title={homeData?.categoriesTitle}
+            subtitle={homeData?.categoriesSubtitle}
+            initialCategories={bundle?.categories}
+          />
+        );
+      case 'newArrivals':
+        return (
+          <BadgeShowcaseSection
+            key={key}
+            badge="new-arrival"
+            title="New Arrivals"
+            subtitle="Fresh designs, just added to our collection"
+            bgClass="bg-white"
+            initialProducts={bundle?.newArrivals}
+          />
+        );
+      case 'bestSellers':
+        return (
+          <BadgeShowcaseSection
+            key={key}
+            badge="best-seller"
+            title="Best Sellers"
+            subtitle="The designs families love the most"
+            bgClass="bg-[#F0F9FF]"
+            initialProducts={bundle?.bestSellers}
+          />
+        );
+      case 'featured':
+        return <FeaturedCatalog key={key} bundle={bundle} />;
+      case 'why':
+        return (
+          <WhyChooseUs
+            key={key}
+            title={homeData?.whyChooseUsTitle}
+            subtitle={homeData?.whyChooseUsSubtitle}
+            featuresData={homeData?.whyChooseUs}
+          />
+        );
+      case 'testimonials':
+        return <Testimonials key={key} initialReviews={bundle?.reviews} />;
+      case 'faq':
+        return <FAQSection key={key} initialFaqData={bundle?.faq} />;
+      case 'whatsappStrip':
+        return <WhatsAppStrip key={key} data={homeData} />;
+      default:
+        return null;
+    }
+  };
 
   return (
     <PageTransition>
@@ -142,35 +151,18 @@ function HomePage() {
         title="Custom Kids Furniture"
         description="Premium handcrafted custom furniture for kids. Explore our range of durable, beautiful, and safe beds, desks, and storage."
       />
-
       {layout
         .filter((section) => section.visible && !REMOVED_HOME_SECTION_IDS.has(section.id))
         .map((section, idx) => {
-          const SectionComponent = componentMap[section.id];
-          if (!SectionComponent) return null;
-
-          const content = section.id === 'categories' ? (
-            <SectionComponent
-              key={`${section.id}-${idx}`}
-              title={homeData?.categoriesTitle}
-              subtitle={homeData?.categoriesSubtitle}
-            />
-          ) : section.id === 'why' ? (
-            <SectionComponent
-              key={`${section.id}-${idx}`}
-              title={homeData?.whyChooseUsTitle}
-              subtitle={homeData?.whyChooseUsSubtitle}
-              featuresData={homeData?.whyChooseUs}
-            />
-          ) : (
-            <SectionComponent key={`${section.id}-${idx}`} data={homeData} />
-          );
-
+          const content = renderSection(section, idx);
+          if (!content) return null;
           return LAZY_SECTION_IDS.has(section.id) ? (
             <Suspense key={`${section.id}-${idx}`} fallback={<SectionFallback />}>
               {content}
             </Suspense>
-          ) : content;
+          ) : (
+            content
+          );
         })}
     </PageTransition>
   );
