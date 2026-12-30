@@ -81,7 +81,17 @@ function Header() {
         <nav className="site-container">
           <div className="flex items-center justify-between py-2 md:py-1.5">
             <div className="flex shrink-0 items-center">
-              <Link to="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity" aria-label="HappyBunk Kids Furniture Home">
+              <Link
+                to="/"
+                onClick={(e) => {
+                  if (pathname === '/') {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
+                }}
+                className="flex items-center gap-2 hover:opacity-90 transition-opacity"
+                aria-label="HappyBunk Kids Furniture Home"
+              >
                 <Logo
                   className="h-8 md:h-14 w-auto"
                   text={settings?.settings?.siteName || 'HappyBunk Kids Furniture'}

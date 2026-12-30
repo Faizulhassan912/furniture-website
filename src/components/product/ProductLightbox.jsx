@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import OptimizedImage from '../ui/OptimizedImage';
 
 function ProductLightbox({
@@ -42,9 +43,9 @@ function ProductLightbox({
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-sm flex flex-col justify-between p-4 sm:p-6 animate-in fade-in duration-300"
+      className="fixed inset-0 z-[120] bg-black/95 backdrop-blur-sm flex flex-col justify-between p-4 sm:p-6 animate-fade-in"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -86,10 +87,10 @@ function ProductLightbox({
         <OptimizedImage
           src={zoomedImage}
           alt={`${productName} - view ${currentIndex + 1}`}
-          className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl animate-[fadeIn_0.25s_ease-out]"
+          className="max-w-[92vw] max-h-[82vh] w-auto h-auto object-contain rounded-2xl shadow-2xl animate-modal-in"
           onClick={(e) => e.stopPropagation()}
           width={1200}
-          sizes="(max-width: 1280px) 100vw, 1200px"
+          sizes="(max-width: 1280px) 92vw, 1200px"
         />
 
         {galleryImages.length > 1 && (
@@ -138,7 +139,8 @@ function ProductLightbox({
           })}
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   );
 }
 

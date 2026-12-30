@@ -37,7 +37,11 @@ function Footer() {
       <div className="site-container py-8 sm:py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 lg:gap-8">
           <div className="col-span-1 md:col-span-2 lg:col-span-2 text-center md:text-left pr-0 lg:pr-10 mb-4 md:mb-0">
-            <Link to="/" className="inline-block hover:opacity-90 transition-opacity">
+            <Link
+              to="/"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="inline-block hover:opacity-90 transition-opacity"
+            >
               <Logo className="h-14 sm:h-16 w-auto mx-auto md:mx-0" text={siteSettings.siteName || 'HappyBunk Kids Furniture'} logoUrl={settings?.logo || null} />
             </Link>
             <p className="mt-4 sm:mt-6 text-text-light text-sm leading-relaxed max-w-sm mx-auto md:mx-0">

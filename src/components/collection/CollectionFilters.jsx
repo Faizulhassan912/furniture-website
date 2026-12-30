@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { Search, X, Banknote } from 'lucide-react';
 import PriceFilterPopover from './filters/PriceFilterPopover';
+import BadgeDropdown from './filters/BadgeDropdown';
 import SortDropdown from './filters/SortDropdown';
 import CategoryChips from './filters/CategoryChips';
 import MobileFilterSheet from './filters/MobileFilterSheet';
@@ -98,6 +99,12 @@ function CollectionFilters({
               hasActivePriceFilter={hasActivePriceFilter}
             />
 
+            <BadgeDropdown
+              activeBadge={activeBadge}
+              onSelectBadge={onSelectBadge}
+              onOpen={() => setIsPricePopoverOpen(false)}
+            />
+
             <SortDropdown
               sortBy={sortBy}
               onSortChange={onSortChange}
@@ -112,8 +119,6 @@ function CollectionFilters({
           selectedParent={selectedParent}
           selectedSubCategory={selectedSubCategory}
           onSelectCategory={onSelectCategory}
-          activeBadge={activeBadge}
-          onSelectBadge={onSelectBadge}
         />
       </div>
 

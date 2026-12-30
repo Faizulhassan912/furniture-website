@@ -355,9 +355,10 @@
 }
 
 /* Lightweight CSS animations (replaces framer-motion bundle) */
+html { scroll-behavior: smooth; }
 @keyframes hb-page-in {
   from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes hb-fade-in {
   from { opacity: 0; }
@@ -365,31 +366,12 @@
 }
 @keyframes hb-modal-in {
   from { opacity: 0; transform: scale(0.96) translateY(8px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 1; transform: none; }
 }
-.animate-page-in { animation: hb-page-in 0.28s ease-out both; }
-.animate-fade-in { animation: hb-fade-in 0.2s ease-out both; }
-.animate-modal-in { animation: hb-modal-in 0.22s ease-out both; }
+.animate-page-in { animation: hb-page-in 0.28s ease-out backwards; }
+.animate-fade-in { animation: hb-fade-in 0.2s ease-out backwards; }
+.animate-modal-in { animation: hb-modal-in 0.22s ease-out backwards; }
 @media (prefers-reduced-motion: reduce) {
-  .animate-page-in, .animate-fade-in, .animate-modal-in { animation: none !important; }
-}
-
-/* Lightweight CSS animations (replaces framer-motion bundle) */
-@keyframes hb-page-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes hb-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes hb-modal-in {
-  from { opacity: 0; transform: scale(0.96) translateY(8px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-.animate-page-in { animation: hb-page-in 0.28s ease-out both; }
-.animate-fade-in { animation: hb-fade-in 0.2s ease-out both; }
-.animate-modal-in { animation: hb-modal-in 0.22s ease-out both; }
-@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   .animate-page-in, .animate-fade-in, .animate-modal-in { animation: none !important; }
 }

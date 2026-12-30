@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, ShoppingCart, Check, BedDouble } from 'lucide-react';
+import { ShoppingCart, Check, BedDouble } from 'lucide-react';
 import OptimizedImage from './OptimizedImage';
 import {
   resolveProductBadges,
@@ -117,42 +117,33 @@ function ProductCard({ product, onAddToCart, className = '', priority = false })
           title={product.name}
           className="mt-1 block rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:ring-offset-2"
         >
-          <h3 className="font-heading font-semibold text-[#1E293B] text-[14px] md:text-[15px] leading-snug line-clamp-1 hover:text-[#0284C7] transition-colors">
+          <h3 className="font-heading font-semibold text-[#1E293B] text-[14px] md:text-[17px] leading-snug line-clamp-1 hover:text-[#0284C7] transition-colors">
             {product.name}
           </h3>
         </Link>
 
-        {/* Bottom Row: Price + Round Icon Actions */}
+        {/* Bottom Row: Price + Add to Cart */}
         <div className="mt-auto pt-2 flex flex-wrap items-center justify-between gap-2">
           <div className="min-h-[20px] flex items-center">
             {product.price > 0 && (
-              <span className="text-[14px] md:text-[15px] font-bold text-[#0284C7] whitespace-nowrap">
+              <span className="text-[14px] md:text-[18px] font-bold text-[#0284C7] whitespace-nowrap">
                 Rs {product.price.toLocaleString()}
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2 ml-auto shrink-0">
-            <Link
-              to={productUrl}
-              aria-label={`View details of ${product.name}`}
-              title={`View details of ${product.name}`}
-              className="w-10 h-10 md:w-9 md:h-9 rounded-full bg-[#F0F9FF] border border-[#E0F2FE] text-[#1E293B] hover:bg-[#0EA5E9] hover:text-white hover:border-[#0EA5E9] flex items-center justify-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:ring-offset-2"
-            >
-              <Eye className="w-4 h-4" aria-hidden="true" />
-            </Link>
-
+          <div className="flex items-center ml-auto shrink-0">
             <button
               type="button"
               onClick={handleAdd}
               aria-label={`Add ${product.name} to cart`}
               title={`Add ${product.name} to cart`}
-              className="w-10 h-10 md:w-9 md:h-9 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-[#1E293B] flex items-center justify-center transition-colors duration-200 shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:ring-offset-2"
+              className="w-10 h-10 md:w-11 md:h-11 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-[#1E293B] flex items-center justify-center transition-colors duration-200 shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:ring-offset-2"
             >
               {justAdded ? (
-                <Check className="w-4 h-4" aria-hidden="true" />
+                <Check className="w-4 h-4 md:w-5 md:h-5" aria-hidden="true" />
               ) : (
-                <ShoppingCart className="w-4 h-4" aria-hidden="true" />
+                <ShoppingCart className="w-4 h-4 md:w-5 md:h-5" aria-hidden="true" />
               )}
             </button>
           </div>

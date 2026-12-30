@@ -1,5 +1,3 @@
-import { getWhatsAppUrl } from '../../utils/contentCleanup';
-
 function FooterSocialRow({ siteSettings }) {
   const socials = [
     {
@@ -23,7 +21,7 @@ function FooterSocialRow({ siteSettings }) {
     <div className="mt-4 md:mt-0 text-center md:text-left md:col-span-2 lg:col-span-5 lg:mt-4 flex flex-col lg:flex-row items-center justify-between pt-6 border-t border-border">
       <div>
         <h2 className="text-sm font-bold uppercase tracking-wider mb-4 text-text hidden lg:block">Follow Us</h2>
-        <div className="flex gap-3 mb-6 lg:mb-0 justify-center md:justify-start">
+        <div className="flex gap-3 justify-center md:justify-start">
           {socials.map((social) => (
             <a
               key={social.label}
@@ -38,14 +36,6 @@ function FooterSocialRow({ siteSettings }) {
           ))}
         </div>
       </div>
-      <a
-        href={getWhatsAppUrl(siteSettings.whatsapp || siteSettings.phone || '', 'Hello! I am interested in kids furniture.')}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-block bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-sm font-semibold px-6 py-2.5 rounded-full transition-all duration-300 hover:shadow-lg"
-      >
-        Chat on WhatsApp
-      </a>
     </div>
   );
 }
