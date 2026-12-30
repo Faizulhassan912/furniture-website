@@ -401,17 +401,26 @@ function CollectionPage() {
   return (
     <PageTransition>
       <SEO
-        title="Our Collection"
-        description="Browse our beautiful custom kids furniture designs."
+        title={activeCategory && activeCategory !== 'All' ? `${activeCategory} — Kids Furniture` : 'Our Collection'}
+        description="Browse handcrafted kids bunk beds, race car beds, babycots, study tables, and wardrobes by HappyBunk Kids Furniture. Delivery within 7 working days in Lahore and 10 working days across Pakistan."
       />
-
-      <h1 className="sr-only">Shop kids furniture</h1>
 
       <section
         id="products-section"
         className="bg-[#F8FAFC] section-y min-h-[70vh]"
       >
         <div className="site-container">
+          <div className="mb-4 sm:mb-5">
+            <h1 className="font-heading font-bold text-2xl sm:text-3xl text-[#1E293B]">
+              {activeCategory && activeCategory !== 'All'
+                ? activeCategory
+                : 'Kids Furniture Collection'}
+            </h1>
+            <p className="text-sm sm:text-base text-slate-600 mt-1 max-w-2xl">
+              Explore safe, sturdy kids bunk beds, race car beds, babycots, study tables, and wardrobes crafted for families across Pakistan.
+            </p>
+          </div>
+
           {/* Unified Search & Filter Toolbar Card */}
           <CollectionFilters
             searchTerm={searchTerm}
@@ -553,6 +562,10 @@ function CollectionPage() {
               )}
             </>
           )}
+
+          <p className="mt-8 text-xs sm:text-sm text-slate-500 max-w-3xl">
+            Every HappyBunk Kids Furniture piece is built with smooth rounded edges and child-safe finishes. Orders in Lahore are delivered within 7 working days and nationwide across Pakistan within 10 working days.
+          </p>
         </div>
       </section>
     </PageTransition>
