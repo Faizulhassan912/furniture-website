@@ -22,7 +22,7 @@ function MobileMenuDrawer({ navLinks, mobileMenuOpen, onClose, settings }) {
           mobileMenuOpen ? 'scale-100 opacity-100 visible' : 'scale-0 opacity-0 invisible'
         }`}
       >
-        <div className="flex flex-col py-2 px-2 gap-1">
+        <div className="flex flex-col py-1.5 px-2 gap-0.5">
           {navLinks.map((link, index) => {
             const Icon = iconMap[link.icon] || Circle;
             return (
@@ -32,7 +32,7 @@ function MobileMenuDrawer({ navLinks, mobileMenuOpen, onClose, settings }) {
                 end={link.to === '/'}
                 onClick={onClose}
                 className={({ isActive }) =>
-                  `flex items-center gap-4 px-4 py-3 rounded-2xl transition-all duration-300 ${
+                  `flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-300 ${
                     isActive ? 'bg-primary/10 text-primary' : 'text-text hover:bg-bg-alt'
                   }`
                 }
@@ -40,10 +40,10 @@ function MobileMenuDrawer({ navLinks, mobileMenuOpen, onClose, settings }) {
               >
                 {({ isActive }) => (
                   <>
-                    <div className={`p-2 rounded-xl transition-colors ${isActive ? 'bg-primary text-white' : 'bg-bg-card text-primary shadow-sm'}`}>
-                      <Icon className="w-5 h-5" />
+                    <div className={`p-1.5 rounded-lg transition-colors ${isActive ? 'bg-primary text-white' : 'bg-bg-card text-primary shadow-sm'}`}>
+                      <Icon className="w-[18px] h-[18px]" />
                     </div>
-                    <span className="font-semibold text-lg">{link.label}</span>
+                    <span className="font-semibold text-[15px]">{link.label}</span>
                     <ChevronRight className={`w-4 h-4 ml-auto transition-transform ${isActive ? 'text-primary' : 'text-text-light group-hover:translate-x-1'}`} />
                   </>
                 )}
@@ -51,7 +51,7 @@ function MobileMenuDrawer({ navLinks, mobileMenuOpen, onClose, settings }) {
             );
           })}
 
-          <div className="mt-4 pt-4 border-t border-border/50">
+          <div className="mt-2 pt-2.5 border-t border-border/50">
             <a
               href={getWhatsAppUrl(
                 settings?.settings?.whatsapp || settings?.settings?.phone || '',
@@ -60,9 +60,9 @@ function MobileMenuDrawer({ navLinks, mobileMenuOpen, onClose, settings }) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={onClose}
-              className="flex items-center justify-center w-full gap-2 bg-primary hover:bg-primary-dark text-white font-semibold py-4 rounded-xl transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
+              className="flex items-center justify-center w-full gap-2 bg-primary hover:bg-primary-dark text-white font-semibold text-sm py-3 rounded-xl transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
             >
-              <MessageSquare className="w-5 h-5" />
+              <MessageSquare className="w-4 h-4" />
               Chat on WhatsApp
             </a>
           </div>

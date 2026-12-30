@@ -42,23 +42,23 @@ const WhatsAppStrip = ({ data }) => {
   const rawWhatsapp = settings?.settings?.whatsapp || settings?.settings?.phone || '';
   const whatsappUrl = getWhatsAppUrl(rawWhatsapp, 'Hello HappyBunk, I have a question about a product.');
   return (
-    <section className="bg-primary section-y">
+    <section className="bg-primary py-7 md:section-y">
       <div className="site-container text-center">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-bold text-text-on-primary font-heading">
+          <h2 className="text-xl sm:text-2xl md:text-4xl font-bold text-text-on-primary font-heading leading-snug">
             {data?.whatsappStripTitle || 'Have a question about a product?'}
           </h2>
-          <p className="mt-3 text-base sm:text-lg text-text-on-primary/80 max-w-2xl mx-auto">
+          <p className="mt-2 md:mt-3 text-sm sm:text-base md:text-lg text-text-on-primary/85 max-w-2xl mx-auto">
             {data?.whatsappStripSubtitle || 'Chat with us on WhatsApp.'}
           </p>
-          <div className="mt-6">
+          <div className="mt-4 md:mt-6">
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 bg-[#F59E0B] hover:bg-[#D97706] text-white font-semibold text-lg px-8 py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
+              className="inline-flex items-center justify-center gap-2 bg-[#F59E0B] hover:bg-[#D97706] text-white font-semibold text-sm sm:text-base md:text-lg px-5 py-2.5 md:px-8 md:py-4 rounded-full shadow-md md:shadow-lg hover:shadow-xl transition-all duration-300"
             >
-              <MessageCircle className="w-5 h-5" aria-hidden="true" />
+              <MessageCircle className="w-4 h-4 md:w-5 md:h-5" aria-hidden="true" />
               <span>{data?.whatsappStripButton || 'Chat on WhatsApp'}</span>
             </a>
           </div>

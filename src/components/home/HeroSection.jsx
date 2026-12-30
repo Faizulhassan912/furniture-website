@@ -120,7 +120,7 @@ function HeroSection({ data }) {
                 isActive ? 'opacity-100 z-10 pointer-events-auto' : 'opacity-0 z-0 pointer-events-none'
               }`}
             >
-              <div className="relative w-full h-[calc(75vw+var(--header-height,56px))] shrink-0 overflow-hidden md:absolute md:inset-0 md:h-full">
+              <div className="relative w-full h-[calc(82vw+var(--header-height,56px))] shrink-0 overflow-hidden md:absolute md:inset-0 md:h-full">
                 <OptimizedImage
                   src={slide.image}
                   srcSet={`${slide.image.replace(/\.webp$/, '-768.webp')} 768w, ${slide.image.replace(/\.webp$/, '-1280.webp')} 1280w, ${slide.image} 1672w`}
@@ -129,13 +129,14 @@ function HeroSection({ data }) {
                   fetchPriority={index === 0 ? 'high' : 'low'}
                   className={`w-full h-full object-cover ${slide.mobileObjectPos} ${slide.desktopObjectPos} ${shouldZoom ? 'hero-ken-burns' : ''}`}
                 />
+                <div className="md:hidden absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#F0F9FF] to-transparent pointer-events-none" aria-hidden="true" />
               </div>
 
               {slide.layoutType !== 'frosted-card' && (
                 <div className={`hidden md:block md:absolute md:inset-0 md:z-[1] pointer-events-none ${getDesktopOverlayClass(slide.layoutType)}`} aria-hidden="true" />
               )}
 
-              <div className={`relative z-10 flex-1 bg-[#F0F9FF] site-container pt-5 pb-10 flex items-center justify-center md:flex-none md:bg-transparent md:h-full md:py-0 ${getDesktopAlignmentClass(slide.layoutType)}`}>
+              <div className={`relative z-10 flex-1 bg-[#F0F9FF] site-container pt-3 pb-9 flex items-center justify-center md:flex-none md:bg-transparent md:h-full md:py-0 ${getDesktopAlignmentClass(slide.layoutType)}`}>
                 <div
                   key={isActive ? `${slide.id}-active` : `${slide.id}-idle`}
                   className={`text-center md:text-left flex flex-col items-center md:items-start ${getTextContainerClass(slide.layoutType)} ${isActive && !prefersReducedMotion ? 'hero-text-enter' : ''}`}

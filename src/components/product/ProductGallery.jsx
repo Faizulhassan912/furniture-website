@@ -18,7 +18,7 @@ function ProductGallery({
       <button
         type="button"
         onClick={() => onOpenLightbox(selectedImage)}
-        className="w-full bg-[#F8FAFC] rounded-3xl aspect-[4/3] flex items-center justify-center overflow-hidden shadow-sm border border-[#E0F2FE] relative group cursor-pointer"
+        className="w-[calc(100%+var(--container-gutter)*2)] -mx-[var(--container-gutter)] rounded-none border-x-0 aspect-square sm:w-full sm:mx-0 sm:rounded-3xl sm:border-x sm:aspect-[4/3] bg-[#F8FAFC] flex items-center justify-center overflow-hidden shadow-sm border border-[#E0F2FE] relative group cursor-pointer"
         aria-label="View full size image"
       >
         <OptimizedImage

@@ -106,7 +106,7 @@ function Testimonials({ initialReviews }) {
             <button
               onClick={handleLoadMore}
               disabled={loading}
-              className="px-8 py-3 bg-bg-card border-2 border-primary text-primary font-bold rounded-full hover:bg-primary hover:text-white transition-all duration-300 disabled:opacity-50"
+              className="px-5 py-2 md:px-8 md:py-3 text-sm md:text-base bg-bg-card border-2 border-primary text-primary font-bold rounded-full hover:bg-primary hover:text-white transition-all duration-300 disabled:opacity-50"
             >
               {loading ? 'Loading...' : 'Load More Reviews'}
             </button>

@@ -156,7 +156,7 @@ function CollectionPage() {
                   <p className="text-xs font-medium text-slate-500">Showing {filteredProducts.length} of {totalDisplay} products</p>
                   <button
                     type="button" onClick={handleLoadMore} disabled={isPaginating || productsLoading}
-                    className="group relative overflow-hidden px-6 py-3 sm:px-10 sm:py-3.5 bg-white border-2 border-[#0EA5E9] text-[#0EA5E9] font-bold rounded-full hover:bg-[#0EA5E9] hover:text-white transition-all duration-300 shadow-sm active:scale-95 disabled:opacity-70 cursor-pointer"
+                    className="group relative overflow-hidden px-5 py-2.5 sm:px-10 sm:py-3.5 bg-white border-2 border-[#0EA5E9] text-[#0EA5E9] font-bold rounded-full hover:bg-[#0EA5E9] hover:text-white transition-all duration-300 shadow-sm active:scale-95 disabled:opacity-70 cursor-pointer"
                   >
                     <span className="flex items-center justify-center gap-2 tracking-wide uppercase text-xs sm:text-sm">
                       {isPaginating || (productsLoading && params.page > 1) ? 'Loading...' : 'Load More Products'}

@@ -52,7 +52,7 @@ function RelatedProductsSlider({ relatedList, onAddToCart }) {
               key={related._id || related.id}
               product={related}
               onAddToCart={onAddToCart}
-              className="flex-none w-[calc((100%-10px)/2.15)] sm:w-[calc((100%-20px)/2.5)] md:w-[calc((100%-32px)/3)] xl:w-[calc((100%-48px)/4)] snap-start"
+              className="flex-none w-[72vw] max-w-[270px] sm:w-[calc((100%-20px)/2.5)] sm:max-w-none md:w-[calc((100%-32px)/3)] xl:w-[calc((100%-48px)/4)] snap-start"
             />
           ))}
         </div>
