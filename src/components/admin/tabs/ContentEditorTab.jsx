@@ -1,12 +1,28 @@
 import { useState, useEffect } from 'react';
-import { Layers, ChevronDown, ChevronUp, Trash2, Plus, CheckCircle } from 'lucide-react';
+import { Layers, ChevronDown, ChevronUp, Trash2, Plus, CheckCircle, UploadCloud, Loader2, RotateCcw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DEFAULT_HOME_LAYOUT, mergeHomeLayout } from '../../../utils/homeLayout';
+
+const DEFAULT_HERO_SLIDES_ADMIN = [
+  { id: 'bunk-beds', label: 'Slide 1 — Bunk Beds', image: '/images/hero/hero-1-bunk-bed.webp', headlineBefore: 'Racing Bunk Beds for ', headlineHighlight: 'Little Champions', headlineAfter: '', subtext: 'Safe, sturdy bunk beds made to order in Lahore.', shopLabel: 'Shop Bunk Beds' },
+  { id: 'car-beds', label: 'Slide 2 — Car Beds', image: '/images/hero/hero-2-car-bed.webp', headlineBefore: 'Race Into ', headlineHighlight: 'Dreamland', headlineAfter: '', subtext: 'Fun car beds that make bedtime exciting.', shopLabel: 'Shop Car Beds' },
+  { id: 'wardrobes', label: 'Slide 3 — Wardrobes', image: '/images/hero/hero-3-wardrobe.webp', headlineBefore: 'Fun Wardrobes ', headlineHighlight: 'Kids Love', headlineAfter: ' to Open', subtext: 'Playful designs with plenty of space for clothes and toys.', shopLabel: 'Shop Wardrobes' },
+  { id: 'study-tables', label: 'Slide 4 — Study Tables', image: '/images/hero/hero-4-study-table.webp', headlineBefore: 'Study Spaces ', headlineHighlight: 'Kids Love', headlineAfter: '', subtext: 'Desks with storage that keep rooms tidy.', shopLabel: 'Shop Study Tables' },
+  { id: 'babycots', label: 'Slide 5 — Babycots', image: '/images/hero/hero-5-babycot.webp', headlineBefore: 'Gentle Babycots for ', headlineHighlight: 'Sweet Sleep', headlineAfter: '', subtext: 'Non-toxic paint and rounded edges for peaceful nights.', shopLabel: 'Shop Babycots' },
+];
+
+function mergeHeroSlides(savedSlides) {
+  return DEFAULT_HERO_SLIDES_ADMIN.map((def) => {
+    const match = Array.isArray(savedSlides) ? savedSlides.find((s) => s.id === def.id) : null;
+    return match ? { ...def, ...match, label: def.label } : { ...def };
+  });
+}
 
 function ContentEditorTab() {
   const [activePage, setActivePage] = useState('home');
   const [activeAccordion, setActiveAccordion] = useState('categories'); // For sectional UI
   const [showToast, setShowToast] = useState(false);
+  const [uploadingSlideId, setUploadingSlideId] = useState(null);
 
   const toggleAccordion = (section) => {
     setActiveAccordion(activeAccordion === section ? null : section);
@@ -48,6 +64,7 @@ function ContentEditorTab() {
   const [homeData, setHomeData] = useState({
     // Dynamic Layout Engine
     layout: DEFAULT_HOME_LAYOUT,
+    heroSlides: DEFAULT_HERO_SLIDES_ADMIN,
     categoriesTitle: 'Explore by Category',
     categoriesSubtitle: 'From magical car beds to functional study desks, find the perfect piece for every corner of your child\'s room.',
 
@@ -115,6 +132,7 @@ function ContentEditorTab() {
             setHomeData({
               ...data,
               layout: mergeHomeLayout(data.layout).filter((s) => s.id !== 'banners'),
+              heroSlides: mergeHeroSlides(data.heroSlides),
             });
           }
           else if (activePage === 'about') setAboutData(data);
@@ -255,6 +273,142 @@ function ContentEditorTab() {
                 {homeData.layout.map((section) => (
                   <div key={`edit-${section.id}`} className={!section.visible ? 'opacity-50' : ''}>
                     
+                    {section.id === 'hero' && (
+                      <AccordionSection id="hero" title="Hero Slider (5 Slides)">
+                        <p className="text-xs text-text-light mb-4">
+                          Upload new banner images (16:9 recommended, WebP/JPG/PNG) and edit slide text. Click &quot;Save Changes&quot; at top right after editing.
+                        </p>
+                        <div className="space-y-4">
+                          {(homeData.heroSlides || DEFAULT_HERO_SLIDES_ADMIN).map((slide) => {
+                            const defaultSlide = DEFAULT_HERO_SLIDES_ADMIN.find((d) => d.id === slide.id);
+                            const isUploading = uploadingSlideId === slide.id;
+                            return (
+                              <div key={slide.id} className="bg-bg-card p-4 rounded-xl border border-border space-y-3">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <h4 className="font-bold text-sm text-text">{slide.label || slide.id}</h4>
+                                  {defaultSlide && slide.image !== defaultSlide.image && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setHomeData((prev) => ({
+                                          ...prev,
+                                          heroSlides: (prev.heroSlides || DEFAULT_HERO_SLIDES_ADMIN).map((s) =>
+                                            s.id === slide.id ? { ...s, image: defaultSlide.image } : s
+                                          ),
+                                        }))
+                                      }
+                                      className="text-xs font-semibold text-slate-600 hover:text-primary flex items-center gap-1 cursor-pointer"
+                                    >
+                                      <RotateCcw size={13} /> Reset default image
+                                    </button>
+                                  )}
+                                </div>
+
+                                <div className="flex flex-col sm:flex-row gap-3 items-start">
+                                  <div className="w-full sm:w-44 aspect-video rounded-lg overflow-hidden bg-bg-alt border border-border shrink-0">
+                                    <img
+                                      src={slide.image || defaultSlide?.image}
+                                      alt={slide.label || slide.id}
+                                      className="w-full h-full object-cover"
+                                    />
+                                  </div>
+                                  <div className="flex-1 w-full space-y-2">
+                                    <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 text-xs font-bold cursor-pointer transition-colors">
+                                      {isUploading ? <Loader2 size={14} className="animate-spin" /> : <UploadCloud size={14} />}
+                                      <span>{isUploading ? 'Uploading...' : 'Upload New Image'}</span>
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        className="hidden"
+                                        disabled={isUploading}
+                                        onChange={async (e) => {
+                                          const file = e.target.files?.[0];
+                                          if (!file) return;
+                                          setUploadingSlideId(slide.id);
+                                          try {
+                                            const url = await uploadImage(file);
+                                            if (url) {
+                                              setHomeData((prev) => ({
+                                                ...prev,
+                                                heroSlides: (prev.heroSlides || DEFAULT_HERO_SLIDES_ADMIN).map((s) =>
+                                                  s.id === slide.id ? { ...s, image: url } : s
+                                                ),
+                                              }));
+                                            }
+                                          } finally {
+                                            setUploadingSlideId(null);
+                                            e.target.value = '';
+                                          }
+                                        }}
+                                      />
+                                    </label>
+                                    <input
+                                      type="text"
+                                      placeholder="Headline (before highlight)"
+                                      value={slide.headlineBefore || ''}
+                                      onChange={(e) =>
+                                        setHomeData((prev) => ({
+                                          ...prev,
+                                          heroSlides: (prev.heroSlides || DEFAULT_HERO_SLIDES_ADMIN).map((s) =>
+                                            s.id === slide.id ? { ...s, headlineBefore: e.target.value } : s
+                                          ),
+                                        }))
+                                      }
+                                      className="w-full px-3 py-1.5 rounded-lg bg-bg-alt border border-border text-xs font-medium outline-none focus:border-primary"
+                                    />
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                      <input
+                                        type="text"
+                                        placeholder="Highlighted word (sky blue)"
+                                        value={slide.headlineHighlight || ''}
+                                        onChange={(e) =>
+                                          setHomeData((prev) => ({
+                                            ...prev,
+                                            heroSlides: (prev.heroSlides || DEFAULT_HERO_SLIDES_ADMIN).map((s) =>
+                                              s.id === slide.id ? { ...s, headlineHighlight: e.target.value } : s
+                                            ),
+                                          }))
+                                        }
+                                        className="w-full px-3 py-1.5 rounded-lg bg-bg-alt border border-border text-xs font-medium outline-none focus:border-primary"
+                                      />
+                                      <input
+                                        type="text"
+                                        placeholder="Button Label"
+                                        value={slide.shopLabel || ''}
+                                        onChange={(e) =>
+                                          setHomeData((prev) => ({
+                                            ...prev,
+                                            heroSlides: (prev.heroSlides || DEFAULT_HERO_SLIDES_ADMIN).map((s) =>
+                                              s.id === slide.id ? { ...s, shopLabel: e.target.value } : s
+                                            ),
+                                          }))
+                                        }
+                                        className="w-full px-3 py-1.5 rounded-lg bg-bg-alt border border-border text-xs font-medium outline-none focus:border-primary"
+                                      />
+                                    </div>
+                                    <input
+                                      type="text"
+                                      placeholder="Subtext"
+                                      value={slide.subtext || ''}
+                                      onChange={(e) =>
+                                        setHomeData((prev) => ({
+                                          ...prev,
+                                          heroSlides: (prev.heroSlides || DEFAULT_HERO_SLIDES_ADMIN).map((s) =>
+                                            s.id === slide.id ? { ...s, subtext: e.target.value } : s
+                                          ),
+                                        }))
+                                      }
+                                      className="w-full px-3 py-1.5 rounded-lg bg-bg-alt border border-border text-xs outline-none focus:border-primary"
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </AccordionSection>
+                    )}
+
                     {section.id === 'categories' && (
                       <AccordionSection id="categories" title={section.name}>
                         <input type="text" placeholder="Section Title" value={homeData.categoriesTitle} onChange={e => setHomeData({...homeData, categoriesTitle: e.target.value})} className="w-full px-4 py-2 mb-3 rounded-xl bg-bg-alt border border-border outline-none focus:border-primary font-bold" />

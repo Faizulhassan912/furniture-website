@@ -80,7 +80,26 @@ const AUTOPLAY_INTERVAL_MS = 5000;
 const FADE_DURATION_MS = 700;
 const SWIPE_THRESHOLD_PX = 45;
 
-function HeroSection() {
+function HeroSection({ data }) {
+  const slides = HERO_SLIDES.map((baseSlide) => {
+    const saved = Array.isArray(data?.heroSlides)
+      ? data.heroSlides.find((s) => s.id === baseSlide.id)
+      : null;
+    if (!saved) return baseSlide;
+    return {
+      ...baseSlide,
+      image: saved.image?.trim() ? saved.image.trim() : baseSlide.image,
+      headlineBefore:
+        saved.headlineBefore !== undefined ? saved.headlineBefore : baseSlide.headlineBefore,
+      headlineHighlight:
+        saved.headlineHighlight !== undefined ? saved.headlineHighlight : baseSlide.headlineHighlight,
+      headlineAfter:
+        saved.headlineAfter !== undefined ? saved.headlineAfter : baseSlide.headlineAfter,
+      subtext: saved.subtext !== undefined ? saved.subtext : baseSlide.subtext,
+      shopLabel: saved.shopLabel?.trim() ? saved.shopLabel.trim() : baseSlide.shopLabel,
+    };
+  });
+
   const [currentSlide, setCurrentSlide] = useState(0);
   const [prevSlide, setPrevSlide] = useState(null);
   const [isHovered, setIsHovered] = useState(false);
@@ -241,7 +260,7 @@ function HeroSection() {
     >
       {/* CSS Grid stack so all slides overlap cleanly in both mobile stacked mode and desktop full-bleed mode */}
       <div className="grid w-full md:h-full">
-        {HERO_SLIDES.map((slide, index) => {
+        {slides.map((slide, index) => {
           const isActive = index === currentSlide;
           const isExiting = index === prevSlide && prevSlide !== currentSlide;
           const shouldAnimateZoom = (isActive || isExiting) && !prefersReducedMotion;
@@ -390,7 +409,7 @@ function HeroSection() {
         role="tablist"
         aria-label="Hero slide navigation"
       >
-        {HERO_SLIDES.map((slide, index) => {
+        {slides.map((slide, index) => {
           const isActive = index === currentSlide;
           return (
             <button

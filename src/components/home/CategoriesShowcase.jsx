@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, LayoutGrid, BedDouble } from 'lucide-react';
 import { optimizeCloudinaryUrl, getCloudinarySrcSet } from '../../utils/imageOptimizer';
 
-// Set to `true` to prioritize the local optimized WebP images for the 5 core categories.
-// Set to `false` later once you upload the new images via Admin Panel -> Categories.
-const USE_LOCAL_CATEGORY_IMAGES = true;
+// Set to `false` so images uploaded via Admin Panel -> Categories take priority
+// (local optimized WebPs remain as automatic fallback if a DB image is empty or broken).
+const USE_LOCAL_CATEGORY_IMAGES = false;
 
 const CORE_CATEGORY_CONFIG = [
   {
