@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import Review from '../_models/Review.js';
 import { protect, admin } from '../_middleware/auth.js';
 import { createPublicFormLimiter } from '../_middleware/rateLimiters.js';
@@ -7,6 +8,7 @@ import { getCache, setCache, invalidateCachePrefix } from '../_utils/apiCache.js
 
 const REVIEW_CACHE_PREFIX = 'reviews:';
 const REVIEW_CACHE_TTL_MS = 60_000;
+const ALLOWED_REVIEW_STATUSES = ['Pending', 'Approved'];
 
 const router = express.Router();
 const reviewLimiter = createPublicFormLimiter();
@@ -51,7 +53,7 @@ router.get('/', requireAdminForAll, async (req, res) => {
     ]);
 
     res.json({ reviews, page, limit, totalPages: Math.ceil(total / limit), total });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: 'Server Error' });
   }
 });
@@ -105,44 +107,50 @@ router.post('/', reviewLimiter, async (req, res) => {
     const createdReview = await review.save();
     return res.status(201).json(createdReview);
   } catch (error) {
-    return res.status(400).json({ message: 'Error creating review', error: error.message });
+    console.error('Review create error:', error.message);
+    return res.status(400).json({ message: 'Error creating review' });
   }
 });
 
 // Update review status / showOnHome (Admin only)
 router.put('/:id', protect, admin, async (req, res) => {
   try {
-    const review = await Review.findById(req.params.id);
-    if (review) {
-      if (req.body.status !== undefined) review.status = req.body.status;
-      if (req.body.showOnHome !== undefined) review.showOnHome = req.body.showOnHome;
-
-      const updatedReview = await review.save();
-      invalidateCachePrefix(REVIEW_CACHE_PREFIX);
-      invalidateCachePrefix('home:');
-      res.json(updatedReview);
-    } else {
-      res.status(404).json({ message: 'Review not found' });
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid review ID' });
     }
-  } catch (error) {
-    res.status(400).json({ message: 'Error updating review' });
+    const review = await Review.findById(req.params.id);
+    if (!review) return res.status(404).json({ message: 'Review not found' });
+    if (req.body.status !== undefined) {
+      if (!ALLOWED_REVIEW_STATUSES.includes(req.body.status)) {
+        return res.status(400).json({ message: 'Invalid review status' });
+      }
+      review.status = req.body.status;
+    }
+    if (req.body.showOnHome !== undefined) review.showOnHome = Boolean(req.body.showOnHome);
+
+    const updatedReview = await review.save();
+    invalidateCachePrefix(REVIEW_CACHE_PREFIX);
+    invalidateCachePrefix('home:');
+    return res.json(updatedReview);
+  } catch {
+    return res.status(400).json({ message: 'Error updating review' });
   }
 });
 
 // Delete review (Admin only)
 router.delete('/:id', protect, admin, async (req, res) => {
   try {
-    const review = await Review.findById(req.params.id);
-    if (review) {
-      await review.deleteOne();
-      invalidateCachePrefix(REVIEW_CACHE_PREFIX);
-      invalidateCachePrefix('home:');
-      res.json({ message: 'Review removed' });
-    } else {
-      res.status(404).json({ message: 'Review not found' });
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid review ID' });
     }
-  } catch (error) {
-    res.status(500).json({ message: 'Server Error' });
+    const review = await Review.findById(req.params.id);
+    if (!review) return res.status(404).json({ message: 'Review not found' });
+    await review.deleteOne();
+    invalidateCachePrefix(REVIEW_CACHE_PREFIX);
+    invalidateCachePrefix('home:');
+    return res.json({ message: 'Review removed' });
+  } catch {
+    return res.status(500).json({ message: 'Server Error' });
   }
 });
 

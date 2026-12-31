@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import Message from '../_models/Message.js';
 import { protect, admin } from '../_middleware/auth.js';
 import { createPublicFormLimiter } from '../_middleware/rateLimiters.js';
@@ -11,6 +12,7 @@ import {
 
 const router = express.Router();
 const messageLimiter = createPublicFormLimiter();
+const ALLOWED_MESSAGE_STATUSES = ['Unread', 'Read', 'Replied', 'Converted'];
 
 // @desc    Submit a new message
 // @route   POST /api/messages
@@ -64,7 +66,8 @@ router.post('/', messageLimiter, async (req, res) => {
     const savedMessage = await newMessage.save();
     return res.status(201).json(savedMessage);
   } catch (error) {
-    return res.status(500).json({ message: 'Server Error', error: error.message });
+    console.error('Message route error:', error.message);
+    return res.status(500).json({ message: 'Server Error' });
   }
 });
 
@@ -94,7 +97,8 @@ router.get('/', protect, admin, async (req, res) => {
     const messages = await Message.find({}).sort({ createdAt: -1 });
     return res.json(messages);
   } catch (error) {
-    return res.status(500).json({ message: 'Server Error', error: error.message });
+    console.error('Message route error:', error.message);
+    return res.status(500).json({ message: 'Server Error' });
   }
 });
 
@@ -103,16 +107,20 @@ router.get('/', protect, admin, async (req, res) => {
 // @access  Private/Admin
 router.put('/:id/status', protect, admin, async (req, res) => {
   try {
-    const message = await Message.findById(req.params.id);
-    if (message) {
-      message.status = req.body.status || message.status;
-      const updatedMessage = await message.save();
-      res.json(updatedMessage);
-    } else {
-      res.status(404).json({ message: 'Message not found' });
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid message ID' });
     }
+    const { status } = req.body || {};
+    if (!ALLOWED_MESSAGE_STATUSES.includes(status)) {
+      return res.status(400).json({ message: 'Invalid message status' });
+    }
+    const message = await Message.findById(req.params.id);
+    if (!message) return res.status(404).json({ message: 'Message not found' });
+    message.status = status;
+    return res.json(await message.save());
   } catch (error) {
-    res.status(500).json({ message: 'Server Error', error: error.message });
+    console.error('Message status update error:', error.message);
+    return res.status(500).json({ message: 'Server Error' });
   }
 });
 
@@ -121,15 +129,16 @@ router.put('/:id/status', protect, admin, async (req, res) => {
 // @access  Private/Admin
 router.delete('/:id', protect, admin, async (req, res) => {
   try {
-    const message = await Message.findById(req.params.id);
-    if (message) {
-      await Message.findByIdAndDelete(req.params.id);
-      res.json({ message: 'Message removed' });
-    } else {
-      res.status(404).json({ message: 'Message not found' });
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid message ID' });
     }
+    const message = await Message.findById(req.params.id);
+    if (!message) return res.status(404).json({ message: 'Message not found' });
+    await Message.findByIdAndDelete(req.params.id);
+    return res.json({ message: 'Message removed' });
   } catch (error) {
-    res.status(500).json({ message: 'Server Error', error: error.message });
+    console.error('Message delete error:', error.message);
+    return res.status(500).json({ message: 'Server Error' });
   }
 });
 

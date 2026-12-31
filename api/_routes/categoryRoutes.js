@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import Category from '../_models/Category.js';
 import { protect, admin } from '../_middleware/auth.js';
 import { upload } from '../_config/cloudinary.js';
@@ -21,7 +22,7 @@ router.get('/', async (req, res) => {
     setCache(CATEGORY_CACHE_KEY, categories, CATEGORY_CACHE_TTL_MS);
     res.set('Cache-Control', 'public, max-age=0, must-revalidate');
     res.json(categories);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: 'Server Error' });
   }
 });
@@ -49,13 +50,17 @@ router.post('/', protect, admin, upload.single('image'), async (req, res) => {
     invalidateCachePrefix('home:');
     res.status(201).json(createdCategory);
   } catch (error) {
-    res.status(400).json({ message: 'Error creating category', error: error.message });
+    console.error('Category create error:', error.message);
+    res.status(400).json({ message: 'Error creating category' });
   }
 });
 
 // Delete category (Admin only)
 router.delete('/:id', protect, admin, async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid category ID' });
+    }
     const category = await Category.findById(req.params.id);
     if (category) {
       await category.deleteOne();
@@ -65,7 +70,7 @@ router.delete('/:id', protect, admin, async (req, res) => {
     } else {
       res.status(404).json({ message: 'Category not found' });
     }
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: 'Server Error' });
   }
 });
@@ -73,6 +78,9 @@ router.delete('/:id', protect, admin, async (req, res) => {
 // Update category (Admin only)
 router.put('/:id', protect, admin, upload.single('image'), async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid category ID' });
+    }
     const { name, desc, parent, status } = req.body;
     const category = await Category.findById(req.params.id);
 
@@ -94,7 +102,8 @@ router.put('/:id', protect, admin, upload.single('image'), async (req, res) => {
       res.status(404).json({ message: 'Category not found' });
     }
   } catch (error) {
-    res.status(400).json({ message: 'Error updating category', error: error.message });
+    console.error('Category update error:', error.message);
+    res.status(400).json({ message: 'Error updating category' });
   }
 });
 

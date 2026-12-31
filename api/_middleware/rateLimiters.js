@@ -23,3 +23,13 @@ export function createAuthLimiter() {
     message: RATE_LIMIT_MESSAGE,
   });
 }
+
+export function createGlobalApiLimiter() {
+  return rateLimit({
+    windowMs: 60 * 1000,
+    limit: 120,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { message: 'Too many requests, please slow down.' },
+  });
+}

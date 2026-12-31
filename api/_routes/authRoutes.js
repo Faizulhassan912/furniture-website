@@ -9,6 +9,10 @@ const loginLimiter = createAuthLimiter();
 const gatekeeperLimiter = createAuthLimiter();
 
 const GENERIC_AUTH_ERROR = { message: 'Invalid credentials' };
+const serverError = (res, err) => {
+  console.error('Auth route error:', err.message);
+  return res.status(500).json({ message: 'Server Error' });
+};
 
 const generateAccessToken = (user) => {
   return jwt.sign(
@@ -70,7 +74,7 @@ router.post('/login', loginLimiter, async (req, res) => {
       token: generateAccessToken(user),
     });
   } catch (error) {
-    return res.status(500).json({ message: 'Server Error', error: error.message });
+    return serverError(res, error);
   }
 });
 
@@ -101,7 +105,7 @@ router.put('/update-password', protect, admin, async (req, res) => {
 
     return res.status(401).json({ message: 'Invalid current password' });
   } catch (error) {
-    return res.status(500).json({ message: 'Server Error', error: error.message });
+    return serverError(res, error);
   }
 });
 
@@ -126,7 +130,7 @@ router.put('/update-username', protect, admin, async (req, res) => {
 
     return res.status(401).json({ message: 'Invalid current password' });
   } catch (error) {
-    return res.status(500).json({ message: 'Server Error', error: error.message });
+    return serverError(res, error);
   }
 });
 
@@ -162,7 +166,7 @@ router.put('/update-gatekeeper', protect, admin, async (req, res) => {
 
     return res.status(401).json({ message: 'Invalid current password' });
   } catch (error) {
-    return res.status(500).json({ message: 'Server Error', error: error.message });
+    return serverError(res, error);
   }
 });
 
@@ -198,7 +202,7 @@ router.post('/verify-gatekeeper', gatekeeperLimiter, async (req, res) => {
       gatekeeperToken: generateGatekeeperToken(user._id),
     });
   } catch (error) {
-    return res.status(500).json({ message: 'Server Error', error: error.message });
+    return serverError(res, error);
   }
 });
 

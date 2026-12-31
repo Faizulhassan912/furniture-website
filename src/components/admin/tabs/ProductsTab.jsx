@@ -18,7 +18,6 @@ function ProductsTab() {
   const [editingProduct, setEditingProduct] = useState(null);
   const [imagePreviews, setImagePreviews] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
-  const [isLoadingAI, setIsLoadingAI] = useState(false);
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [filterParentCategory, setFilterParentCategory] = useState('All');
   const [filterSubCategory, setFilterSubCategory] = useState('All');
@@ -155,29 +154,6 @@ function ProductsTab() {
     } catch { showAlert('Error', 'An error occurred while saving.'); } finally { setIsSaving(false); }
   };
 
-  const generateDescriptionWithAI = async () => {
-    if (!formData.files?.length) return showAlert('Error', 'Please upload a new image file first to use the AI generator.');
-    setIsLoadingAI(true);
-    const submitData = new FormData();
-    submitData.append('image', formData.files[0]);
-    submitData.append('categories', JSON.stringify(categories.map((c) => ({ name: c.name, parent: c.parent }))));
-    try {
-      const res = await fetch('/api/ai/generate-description', {
-        method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('adminToken')}` }, body: submitData,
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setFormData((prev) => ({
-          ...prev, name: data.title || prev.name, description: data.description || prev.description,
-          parentCategory: data.category || prev.parentCategory, subCategory: data.subCategory || prev.subCategory,
-          material: data.material || prev.material, ageGroup: data.ageGroup || prev.ageGroup, price: data.price || prev.price,
-          finish: data.finish || prev.finish, length: data.dimensions?.length || prev.length, width: data.dimensions?.width || prev.width, height: data.dimensions?.height || prev.height,
-        }));
-        showAlert('Success', 'Details generated and filled successfully!', 'success');
-      } else showAlert('Error', data.message || 'Error generating description');
-    } catch { showAlert('Error', 'Failed to connect to AI service.'); } finally { setIsLoadingAI(false); }
-  };
-
   const badgeSummaryCounts = products.reduce((acc, p) => {
     resolveProductBadges(p).forEach((b) => { if (acc[b] !== undefined) acc[b] += 1; });
     return acc;
@@ -203,7 +179,7 @@ function ProductsTab() {
         isOpen={isModalOpen} editingProduct={editingProduct} formData={formData} setFormData={setFormData} categories={categories}
         imagePreviews={imagePreviews} onImageChange={(e) => { const f = Array.from(e.target.files); if (f.length) { setImagePreviews(f.map((x) => URL.createObjectURL(x))); setFormData((p) => ({ ...p, files: f })); } }}
         onToggleBadge={(val) => setFormData((p) => { const next = toggleBadgeList(p.badges || [], val); return { ...p, badges: next, featured: next.includes('featured') }; })}
-        onGenerateAI={generateDescriptionWithAI} isLoadingAI={isLoadingAI} isSaving={isSaving} onSave={handleSave} onClose={() => setIsModalOpen(false)}
+        isSaving={isSaving} onSave={handleSave} onClose={() => setIsModalOpen(false)}
       />
       <ConfirmModal isOpen={confirmModal.isOpen} onClose={() => setConfirmModal({ isOpen: false, id: null })} onConfirm={executeDelete} title="Delete Product" message="Are you sure you want to delete this product? This action cannot be undone." confirmText="Yes, Delete" />
       <AlertModal isOpen={alertModal.isOpen} onClose={() => setAlertModal((p) => ({ ...p, isOpen: false }))} title={alertModal.title} message={alertModal.message} type={alertModal.type} />

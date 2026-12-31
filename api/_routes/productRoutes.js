@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import Product from '../_models/Product.js';
 import Category from '../_models/Category.js';
 import { protect, admin } from '../_middleware/auth.js';
@@ -55,7 +56,8 @@ router.get('/', async (req, res) => {
     res.set('Cache-Control', 'public, max-age=0, must-revalidate');
     return res.json(products);
   } catch (error) {
-    return res.status(500).json({ message: 'Server Error', error: error.message });
+    console.error('Product list error:', error.message);
+    return res.status(500).json({ message: 'Server Error' });
   }
 });
 
@@ -74,7 +76,8 @@ router.get('/:slug', async (req, res) => {
     res.set('Cache-Control', 'public, max-age=0, must-revalidate');
     return res.json(product);
   } catch (error) {
-    return res.status(500).json({ message: 'Server Error', error: error.message });
+    console.error('Product get error:', error.message);
+    return res.status(500).json({ message: 'Server Error' });
   }
 });
 
@@ -113,27 +116,34 @@ router.post('/', protect, admin, upload.array('images', 5), async (req, res) => 
     clearProductCaches();
     return res.status(201).json(createdProduct);
   } catch (error) {
-    console.error('Error saving product:', error);
-    return res.status(400).json({ message: 'Invalid product data', error: error.message });
+    console.error('Error saving product:', error.message);
+    return res.status(400).json({ message: 'Invalid product data' });
   }
 });
 
 // DELETE /api/products/:id (Admin)
 router.delete('/:id', protect, admin, async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid product ID' });
+    }
     const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ message: 'Product not found' });
     await Product.findByIdAndDelete(req.params.id);
     clearProductCaches();
     return res.json({ message: 'Product removed' });
   } catch (error) {
-    return res.status(500).json({ message: 'Server Error', error: error.message });
+    console.error('Product delete error:', error.message);
+    return res.status(500).json({ message: 'Server Error' });
   }
 });
 
 // PUT /api/products/:id (Admin)
 router.put('/:id', protect, admin, upload.array('images', 5), async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid product ID' });
+    }
     const {
       name, slug, category, description, length, width, height,
       material, finish, ageGroup, featured, badges, price, stock,
@@ -186,7 +196,8 @@ router.put('/:id', protect, admin, upload.array('images', 5), async (req, res) =
     clearProductCaches();
     return res.json(updatedProduct);
   } catch (error) {
-    return res.status(400).json({ message: 'Invalid product data', error: error.message });
+    console.error('Product update error:', error.message);
+    return res.status(400).json({ message: 'Invalid product data' });
   }
 });
 

@@ -105,9 +105,13 @@ import categoryRoutes from './_routes/categoryRoutes.js';
 import reviewRoutes from './_routes/reviewRoutes.js';
 import contentRoutes from './_routes/contentRoutes.js';
 import uploadRoutes from './_routes/uploadRoutes.js';
-import aiRoutes from './_routes/aiRoutes.js';
 import homeRoutes from './_routes/homeRoutes.js';
 import { sitemapHandler } from './_routes/sitemapRoute.js';
+import { createGlobalApiLimiter } from './_middleware/rateLimiters.js';
+
+// Global rate limit for API endpoints (skip health check)
+const apiLimiter = createGlobalApiLimiter();
+app.use('/api', (req, res, next) => (req.path === '/health' ? next() : apiLimiter(req, res, next)));
 
 // Setup routes
 app.use('/api/auth', authRoutes);
@@ -118,7 +122,6 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/content', contentRoutes);
 app.use('/api/upload', uploadRoutes);
-app.use('/api/ai', aiRoutes);
 app.use('/api/home-bundle', homeRoutes);
 
 app.get('/api/health', (req, res) => {

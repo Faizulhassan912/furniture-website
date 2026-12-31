@@ -26,7 +26,7 @@ router.get('/:type', async (req, res) => {
     setCache(cacheKey, result, CONTENT_CACHE_TTL_MS);
     res.set('Cache-Control', 'public, max-age=0, must-revalidate');
     res.json(result);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: 'Server Error' });
   }
 });
@@ -79,7 +79,7 @@ router.put('/:type', protect, admin, async (req, res) => {
     invalidateCachePrefix(`${CONTENT_CACHE_PREFIX}${type}`);
     invalidateCachePrefix('home:');
     res.json(content);
-  } catch (error) {
+  } catch {
     res.status(400).json({ message: 'Error saving content' });
   }
 });

@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import Order from '../_models/Order.js';
 import { protect, admin } from '../_middleware/auth.js';
 import { upload } from '../_config/cloudinary.js';
@@ -12,6 +13,7 @@ import {
 
 const router = express.Router();
 const checkoutLimiter = createPublicFormLimiter();
+const ALLOWED_ORDER_STATUSES = ['Processing', 'Shipped', 'Delivered', 'Cancelled'];
 
 // POST /api/orders/checkout (Public, rate-limited, server-side pricing)
 router.post('/checkout', checkoutLimiter, async (req, res) => {
@@ -106,17 +108,24 @@ router.post('/', protect, admin, upload.single('image'), async (req, res) => {
     const createdOrder = await new Order(orderData).save();
     return res.status(201).json(createdOrder);
   } catch (error) {
-    console.error('Order Creation Error:', error);
-    return res.status(400).json({ message: 'Error creating order', error: error.message });
+    console.error('Order Creation Error:', error.message);
+    return res.status(400).json({ message: 'Error creating order' });
   }
 });
 
 // PUT /api/orders/:id/status (Admin)
 router.put('/:id/status', protect, admin, async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid order ID' });
+    }
+    const { status } = req.body || {};
+    if (!ALLOWED_ORDER_STATUSES.includes(status)) {
+      return res.status(400).json({ message: 'Invalid order status' });
+    }
     const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ message: 'Order not found' });
-    order.status = req.body.status || order.status;
+    order.status = status;
     return res.json(await order.save());
   } catch {
     return res.status(400).json({ message: 'Error updating order' });
@@ -126,6 +135,9 @@ router.put('/:id/status', protect, admin, async (req, res) => {
 // DELETE /api/orders/:id (Admin)
 router.delete('/:id', protect, admin, async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid order ID' });
+    }
     const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ message: 'Order not found' });
     await order.deleteOne();

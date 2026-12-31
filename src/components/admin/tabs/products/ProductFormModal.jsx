@@ -6,7 +6,7 @@ const inputClass =
 
 function ProductFormModal({
   isOpen, editingProduct, formData, setFormData, categories, imagePreviews,
-  onImageChange, onToggleBadge, onGenerateAI, isLoadingAI, isSaving, onSave, onClose,
+  onImageChange, onToggleBadge, isSaving, onSave, onClose,
 }) {
   const setField = (key) => (e) => setFormData({ ...formData, [key]: e.target.value });
 
@@ -41,14 +41,6 @@ function ProductFormModal({
                   )}
                   <input type="file" accept="image/*" multiple onChange={onImageChange} className="absolute inset-0 opacity-0 cursor-pointer" title="Select product images" />
                 </div>
-                {formData.files && formData.files.length > 0 && (
-                  <button
-                    type="button" onClick={onGenerateAI} disabled={isLoadingAI}
-                    className="mt-3 w-full py-2.5 bg-bg-alt hover:bg-primary hover:text-white border-2 border-primary text-primary rounded-xl font-bold flex items-center justify-center gap-2 transition-all disabled:opacity-50 shadow-sm cursor-pointer"
-                  >
-                    {isLoadingAI ? <Loader2 size={16} className="animate-spin" /> : <span>Auto-Generate Title &amp; Description with AI</span>}
-                  </button>
-                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
